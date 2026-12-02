@@ -106,7 +106,15 @@
 
   function sampleTargets(ch) {
     offCtx.clearRect(0, 0, SAMPLE, SAMPLE);
-    offCtx.fillStyle = '#000';
+    // Visual only: the guide glyph is tinted with a soft rainbow pastel
+    // gradient instead of flat black. The sampling below reads the ALPHA
+    // channel only, and a gradient fill has exactly the same alpha shape
+    // as the old solid fill — the sampled targets are unchanged.
+    var gg = offCtx.createLinearGradient(0, 30, SAMPLE, SAMPLE - 30);
+    gg.addColorStop(0, '#C2A9F2'); gg.addColorStop(0.3, '#BFE3FA');
+    gg.addColorStop(0.55, '#9ADCD6'); gg.addColorStop(0.78, '#FFDF9E');
+    gg.addColorStop(1, '#F6B3C2');
+    offCtx.fillStyle = gg;
     offCtx.textAlign = 'center';
     offCtx.textBaseline = 'middle';
     offCtx.font = '200px "Noto Nastaliq Urdu", serif';
@@ -186,6 +194,38 @@
     draw();
   }
 
+  /* ---------- visual polish (look upgrade) ----------
+     Precomputed once at load: 64 'r,g,b' strings interpolated across the
+     pastel palette (lavender -> sky -> mint -> butter -> blush), so draw()
+     only ever does an array lookup — no per-draw colour maths. */
+  var PASTEL_STOPS = [[194, 169, 242], [191, 227, 250], [154, 220, 214], [255, 223, 158], [246, 179, 194]];
+  var PASTEL_RAMP = [];
+  (function () {
+    for (var k = 0; k < 64; k++) {
+      var t = k / 63 * (PASTEL_STOPS.length - 1);
+      var s = Math.min(PASTEL_STOPS.length - 2, Math.floor(t));
+      var f = t - s, a = PASTEL_STOPS[s], b = PASTEL_STOPS[s + 1];
+      PASTEL_RAMP.push(Math.round(a[0] + (b[0] - a[0]) * f) + ',' +
+                       Math.round(a[1] + (b[1] - a[1]) * f) + ',' +
+                       Math.round(a[2] + (b[2] - a[2]) * f));
+    }
+  })();
+  function rampFor(i, n) { return PASTEL_RAMP[n > 1 ? Math.round(i / (n - 1) * 63) : 0]; }
+  var headGlow = null;   // cached radial gradient for the trace-point glow
+  // small 4-point sparkle star (visual only)
+  function drawSparkle(x, y, s) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x, y - s);
+    ctx.quadraticCurveTo(x, y, x + s, y);
+    ctx.quadraticCurveTo(x, y, x, y + s);
+    ctx.quadraticCurveTo(x, y, x - s, y);
+    ctx.quadraticCurveTo(x, y, x, y - s);
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.fill();
+    ctx.restore();
+  }
+
   function draw() {
     ctx.clearRect(0, 0, SIZE, SIZE);
     // faint guide: the glyph itself
@@ -195,14 +235,19 @@
     ctx.drawImage(off, 0, 0);
     ctx.restore();
     var i, p;
-    // target dots
+    // target dots: a soft rainbow pastel sweep along the path — colour is
+    // looked up from the precomputed ramp by point order.
     if (showDotsFor(level) || run.done) {
-      for (i = 0; i < run.targets.length; i++) {
+      var nT = run.targets.length;
+      for (i = 0; i < nT; i++) {
         p = run.targets[i];
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.hit ? 5 : 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = p.hit ? '#0f766e' : 'rgba(15,118,110,.35)';
+        ctx.fillStyle = 'rgba(' + rampFor(i, nT) + (p.hit ? ',0.95)' : ',0.5)');
         ctx.fill();
+        // sparkle on every third traced point; size comes from a fixed
+        // per-point hash, so sparkles never flicker between redraws.
+        if (p.hit && i % 3 === 0) drawSparkle(p.x, p.y, 3.5 + ((i * 7) % 3));
       }
     }
     // start hint: rightmost-top target pulses as a ring until first touch
@@ -224,6 +269,20 @@
       ctx.strokeStyle = 'rgba(13,148,136,.75)';
       ctx.lineWidth = 13; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.stroke();
+    }
+    // gentle glow on the current trace point (the head of the trail)
+    if (run.trail.length) {
+      var hp = run.trail[run.trail.length - 1];
+      if (!headGlow) {
+        headGlow = ctx.createRadialGradient(0, 0, 0, 0, 0, 20);
+        headGlow.addColorStop(0, 'rgba(255,223,158,.55)');
+        headGlow.addColorStop(1, 'rgba(255,223,158,0)');
+      }
+      ctx.save();
+      ctx.translate(hp.x, hp.y);
+      ctx.fillStyle = headGlow;
+      ctx.fillRect(-20, -20, 40, 40);
+      ctx.restore();
     }
     var pct = run.targets.length ? Math.round((run.covered / run.targets.length) * 100) : 0;
     barEl.style.width = pct + '%';
