@@ -610,3 +610,19 @@ footer.site{
   .age-picker{max-width:1080px}
 }
 @media(min-width:1600px){.shelf-card{flex-basis:212px}}
+
+/* ===== Look upgrade, Dec 2026: shared chrome (visual only) ===== */
+.game-area{
+  box-shadow:0 24px 50px rgba(90,60,180,.16), 0 4px 14px rgba(90,60,180,.08), inset 0 2px 0 #fff;
+}
+.overlay{
+  background:linear-gradient(170deg, rgba(70,62,87,.87), rgba(46,40,66,.90));
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+}
+.btn{position:relative;overflow:hidden}
+.btn::after{
+  content:'';position:absolute;top:0;left:-80%;width:45%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);
+  transform:skewX(-20deg);transition:left .5s ease;pointer-events:none;
+}
+.btn:hover::after{left:135%}
