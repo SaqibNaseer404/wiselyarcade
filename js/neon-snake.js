@@ -252,6 +252,24 @@
     }
   })();
 
+  // Look upgrade (visual only): soft pastel glow pooled at the board centre.
+  // The starfield above already covers the twinkle-dust brief, so the only
+  // addition is this centre glow — pre-baked ONCE into an offscreen sprite
+  // (lavender heart melting into mint, then clear) and composited with
+  // drawImage per frame: no per-frame gradient, no shadowBlur.
+  var centerGlowSprite = (function bakeCenterGlow() {
+    var c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    var g2 = c.getContext('2d');
+    var rg = g2.createRadialGradient(128, 128, 0, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(194,169,242,0.55)');
+    rg.addColorStop(0.5, 'rgba(154,220,214,0.20)');
+    rg.addColorStop(1, 'rgba(154,220,214,0)');
+    g2.fillStyle = rg;
+    g2.fillRect(0, 0, 256, 256);
+    return c;
+  })();
+
   // Interpolated (visual) snake positions in pixel space + eat FX state.
   var visPts = null;      // [{x,y}] smoothed segment centres
   var lastCells = null;   // grid snapshot from the previous draw
@@ -367,6 +385,13 @@
     g.addColorStop(1, '#05070f');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, SIZE, SIZE);
+
+    // Soft pastel centre glow (pre-baked sprite, gentle breathing alpha).
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.17 + 0.04 * Math.sin(now / 1800);
+    ctx.drawImage(centerGlowSprite, SIZE * 0.13, SIZE * 0.13, SIZE * 0.74, SIZE * 0.74);
+    ctx.restore();
 
     // Ambient stars: slow drift + twinkle.
     ctx.save();
