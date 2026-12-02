@@ -570,6 +570,10 @@
     ctx.stroke();
     ctx.restore();
   }
+  // ---- visual polish (look upgrade): gradients cached once, reused every
+  // frame — draw() runs on requestAnimationFrame, so nothing here allocates
+  // per frame. tileGrad is rebuilt only when the cell size changes (levels).
+  var glowGrad = null, woodGrad = null, tileGrad = null, tileGradCell = 0;
   function draw() {
     var now = performance.now();
     // deep velvet backdrop
@@ -586,6 +590,14 @@
     rr(BX - 14, BY - 14, BOARD_PX + 28, BOARD_PX + 28, 18);
     ctx.fillStyle = fg; ctx.fill();
     ctx.strokeStyle = 'rgba(255,240,190,.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+    // warm wooden inner edge between the gold rim and the dark mat
+    if (!woodGrad) {
+      woodGrad = ctx.createLinearGradient(0, BY - 9, 0, BY + BOARD_PX + 9);
+      woodGrad.addColorStop(0, '#b07f3a'); woodGrad.addColorStop(0.5, '#7d531f'); woodGrad.addColorStop(1, '#96682a');
+    }
+    rr(BX - 9, BY - 9, BOARD_PX + 18, BOARD_PX + 18, 14);
+    ctx.fillStyle = woodGrad; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,224,160,.35)'; ctx.lineWidth = 1; ctx.stroke();
     rr(BX - 4, BY - 4, BOARD_PX + 8, BOARD_PX + 8, 10);
     ctx.fillStyle = '#241129'; ctx.fill();
 
@@ -607,6 +619,36 @@
         i = idxOf(size, r, c);
         ctx.fillStyle = REGION_COLORS[G.regions[i] % REGION_COLORS.length];
         ctx.fillRect(BX + c * cell, BY + r * cell, cell + 0.5, cell + 0.5);
+      }
+    }
+    // soft radial glow at the heart of the board (cached gradient)
+    if (!glowGrad) {
+      glowGrad = ctx.createRadialGradient(BX + BOARD_PX / 2, BY + BOARD_PX / 2, BOARD_PX * 0.08,
+                                            BX + BOARD_PX / 2, BY + BOARD_PX / 2, BOARD_PX * 0.72);
+      glowGrad.addColorStop(0, 'rgba(255,248,224,.13)');
+      glowGrad.addColorStop(1, 'rgba(255,248,224,0)');
+    }
+    ctx.fillStyle = glowGrad;
+    ctx.fillRect(BX, BY, BOARD_PX, BOARD_PX);
+    // tile shading: light from above + a soft shadow line along the bottom,
+    // so each cell reads as a real tile. One cached gradient per cell size,
+    // reused via translate — no per-frame allocation.
+    if (!tileGrad || tileGradCell !== cell) {
+      tileGradCell = cell;
+      tileGrad = ctx.createLinearGradient(0, 0, 0, cell);
+      tileGrad.addColorStop(0, 'rgba(255,255,255,.20)');
+      tileGrad.addColorStop(0.18, 'rgba(255,255,255,.04)');
+      tileGrad.addColorStop(0.55, 'rgba(255,255,255,0)');
+      tileGrad.addColorStop(0.86, 'rgba(43,16,54,0)');
+      tileGrad.addColorStop(1, 'rgba(43,16,54,.15)');
+    }
+    ctx.fillStyle = tileGrad;
+    for (r = 0; r < size; r++) {
+      for (c = 0; c < size; c++) {
+        ctx.save();
+        ctx.translate(BX + c * cell, BY + r * cell);
+        ctx.fillRect(0, 0, cell + 0.5, cell + 0.5);
+        ctx.restore();
       }
     }
     // faint grid
