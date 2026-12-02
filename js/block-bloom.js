@@ -662,7 +662,7 @@
     ctx.fillStyle = wg; ctx.fill();
     ctx.strokeStyle = 'rgba(255,220,150,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
     rr(BX - 3, BY - 3, BOARD_PX + 6, BOARD_PX + 6, 10);
-    ctx.fillStyle = '#0e2733'; ctx.fill();
+    ctx.fillStyle = (G.mode === 'menu' || G.over) ? '#2a6d8a' : '#0e2733'; ctx.fill();
 
     var anim = (G.anim && now - G.anim.t0 < 340) ? G.anim : null;
     var boardToDraw = anim && anim.pre ? anim.pre : G.board;
