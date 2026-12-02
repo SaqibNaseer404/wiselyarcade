@@ -64,7 +64,7 @@
     if (pn) { var dc = 0; for (var k in campStars) dc++; var cf = configFor(camp); pn.textContent = tierName(camp) + ' · ' + cf.rows + '×' + cf.cols + ', ' + cf.mines + ' mines · ' + dc + ' of 100 levels completed'; }
   }
   var NUM_COLS = ['', '#57a8ff', '#3ddc74', '#ff5252', '#b388ff',
-                  '#ffb020', '#2dd4bf', '#ff5da2', '#c7cede'];
+                  '#ffb020', '#2dd4bf', '#ff5da2', '#7c8aa5'];
   var PAD = 14;
   var LONG_MS = 500;
 
@@ -310,16 +310,17 @@
 
   // ---------- drawing: glossy HD 3D tiles ----------
   function tile3D(x, y, s) {
-    // v5 premium: machined dark-metal plate — brushed body, machined
-    // bevel, top sheen, corner rivets (visual only)
+    // Look upgrade: soft pastel 3D plate — mint-to-sky gradient body with
+    // the SAME bevel / sheen / rivet structure as the old dark-metal tile
+    // (visual only; geometry and highlight logic unchanged, just recoloured)
     // contact shadow
-    ctx.fillStyle = 'rgba(2,5,12,0.45)';
+    ctx.fillStyle = 'rgba(10,30,45,0.35)';
     rr(x + 1, y + 3, s - 2, s - 2, 6); ctx.fill();
-    // brushed metal body
+    // pastel body: pale mint at the top melting into soft sky at the base
     var g = ctx.createLinearGradient(x, y, x + s * 0.35, y + s);
-    g.addColorStop(0, '#5b6a86');
-    g.addColorStop(0.45, '#424e66');
-    g.addColorStop(1, '#2b3349');
+    g.addColorStop(0, '#c9efe6');
+    g.addColorStop(0.45, '#9ADCD6');
+    g.addColorStop(1, '#7fb6e4');
     ctx.fillStyle = g;
     rr(x, y, s, s, 6); ctx.fill();
     // brushed streaks — deterministic hash of position, never flickers
@@ -331,16 +332,16 @@
       ctx.fillRect(x + 1, y + 3 + ((h + li * 37) % Math.max(6, s - 8)), s - 2, 1.1);
     }
     ctx.restore();
-    // machined bevel: bright top + left, dark bottom + right
-    ctx.fillStyle = 'rgba(214,228,255,0.55)';
+    // machined bevel: bright top + left, deep-teal bottom + right
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
     rr(x + 2.5, y + 2, s - 5, 2.4, 1.2); ctx.fill();
     rr(x + 2, y + 2.5, 2.4, s - 5, 1.2); ctx.fill();
-    ctx.fillStyle = 'rgba(5,8,16,0.65)';
+    ctx.fillStyle = 'rgba(23,74,99,0.45)';
     rr(x + 2.5, y + s - 4.6, s - 5, 2.4, 1.2); ctx.fill();
     rr(x + s - 4.6, y + 2.5, 2.4, s - 5, 1.2); ctx.fill();
     // top sheen
     var sg = ctx.createLinearGradient(0, y, 0, y + s * 0.5);
-    sg.addColorStop(0, 'rgba(255,255,255,0.20)');
+    sg.addColorStop(0, 'rgba(255,255,255,0.28)');
     sg.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = sg;
     rr(x + 1.5, y + 1.5, s - 3, s * 0.5, 5); ctx.fill();
@@ -348,33 +349,35 @@
     var ro = s * 0.16, rj;
     var riv = [[x + ro, y + ro], [x + s - ro, y + ro], [x + ro, y + s - ro], [x + s - ro, y + s - ro]];
     for (rj = 0; rj < 4; rj++) {
-      ctx.fillStyle = 'rgba(8,11,20,0.55)';
+      ctx.fillStyle = 'rgba(23,74,99,0.50)';
       ctx.beginPath(); ctx.arc(riv[rj][0], riv[rj][1] + 0.7, Math.max(1.1, s * 0.045), 0, 6.29); ctx.fill();
-      ctx.fillStyle = 'rgba(205,220,248,0.75)';
+      ctx.fillStyle = 'rgba(255,255,255,0.90)';
       ctx.beginPath(); ctx.arc(riv[rj][0] - 0.4, riv[rj][1] - 0.4, Math.max(0.8, s * 0.032), 0, 6.29); ctx.fill();
     }
   }
 
   function tilePressed(x, y, s) {
-    // v5 premium: deep carved well — dark inset, lit lower lip
+    // Look upgrade: soft warm-cream well — same carved-inset structure
+    // (inner shadow, floor glow, lit lower lip), recoloured warm so the
+    // unchanged number palette sits on a light, readable floor
     var g = ctx.createLinearGradient(0, y, 0, y + s);
-    g.addColorStop(0, '#141a2c');
-    g.addColorStop(0.5, '#1a2238');
-    g.addColorStop(1, '#202a44');
+    g.addColorStop(0, '#efdfba');
+    g.addColorStop(0.5, '#fbf0d4');
+    g.addColorStop(1, '#fdf6e0');
     ctx.fillStyle = g;
     rr(x + 1, y + 1, s - 2, s - 2, 5); ctx.fill();
-    // inner shadow: top + left
-    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    // inner shadow: top + left (warm brown, softer than the old black)
+    ctx.fillStyle = 'rgba(150,115,55,0.35)';
     rr(x + 2.5, y + 2, s - 5, 3, 1.5); ctx.fill();
     rr(x + 2, y + 2.5, 3, s - 5, 1.5); ctx.fill();
-    // soft glow on the well floor
+    // soft warm glow on the well floor
     var fg = ctx.createRadialGradient(x + s / 2, y + s * 0.62, 1, x + s / 2, y + s * 0.62, s * 0.55);
-    fg.addColorStop(0, 'rgba(120,150,220,0.10)');
-    fg.addColorStop(1, 'rgba(120,150,220,0)');
+    fg.addColorStop(0, 'rgba(245,190,90,0.16)');
+    fg.addColorStop(1, 'rgba(245,190,90,0)');
     ctx.fillStyle = fg;
     rr(x + 1, y + 1, s - 2, s - 2, 5); ctx.fill();
     // light catching the bottom + right lip
-    ctx.fillStyle = 'rgba(190,208,245,0.20)';
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
     rr(x + 3, y + s - 4.2, s - 6, 1.8, 0.9); ctx.fill();
     rr(x + s - 4.2, y + 3, 1.8, s - 6, 0.9); ctx.fill();
   }
@@ -512,10 +515,12 @@
   function draw() {
     var bw = cols * T, bh = rows * T, r, c, x, y, cell;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    // v5 premium: deep aura behind a dark-glass slab frame
+    // Look upgrade: soft pastel radial aura behind the slab frame
+    // (lavender heart melting through mint to clear — was a flat steel-blue)
     var pa = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 40, canvas.width / 2, canvas.height / 2, canvas.width * 0.72);
-    pa.addColorStop(0, 'rgba(90,120,200,0.20)');
-    pa.addColorStop(1, 'rgba(90,120,200,0)');
+    pa.addColorStop(0, 'rgba(194,169,242,0.32)');
+    pa.addColorStop(0.55, 'rgba(154,220,214,0.14)');
+    pa.addColorStop(1, 'rgba(154,220,214,0)');
     ctx.fillStyle = pa;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     // slab: drop shadow + halo, charcoal-navy glass
@@ -532,7 +537,7 @@
     ctx.restore();
     // warm centre glow inside the slab
     var wg = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 10, canvas.width / 2, canvas.height / 2, canvas.width * 0.55);
-    wg.addColorStop(0, 'rgba(245,166,35,0.07)');
+    wg.addColorStop(0, 'rgba(245,166,35,0.10)');
     wg.addColorStop(1, 'rgba(245,166,35,0)');
     ctx.fillStyle = wg;
     rr(PAD - 7, PAD - 7, bw + 14, bh + 14, 14); ctx.fill();
