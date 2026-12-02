@@ -474,6 +474,115 @@
     });
   }
 
+  // ------------------------------------------------- dusk-garden backdrop
+  // Look upgrade (visual only): a soft dusk-garden scene behind the board so
+  // the menu / game-over states no longer sit on a near-black empty box.
+  // Everything is precomputed ONCE at load (hill ridges, flower dots, firefly
+  // anchors) plus one pre-baked glow sprite — the per-frame work is a handful
+  // of path fills and drawImage calls, no allocations, no shadowBlur.
+  var GARDEN = (function () {
+    var seed = 1234567;
+    function rnd() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+    var W = 440, i, x;
+    // Two hill ridges across the bottom (y sampled every 8px).
+    var back = [], front = [];
+    for (x = 0; x <= W; x += 8) {
+      back.push(498 + Math.sin(x * 0.011 + 1.3) * 13 + Math.sin(x * 0.023) * 6);
+      front.push(548 + Math.sin(x * 0.009 + 4.1) * 11 + Math.sin(x * 0.019 + 2.0) * 5);
+    }
+    function ridgeY(ridge, px) {
+      var idx = Math.max(0, Math.min(ridge.length - 1, Math.round(px / 8)));
+      return ridge[idx];
+    }
+    // Tiny flower dots scattered over both hill bands.
+    var FLOWER_COLS = ['#F6B3C2', '#C2A9F2', '#FFDF9E', '#9ADCD6', '#BFE3FA'];
+    var flowers = [];
+    for (i = 0; i < 52; i++) {
+      var fx = 4 + rnd() * (W - 8);
+      var onFront = rnd() < 0.62;
+      var base = ridgeY(onFront ? front : back, fx);
+      flowers.push({
+        x: fx,
+        y: Math.min(597, base + 3 + rnd() * 34),
+        r: 1.3 + rnd() * 1.7,
+        c: FLOWER_COLS[i % FLOWER_COLS.length],
+        front: onFront
+      });
+    }
+    // Fireflies: fixed anchors, gentle sine drift + pulse at draw time.
+    var flies = [];
+    for (i = 0; i < 16; i++) {
+      flies.push({
+        bx: 12 + rnd() * (W - 24), by: 26 + rnd() * 540,
+        ph: rnd() * Math.PI * 2, sp: 0.7 + rnd() * 0.7,
+        sz: 13 + rnd() * 9
+      });
+    }
+    // Pre-baked butter glow sprite (radial gradient, drawn with drawImage).
+    var sprite = document.createElement('canvas');
+    sprite.width = 32; sprite.height = 32;
+    var sctx = sprite.getContext('2d');
+    var sg = sctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+    sg.addColorStop(0, 'rgba(255,223,158,1)');
+    sg.addColorStop(0.35, 'rgba(255,223,158,.45)');
+    sg.addColorStop(1, 'rgba(255,223,158,0)');
+    sctx.fillStyle = sg;
+    sctx.fillRect(0, 0, 32, 32);
+    return { back: back, front: front, flowers: flowers, flies: flies, sprite: sprite };
+  })();
+  function drawGardenHills() {
+    var i, x;
+    // back hill (lighter, farther)
+    ctx.beginPath();
+    ctx.moveTo(0, 600);
+    for (i = 0; i < GARDEN.back.length; i++) { x = i * 8; ctx.lineTo(x, GARDEN.back[i]); }
+    ctx.lineTo(440, 600);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(18,52,50,.88)';
+    ctx.fill();
+    // flower dots on the back band
+    for (i = 0; i < GARDEN.flowers.length; i++) {
+      var f = GARDEN.flowers[i];
+      if (f.front) continue;
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = f.c;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // front hill (darker, nearer)
+    ctx.beginPath();
+    ctx.moveTo(0, 600);
+    for (i = 0; i < GARDEN.front.length; i++) { x = i * 8; ctx.lineTo(x, GARDEN.front[i]); }
+    ctx.lineTo(440, 600);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(9,30,34,.96)';
+    ctx.fill();
+    // flower dots on the front band + a soft petal glint
+    for (i = 0; i < GARDEN.flowers.length; i++) {
+      var f2 = GARDEN.flowers[i];
+      if (!f2.front) continue;
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = f2.c;
+      ctx.beginPath(); ctx.arc(f2.x, f2.y, f2.r, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = 'rgba(255,255,255,.8)';
+      ctx.beginPath(); ctx.arc(f2.x, f2.y, f2.r * 0.38, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawFireflies(now) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < GARDEN.flies.length; i++) {
+      var fl = GARDEN.flies[i];
+      var fx = fl.bx + Math.sin(now * 0.00032 * fl.sp + fl.ph) * 7;
+      var fy = fl.by + Math.cos(now * 0.00024 * fl.sp + fl.ph * 1.7) * 5;
+      ctx.globalAlpha = 0.16 + 0.38 * (0.5 + 0.5 * Math.sin(now * 0.0011 * fl.sp + fl.ph * 2));
+      ctx.drawImage(GARDEN.sprite, fx - fl.sz / 2, fy - fl.sz / 2, fl.sz, fl.sz);
+    }
+    ctx.restore();
+  }
+
   // ---------------------------------------------------------------- rendering
   var PALETTE = [
     ['#ff9d85', '#e74c3c', '#8e2418'], // ruby
@@ -531,14 +640,20 @@
   }
   function draw() {
     var now = performance.now();
+    // Dusk-garden backdrop: deep plum melting into teal, a mint glow over
+    // the board, then the precomputed hill + flower silhouettes along the
+    // bottom. The board well and tray stay opaque above it, so in-game cell
+    // contrast is unchanged; in menu / game-over states the scene fills the
+    // space around the (empty) board instead of flat near-black.
     var bg = ctx.createLinearGradient(0, 0, 0, 600);
-    bg.addColorStop(0, '#17404d'); bg.addColorStop(1, '#0a1f28');
+    bg.addColorStop(0, '#2b1e45'); bg.addColorStop(0.45, '#173d4d'); bg.addColorStop(1, '#0a2a30');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, CW, 600);
     var glow = ctx.createRadialGradient(220, 220, 40, 220, 220, 330);
-    glow.addColorStop(0, 'rgba(120,220,200,.16)'); glow.addColorStop(1, 'rgba(120,220,200,0)');
+    glow.addColorStop(0, 'rgba(154,220,214,.17)'); glow.addColorStop(1, 'rgba(154,220,214,0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, CW, 600);
+    drawGardenHills();
 
     // polished wooden frame + board well
     var wg = ctx.createLinearGradient(BX - 12, BY - 12, BX - 12, BY + BOARD_PX + 12);
@@ -641,6 +756,8 @@
         drawBlock(fx + cell4[1] * CELL + 2, fy + cell4[0] * CELL + 2, CELL - 4, dp.color, 1, 0.96);
       });
     }
+    // Fireflies drift over the whole scene (tiny, low alpha — pure ambience).
+    drawFireflies(now);
   }
 
   // ---------------------------------------------------------------- input
