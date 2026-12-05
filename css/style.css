@@ -626,3 +626,47 @@ footer.site{
   transform:skewX(-20deg);transition:left .5s ease;pointer-events:none;
 }
 .btn:hover::after{left:135%}
+
+/* ===== Fantastic Package, Dec 2026: hero halo, card glow, rich game head, more-games strip (visual only) ===== */
+.hero-fantastic{isolation:isolate}
+.hero-fantastic::before{
+  content:"";position:absolute;inset:-30px -10px;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(420px 240px at 22% 30%, rgba(194,169,242,.34), transparent 65%),
+    radial-gradient(460px 260px at 78% 22%, rgba(154,220,214,.32), transparent 65%),
+    radial-gradient(520px 300px at 50% 88%, rgba(246,179,194,.28), transparent 65%);
+  filter:blur(6px);
+  animation:heroHalo 9s ease-in-out infinite alternate;
+}
+@keyframes heroHalo{
+  0%{transform:scale(1) translateY(0);opacity:.75}
+  50%{transform:scale(1.06) translateY(-8px);opacity:1}
+  100%{transform:scale(1.02) translateY(5px);opacity:.85}
+}
+.hero-fantastic .hero-inner{z-index:1}
+.card{transition:transform .3s ease, box-shadow .3s ease}
+.card:hover{box-shadow:var(--shadow-lift), var(--glow)}
+.card-glow{box-shadow:var(--shadow), 0 0 22px rgba(194,169,242,.20)}
+.card-glow:hover{box-shadow:var(--shadow-lift), 0 0 38px rgba(194,169,242,.45)}
+.game-head-rich{
+  position:relative;max-width:860px;margin:14px auto 0;padding:36px 18px 14px;
+}
+.game-head-rich::before{
+  content:"";position:absolute;inset:6px 0 0;z-index:-1;border-radius:32px;
+  background:
+    radial-gradient(340px 150px at 18% 0%, rgba(194,169,242,.22), transparent 70%),
+    radial-gradient(340px 150px at 82% 0%, rgba(154,220,214,.20), transparent 70%),
+    linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0));
+}
+.game-head-rich h1{filter:drop-shadow(0 4px 14px rgba(194,169,242,.4))}
+.more-games{padding:10px 16px 34px;text-align:center}
+.more-games h2{
+  margin:0 0 20px;font-size:clamp(1.4rem,4.5vw,1.9rem);
+  background:linear-gradient(120deg,#8A68D4 10%,#5AA8A0 60%,#D17A90 95%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.more-games .card{text-align:left}
+@media (prefers-reduced-motion: reduce){
+  .hero-fantastic::before{animation:none}
+  .card,.card-glow{transition:none}
+}
