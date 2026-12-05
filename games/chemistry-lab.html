@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SG15MEKNRW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-SG15MEKNRW');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0EA5A4">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Chemistry Lab — Free Chemistry Game for Kids | 100 Levels, No Download | Wisely Arcade</title>
+<link rel="canonical" href="https://wiselyarcade.com/games/chemistry-lab">
+<link rel="alternate" hreflang="en" href="https://wiselyarcade.com/games/chemistry-lab">
+<link rel="alternate" hreflang="ur" href="https://wiselyarcade.com/games/chemistry-lab-urdu">
+<meta name="description" content="Play Chemistry Lab free online — a kids' chemistry game where you mix atoms in a flask to build water, salt, oxygen and more. Learn 20 elements and 20 real compounds across 100 levels. No download, no sign-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=12">
+<style>
+  .game-area{max-width:880px}
+  .game-area .stats{gap:12px;margin-bottom:16px}
+  .game-area .stat{
+    background:linear-gradient(180deg,rgba(16,26,42,.95),rgba(9,14,25,.93));
+    border:1px solid rgba(255,255,255,.14);border-bottom:3px solid rgba(245,166,35,.55);
+    border-radius:16px;padding:9px 18px;min-width:112px;color:#eef2ff;
+    box-shadow:0 12px 24px rgba(9,14,28,.32), inset 0 1px 0 rgba(255,255,255,.14)}
+  .game-area .stat span{color:rgba(196,208,232,.78);letter-spacing:.09em}
+  .game-area .stat>div{font-family:"Barlow Condensed",Nunito,sans-serif;font-weight:700;
+    font-size:1.6rem;line-height:1.15;letter-spacing:.04em;color:#ffc46b}
+  .cl-stage{
+    background:radial-gradient(340px 200px at 12% 0%, #99f6e459, transparent 70%),radial-gradient(380px 220px at 88% 100%, #a5f3fc59, transparent 70%),linear-gradient(180deg,#ecfdf9,#d9f7ee 60%,#c8f0e2);
+    border-radius:26px;padding:26px 18px 30px;text-align:center;position:relative;
+    box-shadow:0 24px 48px rgba(10,110,100,.20), inset 0 2px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.55)}
+  .cl-stars{font-size:1.35rem;letter-spacing:.28em;min-height:1.6em;margin-bottom:6px}
+  .cl-target{min-height:120px}
+  .cl-emoji{font-size:5.2rem;line-height:1.1;filter:drop-shadow(0 10px 14px rgba(0,90,80,.25))}
+  .cl-q{font-weight:900;font-size:1.3rem;color:#0b5345;margin:8px 0 4px}
+  .cl-big-name{font-family:"Barlow Condensed",Nunito,sans-serif;font-weight:700;font-size:2.6rem;color:#0b5345;letter-spacing:.03em}
+  .cl-formula{font-family:"Barlow Condensed",Nunito,sans-serif;font-weight:700;font-size:1.7rem;color:#0e7490;letter-spacing:.05em;margin-top:4px}
+  .cl-formula sub{font-size:.55em}
+  .cl-norecipe{font-family:Nunito,sans-serif;font-size:1rem;font-weight:800;color:#b45309;letter-spacing:0}
+  .cl-el{display:inline-flex;flex-direction:column;align-items:center;gap:0;border-radius:18px;padding:12px 26px;margin-top:8px;
+    border:2px solid rgba(11,83,69,.25);box-shadow:0 10px 20px rgba(0,90,80,.18), inset 0 2px 0 #fff}
+  .cl-el b{font-family:"Barlow Condensed",Nunito,sans-serif;font-size:2.6rem;line-height:1;color:#123332}
+  .cl-el span{font-weight:800;font-size:.95rem;color:#33524c}
+  .cl-choices{display:flex;gap:14px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+  .cl-choice{position:relative;overflow:hidden;border:0;cursor:pointer;border-radius:20px;padding:16px 26px;
+    font:inherit;font-weight:900;font-size:1.25rem;color:#fff;min-width:110px;
+    background:linear-gradient(180deg,#2dd4bf,#0d9488);border-bottom:4px solid rgba(0,0,0,.22);
+    box-shadow:0 10px 20px rgba(0,110,100,.32), inset 0 2px 0 rgba(255,255,255,.4)}
+  .cl-choice::before{content:'';position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));pointer-events:none}
+  .cl-choice:hover{transform:translateY(-3px)}
+  .cl-choice.cl-wrong{background:linear-gradient(180deg,#f08a8a,#d9534f);animation:clshake .3s ease}
+  .cl-choice.cl-right{background:linear-gradient(180deg,#4ade80,#16a34a)}
+  .cl-choice:disabled{opacity:.92;cursor:default;transform:none}
+  @keyframes clshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .cl-shake{animation:clshake .35s ease}
+  .cl-flask{min-height:118px;margin:16px auto 4px;max-width:520px;border-radius:0 0 90px 90px/0 0 60px 60px;
+    background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(186,240,225,.75));
+    border:3px solid rgba(13,148,136,.45);border-top:0;padding:16px 14px 10px;
+    display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;position:relative}
+  .cl-flask-note{width:100%;font-weight:800;font-size:.85rem;color:#0f766e;margin-top:6px}
+  .cl-empty{font-size:2.4rem;opacity:.5}
+  .cl-atom{border:2px solid rgba(11,83,69,.3);width:52px;height:52px;border-radius:50%;cursor:pointer;
+    font-family:"Barlow Condensed",Nunito,sans-serif;font-weight:700;font-size:1.3rem;color:#123332;
+    box-shadow:0 6px 12px rgba(0,90,80,.20), inset 0 2px 0 rgba(255,255,255,.8)}
+  .cl-atom:hover{transform:scale(1.08)}
+  .cl-chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .cl-chip{border:2px solid rgba(11,83,69,.28);border-radius:16px;padding:8px 14px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;box-shadow:0 8px 16px rgba(0,90,80,.16), inset 0 2px 0 #fff}
+  .cl-chip b{font-family:"Barlow Condensed",Nunito,sans-serif;font-size:1.5rem;line-height:1.05;color:#123332}
+  .cl-chip span{font-weight:800;font-size:.72rem;color:#33524c}
+  .cl-chip:hover{transform:translateY(-3px)}
+  .cl-hint{font-weight:700;font-size:.92rem;color:#3d6b62;margin:12px auto 0;max-width:520px}
+  .cl-actions{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .cl-msg{font-weight:800;font-size:1.15rem;min-height:1.6em;margin:16px 0 0;color:#0b5345}
+  .cl-levelbar{text-align:center;font-weight:800;color:#0b5345;margin:0 auto 10px;font-size:1.05rem}
+  .cl-map{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:640px;margin:0 auto 16px;
+    background:linear-gradient(180deg,#ccfbf1,rgba(255,255,255,.65));border-radius:20px;padding:12px;
+    box-shadow:inset 0 2px 0 #fff, inset 0 -2px 6px rgba(0,90,80,.08)}
+  .cl-lvl{border:2px solid rgba(100,116,139,.35);background:linear-gradient(180deg,#ffffff,#eef2f7);color:#134e4a;cursor:pointer;
+    font:inherit;font-weight:800;font-size:.78rem;padding:6px 0;border-radius:10px;
+    box-shadow:0 2px 5px rgba(15,23,42,.10), inset 0 1px 0 #fff;transition:transform .12s ease, box-shadow .12s ease}
+  .cl-lvl small{display:block;font-size:.6rem;color:#b45309}
+  .cl-lvl:not(.cl-lock):hover{transform:translateY(-2px)}
+  .cl-lvl.cl-done{background:linear-gradient(180deg,#bbf7d0,#86efac);border-color:#22c55e;color:#14532d;box-shadow:0 2px 6px rgba(34,197,94,.35), inset 0 1px 0 rgba(255,255,255,.7)}
+  .cl-lvl.cl-cur{background:linear-gradient(180deg,#ffc44d,#f59e0b);border-color:#b45309;color:#26160a;
+    box-shadow:0 0 0 3px rgba(245,158,11,.35), 0 6px 14px rgba(245,158,11,.45);animation:wa2pulse 1.6s ease-in-out infinite}
+  .cl-lvl.cl-lock{background:rgba(226,232,240,.5);color:#a8b3c2;box-shadow:none;cursor:not-allowed}
+  @keyframes wa2pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .cl-boom .cl-flask{animation:clboom .7s ease}
+  @keyframes clboom{0%{transform:scale(1)}30%{transform:scale(1.04) rotate(1deg)}60%{transform:scale(1.02) rotate(-1deg)}100%{transform:scale(1)}}
+  .game-area .overlay{border-radius:26px;padding:24px;
+    background:radial-gradient(420px 300px at 50% 30%, rgba(45,212,191,.18), rgba(45,212,191,0) 65%),
+      linear-gradient(165deg,rgba(10,35,40,.96),rgba(6,18,22,.97));
+    box-shadow:inset 0 0 0 2px rgba(45,212,191,.5), inset 0 0 44px rgba(0,0,0,.5)}
+  .game-area .overlay h2{font-family:"Barlow Condensed",Nunito,sans-serif;font-weight:700;
+    font-size:2.3rem;letter-spacing:.05em;color:#99f6e4}
+  .game-area .overlay p{color:rgba(231,238,255,.92);font-size:1.02rem}
+</style>
+<!-- MOBILE GAME-FIRST FIX: on phones the play area comes first; level map moves below the game. -->
+<style>
+@media (max-width:768px){
+  .game-head{padding:14px 12px 2px}
+  .game-head h1{font-size:1.6rem;margin-bottom:4px}
+  .game-head p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .game-area{display:flex;flex-direction:column;padding:12px;margin-top:8px}
+  .game-area>.cl-levelbar{order:1}
+  .game-area>.stats{order:2}
+  .game-area>.cl-stage-wrap{order:3}
+  .game-area>.btn-row{order:5}
+  .game-area>.cl-map{order:9;max-height:46vh;overflow-y:auto}
+  .cl-emoji{font-size:3.8rem}
+  .cl-atom{width:46px;height:46px}
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="/"><span class="brand-dot"></span>Wisely Arcade</a>
+    <nav class="main">
+      <a href="/">Home</a>
+      <a href="../kids">Kids</a>
+      <a href="../teens">Teens</a>
+      <a href="../adults">Adults</a>
+      <a href="../about">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="game-head game-head-rich">
+    <h1>Chemistry Lab</h1>
+    <p>Welcome to the lab! 🧪 Everything in the world is built from tiny atoms. Tap the element bottles, fill your flask, and mix real things — water, salt, even rust. <strong>100 levels</strong> from first elements to master mixer.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="game-area">
+      <div class="cl-levelbar">🧪 You are on <strong>Level <span id="cl-level-now">1</span></strong> · <span id="cl-progress-note"></span></div>
+      <div class="cl-map" id="cl-map" role="group" aria-label="Choose your level"></div>
+      <div class="stats">
+        <div class="stat"><span>Task</span><div id="cl-round">1 / 3</div></div>
+        <div class="stat"><span>Stars</span><div id="cl-score">0</div></div>
+        <div class="stat"><span>Best</span><div id="cl-best">—</div></div>
+      </div>
+      <div class="cl-stage-wrap">
+        <div class="cl-stage" id="cl-stage-box">
+          <div class="cl-stars" id="cl-stars" aria-hidden="true"></div>
+          <div id="cl-stage"></div>
+          <p class="cl-msg" id="cl-msg"></p>
+          <div class="overlay hidden" id="cl-done">
+            <h2 id="cl-done-title">⭐ Level Complete!</h2>
+            <p id="cl-done-stats"></p>
+            <button class="btn" id="cl-next">Next level →</button>
+            <button class="btn ghost" id="cl-again">Play again</button>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:center;margin-top:14px">
+        <button class="btn ghost" id="cl-restart">Start again</button>
+      </div>
+    </div>
+
+    <div class="howto">
+      <h2>How to Play</h2>
+      <ol>
+        <li><strong>Levels 1–20:</strong> meet the elements. See a symbol like Fe — can you name it? Or see the name — do you know its symbol?</li>
+        <li><strong>Levels 21–50:</strong> the recipe card shows what to build. Tap the element bottles to drop atoms into the flask, then tap <strong>Mix it!</strong></li>
+        <li><strong>Levels 51–80:</strong> no recipe card! You see only the name — water, salt, chalk — and must remember what it is made of.</li>
+        <li><strong>Levels 81–100:</strong> master rounds — hard builds, counting atoms in a formula, and finding the missing element.</li>
+        <li>Wrong mix? The flask just fizzes — count the atoms and try again. Finish all 3 tasks in a level to earn up to <strong>3 stars</strong> and unlock the next level.</li>
+      </ol>
+    </div>
+
+    <div class="howto">
+      <h2>Controls</h2>
+      <ul>
+        <li><strong>Mouse / touch:</strong> tap an element bottle to add one atom. Tap an atom inside the flask to take it back out.</li>
+        <li><strong>Mix it!</strong> checks your flask. The mix must match the recipe <em>exactly</em> — right elements, right counts.</li>
+      </ul>
+    </div>
+
+    <div class="lesson-box">
+      <h2><span class="cap">The Lesson</span>Everything is built from small pieces</h2>
+      <p>Water is not magic — it is two hydrogen atoms holding hands with one oxygen atom. Salt, air, chalk, rust, even you: everything is atoms, joined in different patterns. Change the pattern, and you change the thing.</p>
+      <p>That is true far beyond the lab. A song is notes in a pattern. A book is letters in a pattern. A strong life is small good days in a pattern. Learn the pieces, learn how they join — and you can build almost anything.</p>
+    </div>
+
+    <div class="lesson-box">
+      <h2>Frequently Asked Questions</h2>
+      <h3>How do you play Chemistry Lab?</h3>
+      <p>Tap element bottles to add atoms to your flask, then tap Mix it. If your atoms match the recipe exactly — the right elements in the right counts — you make the compound and clear the task.</p>
+      <h3>How many levels are there?</h3>
+      <p>There are 100 levels, with 3 tasks in each. You start by learning 20 elements, then build 20 real compounds — first with the recipe shown, then from memory.</p>
+      <h3>What happens if I mix the wrong atoms?</h3>
+      <p>Nothing bad — the flask fizzes and you try again. Mistakes cost stars, never progress, so experimenting is always safe.</p>
+      <h3>Who is Chemistry Lab for?</h3>
+      <p>Curious kids roughly ages 7–12, and anyone meeting chemistry for the first time. No prior knowledge is needed — the first 20 levels teach every element used later.</p>
+      <h3>What does Chemistry Lab teach?</h3>
+      <p>It teaches the real symbols and names of 20 elements and the real formulas of 20 everyday compounds — by mixing them yourself, not by memorising a chart.</p>
+    </div>
+
+    <div class="center" style="margin-bottom:10px">
+      <a class="btn ghost" href="../kids">← More games for kids</a>
+    </div>
+  </div>
+</main>
+
+
+<section class="more-games wrap">
+  <h2>More brain games</h2>
+  <div class="cards cols3">
+        <div class="card card-glow"><img class="thumb" src="../images/thumbs/math-quest.jpg" alt="Math Quest — free online game" loading="lazy">
+          <h3>Math Quest</h3>
+          <p>An adventure through 100 levels of maths — every right answer opens the next door of the castle.</p>
+          <div class="btn-row"><a class="btn" href="/games/math-quest">Play now</a></div>
+        </div>
+        <div class="card card-glow"><img class="thumb" src="../images/thumbs/iq-quest.jpg" alt="IQ Quest — free online game" loading="lazy">
+          <h3>IQ Quest</h3>
+          <p>Pattern puzzles that train your brain to spot what comes next — 100 levels, warmer to fiendish.</p>
+          <div class="btn-row"><a class="btn" href="/games/iq-quest">Play now</a></div>
+        </div>
+        <div class="card card-glow"><img class="thumb" src="../images/thumbs/gk-quest.jpg" alt="GK Quest — free online game" loading="lazy">
+          <h3>GK Quest</h3>
+          <p>General knowledge questions about the world — animals, space, flags and famous places.</p>
+          <div class="btn-row"><a class="btn" href="/games/gk-quest">Play now</a></div>
+        </div>
+        <div class="card card-glow"><img class="thumb" src="../images/thumbs/needs-vs-wants.jpg" alt="Needs vs Wants — free online game" loading="lazy">
+          <h3>Needs vs Wants</h3>
+          <p>Sort everyday things into needs and wants — the first money lesson every kid should play.</p>
+          <div class="btn-row"><a class="btn" href="/games/needs-vs-wants">Play now</a></div>
+        </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap foot">
+    <div class="fbrand">Wisely Arcade — Play. Learn. Repeat.</div>
+    <nav>
+      <a href="../about">About</a>
+      <a href="../privacy">Privacy</a>
+      <a href="../contact">Contact</a>
+      <a href="../terms">Terms</a>
+    </nav>
+    <div class="copy">© <span id="year"></span> Wisely Arcade. Every game teaches a lesson.</div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/recommend.js"></script>
+<script>window.CHEM_LANG = 'en';</script>
+<script src="../js/chemistry-lab.js?v=1"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do you play Chemistry Lab?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tap element bottles to add atoms to your flask, then tap Mix it. If your atoms match the recipe exactly — the right elements in the right counts — you make the compound and clear the task."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many levels are there?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "There are 100 levels, with 3 tasks in each. You start by learning 20 elements, then build 20 real compounds — first with the recipe shown, then from memory."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens if I mix the wrong atoms?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Nothing bad — the flask fizzes and you try again. Mistakes cost stars, never progress, so experimenting is always safe."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Who is Chemistry Lab for?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Curious kids roughly ages 7–12, and anyone meeting chemistry for the first time. No prior knowledge is needed — the first 20 levels teach every element used later."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does Chemistry Lab teach?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It teaches the real symbols and names of 20 elements and the real formulas of 20 everyday compounds — by mixing them yourself, not by memorising a chart."
+      }
+    }
+  ]
+}
+</script>
+</body>
+</html>
