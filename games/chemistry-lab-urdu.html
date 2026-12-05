@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SG15MEKNRW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-SG15MEKNRW');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0EA5A4">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>کیمیا لیب — بچوں کے لیے مفت کیمسٹری کھیل | 100 درجے | Wisely Arcade</title>
+<link rel="canonical" href="https://wiselyarcade.com/games/chemistry-lab-urdu">
+<link rel="alternate" hreflang="en" href="https://wiselyarcade.com/games/chemistry-lab">
+<link rel="alternate" hreflang="ur" href="https://wiselyarcade.com/games/chemistry-lab-urdu">
+<meta name="description" content="کیمیا لیب مفت آن لائن کھیلیں — بچوں کا کیمسٹری کھیل جس میں آپ فلاسک میں ایٹم ملا کر پانی، نمک، آکسیجن اور بہت کچھ بناتے ہیں۔ 100 درجوں میں 20 عناصر اور 20 اصل مرکبات سیکھیں۔ نہ ڈاؤن لوڈ، نہ سائن اپ۔">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Nunito:wght@400;700;800;900&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=12">
+<style>
+  .game-area{max-width:880px}
+  .game-area .stats{gap:12px;margin-bottom:16px}
+  .game-area .stat{
+    background:linear-gradient(180deg,rgba(16,26,42,.95),rgba(9,14,25,.93));
+    border:1px solid rgba(255,255,255,.14);border-bottom:3px solid rgba(245,166,35,.55);
+    border-radius:16px;padding:9px 18px;min-width:112px;color:#eef2ff;
+    box-shadow:0 12px 24px rgba(9,14,28,.32), inset 0 1px 0 rgba(255,255,255,.14)}
+  .game-area .stat span{color:rgba(196,208,232,.78);letter-spacing:.09em}
+  .game-area .stat>div{font-family:"Barlow Condensed",Nunito,sans-serif;font-weight:700;
+    font-size:1.6rem;line-height:1.15;letter-spacing:.04em;color:#ffc46b}
+  .cl-stage{
+    background:radial-gradient(340px 200px at 12% 0%, #99f6e459, transparent 70%),radial-gradient(380px 220px at 88% 100%, #a5f3fc59, transparent 70%),linear-gradient(180deg,#ecfdf9,#d9f7ee 60%,#c8f0e2);
+    border-radius:26px;padding:26px 18px 30px;text-align:center;position:relative;
+    box-shadow:0 24px 48px rgba(10,110,100,.20), inset 0 2px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.55)}
+  .cl-stars{font-size:1.35rem;letter-spacing:.28em;min-height:1.6em;margin-bottom:6px}
+  .cl-target{min-height:120px}
+  .cl-emoji{font-size:5.2rem;line-height:1.1;filter:drop-shadow(0 10px 14px rgba(0,90,80,.25))}
+  .cl-q{font-weight:900;font-size:1.3rem;color:#0b5345;margin:8px 0 4px}
+  .cl-big-name{font-weight:700;font-size:2.4rem;color:#0b5345}
+  .cl-formula{font-family:"Barlow Condensed",Nunito,sans-serif;font-weight:700;font-size:1.7rem;color:#0e7490;letter-spacing:.05em;margin-top:4px;direction:ltr;unicode-bidi:embed}
+  .cl-formula sub{font-size:.55em}
+  .cl-norecipe{font-family:"Noto Nastaliq Urdu",serif;font-size:1rem;font-weight:700;color:#b45309;letter-spacing:0;line-height:2}
+  .cl-el{display:inline-flex;flex-direction:column;align-items:center;gap:0;border-radius:18px;padding:12px 26px;margin-top:8px;
+    border:2px solid rgba(11,83,69,.25);box-shadow:0 10px 20px rgba(0,90,80,.18), inset 0 2px 0 #fff}
+  .cl-el b{font-family:"Barlow Condensed",Nunito,sans-serif;font-size:2.6rem;line-height:1;color:#123332}
+  .cl-el span{font-weight:700;font-size:1rem;color:#33524c;line-height:2}
+  .cl-choices{display:flex;gap:14px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+  .cl-choice{position:relative;overflow:hidden;border:0;cursor:pointer;border-radius:20px;padding:14px 26px;
+    font:inherit;font-weight:700;font-size:1.2rem;color:#fff;min-width:110px;line-height:1.9;
+    background:linear-gradient(180deg,#2dd4bf,#0d9488);border-bottom:4px solid rgba(0,0,0,.22);
+    box-shadow:0 10px 20px rgba(0,110,100,.32), inset 0 2px 0 rgba(255,255,255,.4)}
+  .cl-choice::before{content:'';position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));pointer-events:none}
+  .cl-choice:hover{transform:translateY(-3px)}
+  .cl-choice.cl-wrong{background:linear-gradient(180deg,#f08a8a,#d9534f);animation:clshake .3s ease}
+  .cl-choice.cl-right{background:linear-gradient(180deg,#4ade80,#16a34a)}
+  .cl-choice:disabled{opacity:.92;cursor:default;transform:none}
+  @keyframes clshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .cl-shake{animation:clshake .35s ease}
+  .cl-flask{min-height:118px;margin:16px auto 4px;max-width:520px;border-radius:0 0 90px 90px/0 0 60px 60px;
+    background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(186,240,225,.75));
+    border:3px solid rgba(13,148,136,.45);border-top:0;padding:16px 14px 10px;
+    display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;position:relative}
+  .cl-flask-note{width:100%;font-weight:700;font-size:.9rem;color:#0f766e;margin-top:6px}
+  .cl-empty{font-size:2.4rem;opacity:.5}
+  .cl-atom{border:2px solid rgba(11,83,69,.3);width:52px;height:52px;border-radius:50%;cursor:pointer;
+    font-family:"Barlow Condensed",Nunito,sans-serif;font-weight:700;font-size:1.3rem;color:#123332;
+    box-shadow:0 6px 12px rgba(0,90,80,.20), inset 0 2px 0 rgba(255,255,255,.8)}
+  .cl-atom:hover{transform:scale(1.08)}
+  .cl-chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .cl-chip{border:2px solid rgba(11,83,69,.28);border-radius:16px;padding:8px 14px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;box-shadow:0 8px 16px rgba(0,90,80,.16), inset 0 2px 0 #fff}
+  .cl-chip b{font-family:"Barlow Condensed",Nunito,sans-serif;font-size:1.5rem;line-height:1.05;color:#123332}
+  .cl-chip span{font-weight:700;font-size:.8rem;color:#33524c;line-height:1.9}
+  .cl-chip:hover{transform:translateY(-3px)}
+  .cl-hint{font-weight:700;font-size:.95rem;color:#3d6b62;margin:12px auto 0;max-width:520px;line-height:2}
+  .cl-actions{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .cl-msg{font-weight:800;font-size:1.15rem;min-height:1.6em;margin:16px 0 0;color:#0b5345;line-height:2}
+  .cl-levelbar{text-align:center;font-weight:800;color:#0b5345;margin:0 auto 10px;font-size:1.05rem}
+  .cl-map{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:640px;margin:0 auto 16px;
+    background:linear-gradient(180deg,#ccfbf1,rgba(255,255,255,.65));border-radius:20px;padding:12px;
+    box-shadow:inset 0 2px 0 #fff, inset 0 -2px 6px rgba(0,90,80,.08)}
+  .cl-lvl{border:2px solid rgba(100,116,139,.35);background:linear-gradient(180deg,#ffffff,#eef2f7);color:#134e4a;cursor:pointer;
+    font:inherit;font-weight:800;font-size:.78rem;padding:6px 0;border-radius:10px;
+    box-shadow:0 2px 5px rgba(15,23,42,.10), inset 0 1px 0 #fff;transition:transform .12s ease, box-shadow .12s ease}
+  .cl-lvl small{display:block;font-size:.6rem;color:#b45309}
+  .cl-lvl:not(.cl-lock):hover{transform:translateY(-2px)}
+  .cl-lvl.cl-done{background:linear-gradient(180deg,#bbf7d0,#86efac);border-color:#22c55e;color:#14532d;box-shadow:0 2px 6px rgba(34,197,94,.35), inset 0 1px 0 rgba(255,255,255,.7)}
+  .cl-lvl.cl-cur{background:linear-gradient(180deg,#ffc44d,#f59e0b);border-color:#b45309;color:#26160a;
+    box-shadow:0 0 0 3px rgba(245,158,11,.35), 0 6px 14px rgba(245,158,11,.45);animation:wa2pulse 1.6s ease-in-out infinite}
+  .cl-lvl.cl-lock{background:rgba(226,232,240,.5);color:#a8b3c2;box-shadow:none;cursor:not-allowed}
+  @keyframes wa2pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .cl-boom .cl-flask{animation:clboom .7s ease}
+  @keyframes clboom{0%{transform:scale(1)}30%{transform:scale(1.04) rotate(1deg)}60%{transform:scale(1.02) rotate(-1deg)}100%{transform:scale(1)}}
+  .game-area .overlay{border-radius:26px;padding:24px;
+    background:radial-gradient(420px 300px at 50% 30%, rgba(45,212,191,.18), rgba(45,212,191,0) 65%),
+      linear-gradient(165deg,rgba(10,35,40,.96),rgba(6,18,22,.97));
+    box-shadow:inset 0 0 0 2px rgba(45,212,191,.5), inset 0 0 44px rgba(0,0,0,.5)}
+  .game-area .overlay h2{font-weight:700;font-size:2rem;color:#99f6e4}
+  .game-area .overlay p{color:rgba(231,238,255,.92);font-size:1.02rem}
+  .cl-q,.cl-big-name,.cl-choice,.cl-msg,.howto,.lesson-box,.game-head p{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif}
+  .cl-q,.howto li,.lesson-box p{line-height:2.1}
+</style>
+<!-- MOBILE GAME-FIRST FIX: on phones the play area comes first; level map moves below the game. -->
+<style>
+@media (max-width:768px){
+  .game-head{padding:14px 12px 2px}
+  .game-head h1{font-size:1.6rem;margin-bottom:4px}
+  .game-head p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .game-area{display:flex;flex-direction:column;padding:12px;margin-top:8px}
+  .game-area>.cl-levelbar{order:1}
+  .game-area>.stats{order:2}
+  .game-area>.cl-stage-wrap{order:3}
+  .game-area>.btn-row{order:5}
+  .game-area>.cl-map{order:9;max-height:46vh;overflow-y:auto}
+  .cl-emoji{font-size:3.8rem}
+  .cl-atom{width:46px;height:46px}
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="/"><span class="brand-dot"></span>Wisely Arcade</a>
+    <nav class="main">
+      <a href="/">Home</a>
+      <a href="../kids">Kids</a>
+      <a href="../teens">Teens</a>
+      <a href="../adults">Adults</a>
+      <a href="../about">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="game-head game-head-rich">
+    <h1>کیمیا لیب</h1>
+    <p>لیب میں خوش آمدید! 🧪 دنیا کی ہر چیز چھوٹے چھوٹے ایٹموں سے بنی ہے۔ عنصر کی بوتلیں دبائیں، فلاسک بھریں اور اصل چیزیں بنائیں — پانی، نمک، حتیٰ کہ زنگ۔ <strong>100 درجے</strong> — پہلے عنصر سے ماہر ملاوٹ تک۔</p>
+  </div>
+
+  <div class="wrap">
+    <div class="game-area">
+      <div class="cl-levelbar">🧪 آپ <strong>درجہ <span id="cl-level-now">1</span></strong> پر ہیں · <span id="cl-progress-note"></span></div>
+      <div class="cl-map" id="cl-map" role="group" aria-label="Choose your level"></div>
+      <div class="stats">
+        <div class="stat"><span>کام</span><div id="cl-round">1 / 3</div></div>
+        <div class="stat"><span>ستارے</span><div id="cl-score">0</div></div>
+        <div class="stat"><span>بہترین</span><div id="cl-best">—</div></div>
+      </div>
+      <div class="cl-stage-wrap">
+        <div class="cl-stage" id="cl-stage-box">
+          <div class="cl-stars" id="cl-stars" aria-hidden="true"></div>
+          <div id="cl-stage"></div>
+          <p class="cl-msg" id="cl-msg"></p>
+          <div class="overlay hidden" id="cl-done">
+            <h2 id="cl-done-title">⭐ درجہ مکمل!</h2>
+            <p id="cl-done-stats"></p>
+            <button class="btn" id="cl-next">اگلا درجہ ←</button>
+            <button class="btn ghost" id="cl-again">پھر کھیلیں</button>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:center;margin-top:14px">
+        <button class="btn ghost" id="cl-restart">از سر نو شروع کریں</button>
+      </div>
+    </div>
+
+    <div class="howto">
+      <h2>کھیلنے کا طریقہ</h2>
+      <ol>
+        <li><strong>درجے 1 تا 20:</strong> عناصر سے ملیں۔ علامت دیکھیں، جیسے Fe — کیا آپ اس کا نام بتا سکتے ہیں؟ یا نام دیکھیں — کیا آپ اس کی علامت جانتے ہیں؟</li>
+        <li><strong>درجے 21 تا 50:</strong> نسخہ کارڈ بتاتا ہے کہ کیا بنانا ہے۔ عنصر کی بوتلیں دبا کر ایٹم فلاسک میں ڈالیں، پھر <strong>ملائیں!</strong> دبائیں۔</li>
+        <li><strong>درجے 51 تا 80:</strong> اب نسخہ کارڈ نہیں! صرف نام نظر آئے گا — پانی، نمک، چاک — اور آپ کو یاد کرنا ہوگا کہ یہ کس چیز سے بنتا ہے۔</li>
+        <li><strong>درجے 81 تا 100:</strong> ماہر درجے — مشکل بناوٹیں، فارمولے میں ایٹم گننا، اور غائب عنصر ڈھونڈنا۔</li>
+        <li>غلط ملاوٹ؟ فلاسک صرف ابلتا ہے — ایٹم گنیں اور دوبارہ کوشش کریں۔ درجے کے تینوں کام مکمل کریں، <strong>3 ستارے</strong> کمائیں اور اگلا درجہ کھولیں۔</li>
+      </ol>
+    </div>
+
+    <div class="howto">
+      <h2>کنٹرول</h2>
+      <ul>
+        <li><strong>ماؤس / چھونا:</strong> عنصر کی بوتل دبائیں تو ایک ایٹم فلاسک میں آئے گا۔ فلاسک کے اندر ایٹم کو دبائیں تو وہ واپس باہر نکل جائے گا۔</li>
+        <li><strong>ملائیں!</strong> آپ کا فلاسک جانچتا ہے۔ ملاوٹ نسخے سے <em>بالکل</em> ملنی چاہیے — صحیح عناصر، صحیح گنتی۔</li>
+      </ul>
+    </div>
+
+    <div class="lesson-box">
+      <h2><span class="cap">سبق</span>ہر چیز چھوٹے حصوں سے بنتی ہے</h2>
+      <p>پانی جادو نہیں ہے — یہ دو ہائیڈروجن ایٹم ہیں جو ایک آکسیجن ایٹم کا ہاتھ تھامے ہوئے ہیں۔ نمک، ہوا، چاک، زنگ، حتیٰ کہ آپ خود: ہر چیز ایٹم ہے، بس مختلف انداز میں جڑے ہوئے۔ انداز بدلیں تو چیز بدل جاتی ہے۔</p>
+      <p>یہ بات لیب سے باہر بھی سچ ہے۔ گانا سُروں کا انداز ہے۔ کتاب حروف کا انداز ہے۔ مضبوط زندگی اچھے چھوٹے دنوں کا انداز ہے۔ حصے سیکھیں، ان کا جُڑنا سیکھیں — اور آپ تقریباً ہر چیز بنا سکتے ہیں۔</p>
+    </div>
+
+    <div class="lesson-box">
+      <h2>عام سوالات</h2>
+      <h3>کیمیا لیب کیسے کھیلیں؟</h3>
+      <p>عنصر کی بوتلیں دبا کر ایٹم فلاسک میں ڈالیں، پھر ملائیں دبائیں۔ اگر آپ کے ایٹم نسخے سے بالکل ملتے ہیں — صحیح عناصر، صحیح گنتی — تو مرکب بن جاتا ہے اور کام مکمل ہو جاتا ہے۔</p>
+      <h3>کل کتنے درجے ہیں؟</h3>
+      <p>کل 100 درجے ہیں اور ہر درجے میں 3 کام ہیں۔ پہلے آپ 20 عناصر سیکھتے ہیں، پھر 20 اصل مرکبات بناتے ہیں — پہلے نسخے کے ساتھ، پھر یاد سے۔</p>
+      <h3>اگر غلط ایٹم ملا دوں تو کیا ہوگا؟</h3>
+      <p>کچھ برا نہیں ہوتا — فلاسک ابلتا ہے اور آپ دوبارہ کوشش کرتے ہیں۔ غلطی سے صرف ستارے کم ہوتے ہیں، ترقی کبھی نہیں رکتی، اس لیے تجربہ کرنا ہمیشہ محفوظ ہے۔</p>
+      <h3>کیمیا لیب کن کے لیے ہے؟</h3>
+      <p>تقریباً 7 سے 12 سال کے شوقین بچوں کے لیے، اور ہر اس شخص کے لیے جو پہلی بار کیمسٹری سے مل رہا ہے۔ پہلے سے علم ضروری نہیں — پہلے 20 درجے ہر وہ عنصر سکھاتے ہیں جو آگے استعمال ہوتا ہے۔</p>
+      <h3>کیمیا لیب کیا سکھاتا ہے؟</h3>
+      <p>یہ 20 عناصر کی اصل علامتیں اور نام، اور 20 روزمرہ مرکبات کے اصل فارمولے سکھاتا ہے — چارٹ رٹنے سے نہیں، خود ملا کر بنانے سے۔</p>
+    </div>
+
+    <div class="center" style="margin-bottom:10px">
+      <a class="btn ghost" href="../ur">← مزید اردو کھیل</a>
+    </div>
+  </div>
+</main>
+
+
+<section class="more-games wrap">
+  <h2>مزید اردو کھیل</h2>
+  <div class="cards cols3">
+        <div class="card card-glow"><img class="thumb" src="../images/thumbs/missing-letters.jpg" alt="غائب حروف — اردو لفظ کھیل" loading="lazy">
+          <h3>غائب حروف</h3>
+          <p>ایک حرف لفظ سے بھاگ گیا! تصویر دیکھیں اور غائب حرف ڈھونڈیں — 100 درجے اردو الفاظ کے۔</p>
+          <div class="btn-row"><a class="btn" href="/games/missing-letters-urdu">اب کھیلیں</a></div>
+        </div>
+        <div class="card card-glow"><img class="thumb" src="../images/thumbs/memory-match.jpg" alt="جانوروں کی یادداشت — اردو کھیل" loading="lazy">
+          <h3>جانوروں کی یادداشت</h3>
+          <p>کارڈ الٹیں اور جانوروں کے جوڑے ملائیں — اردو ناموں کے ساتھ یادداشت کا کھیل۔</p>
+          <div class="btn-row"><a class="btn" href="/games/memory-match-urdu">اب کھیلیں</a></div>
+        </div>
+        <div class="card card-glow"><img class="thumb" src="../images/thumbs/alphabet-tracing.jpg" alt="حروف تہجی کی مشق — اردو حروف بنانا سیکھیں" loading="lazy">
+          <h3>حروف تہجی کی مشق</h3>
+          <p>انگلی سے اردو کے 37 حروف بنانا سیکھیں — الف سے یے تک، 100 درجے۔</p>
+          <div class="btn-row"><a class="btn" href="/games/alphabet-tracing">اب کھیلیں</a></div>
+        </div>
+        <div class="card card-glow"><img class="thumb" src="../images/thumbs/chemistry-lab.jpg" alt="Chemistry Lab — English edition" loading="lazy">
+          <h3>Chemistry Lab (English)</h3>
+          <p>The same lab in English — mix atoms and build water, salt, oxygen and more across 100 levels.</p>
+          <div class="btn-row"><a class="btn" href="/games/chemistry-lab">Play now</a></div>
+        </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap foot">
+    <div class="fbrand">Wisely Arcade — Play. Learn. Repeat.</div>
+    <nav>
+      <a href="../about">About</a>
+      <a href="../privacy">Privacy</a>
+      <a href="../contact">Contact</a>
+      <a href="../terms">Terms</a>
+    </nav>
+    <div class="copy">© <span id="year"></span> Wisely Arcade. Every game teaches a lesson.</div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+<script src="../js/recommend.js"></script>
+<script>window.CHEM_LANG = 'ur';</script>
+<script src="../js/chemistry-lab.js?v=1"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "کیمیا لیب کیسے کھیلیں؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "عنصر کی بوتلیں دبا کر ایٹم فلاسک میں ڈالیں، پھر ملائیں دبائیں۔ اگر آپ کے ایٹم نسخے سے بالکل ملتے ہیں — صحیح عناصر، صحیح گنتی — تو مرکب بن جاتا ہے اور کام مکمل ہو جاتا ہے۔"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "کل کتنے درجے ہیں؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "کل 100 درجے ہیں اور ہر درجے میں 3 کام ہیں۔ پہلے آپ 20 عناصر سیکھتے ہیں، پھر 20 اصل مرکبات بناتے ہیں — پہلے نسخے کے ساتھ، پھر یاد سے۔"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "اگر غلط ایٹم ملا دوں تو کیا ہوگا؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "کچھ برا نہیں ہوتا — فلاسک ابلتا ہے اور آپ دوبارہ کوشش کرتے ہیں۔ غلطی سے صرف ستارے کم ہوتے ہیں، ترقی کبھی نہیں رکتی۔"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "کیمیا لیب کن کے لیے ہے؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "تقریباً 7 سے 12 سال کے شوقین بچوں کے لیے، اور ہر اس شخص کے لیے جو پہلی بار کیمسٹری سے مل رہا ہے۔ پہلے سے علم ضروری نہیں۔"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "کیمیا لیب کیا سکھاتا ہے؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "یہ 20 عناصر کی اصل علامتیں اور نام، اور 20 روزمرہ مرکبات کے اصل فارمولے سکھاتا ہے — چارٹ رٹنے سے نہیں، خود ملا کر بنانے سے۔"
+      }
+    }
+  ]
+}
+</script>
+</body>
+</html>
