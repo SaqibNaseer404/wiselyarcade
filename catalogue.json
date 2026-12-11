@@ -1,7 +1,7 @@
 {
   "site": "Wisely Arcade",
   "url": "https://wiselyarcade.com/",
-  "generated": "2026-11-21",
+  "generated": "2026-12-11",
   "note": "One record per published game. Age bands are guidance \u2014 children develop differently, and parents should choose what fits. Lessons and descriptions come from the live site.",
   "skills": {
     "memory": {
@@ -891,6 +891,57 @@
       "estimated_minutes_per_round": 3,
       "controls": "Tap + and \u2212 to assign villagers; tap answers and steps; drag to look around",
       "structure": "100 days \u00b7 assign, work, survive the night",
+      "progress_saved": "On this device only (no account)",
+      "format": "HTML5 browser game \u2014 no download",
+      "status": "published"
+    },
+    {
+      "slug": "chemistry-lab",
+      "title": "Chemistry Lab",
+      "url": "https://wiselyarcade.com/games/chemistry-lab",
+      "thumbnail": "https://wiselyarcade.com/images/thumbs/chemistry-lab.jpg",
+      "description": "Play Chemistry Lab free online \u2014 a kids' chemistry game where you mix atoms in a flask to build water, salt, oxygen and more. Learn 20 elements and 20 real compounds across 100 levels. No download, no sign-up.",
+      "card_text": "Mix atoms in a flask to build water, salt, oxygen and more \u2014 learn 20 elements and 20 real compounds across 100 levels.",
+      "age_bands": [
+        "kids",
+        "teens"
+      ],
+      "age_guidance": "Ages 7\u201312",
+      "skills": [
+        "knowledge"
+      ],
+      "practises": "Element symbols and names, and the real formulas of 20 everyday compounds",
+      "lesson": "Everything is built from small pieces.",
+      "difficulty": "Medium",
+      "estimated_minutes_per_round": 3,
+      "controls": "Tap element bottles to add atoms, then tap Mix it!",
+      "structure": "100 levels, 3 tasks each",
+      "progress_saved": "On this device only (no account)",
+      "format": "HTML5 browser game \u2014 no download",
+      "status": "published"
+    },
+    {
+      "slug": "reaction-lab",
+      "title": "Reaction Lab",
+      "url": "https://wiselyarcade.com/games/reaction-lab",
+      "thumbnail": "https://wiselyarcade.com/images/thumbs/reaction-lab.jpg",
+      "description": "Play Reaction Lab free online \u2014 the tough chemistry game where you balance real chemical equations yourself. Atoms are never created or destroyed: fix the numbers until both sides match. 20 real reactions, 100 levels. No download, no sign-up.",
+      "card_text": "Balance real chemical equations yourself \u2014 atoms are never created or destroyed, so fix the numbers until both sides match. 20 real reactions, 100 levels.",
+      "age_bands": [
+        "kids",
+        "teens"
+      ],
+      "age_guidance": "Ages 10\u201317",
+      "skills": [
+        "knowledge",
+        "logic"
+      ],
+      "practises": "Balancing chemical equations and the five basic reaction types",
+      "lesson": "Nothing is lost \u2014 everything is accounted for.",
+      "difficulty": "Hard",
+      "estimated_minutes_per_round": 3,
+      "controls": "Tap + and \u2212 to balance equations, tap answers, tap element bottles to build products",
+      "structure": "100 levels, 3 tasks each",
       "progress_saved": "On this device only (no account)",
       "format": "HTML5 browser game \u2014 no download",
       "status": "published"
