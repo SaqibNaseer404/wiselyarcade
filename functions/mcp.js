@@ -1,10 +1,10 @@
 // Wisely Arcade MCP server — stateless Streamable HTTP, zero dependencies.
 // Read-only tools over the Wisely Arcade game catalogue: any MCP-compatible
 // assistant (Claude, Cursor, ChatGPT…) can list, search and recommend the
-// site's 37 free learning games. Data mirrors https://wiselyarcade.com/catalogue.json
+// site's 37 catalogue games (plus Urdu editions on the website). Data mirrors https://wiselyarcade.com/catalogue.json
 // Deploys as a Cloudflare Pages Function: functions/mcp.js -> https://wiselyarcade.com/mcp
 
-const SERVER = { name: 'wiselyarcade', version: '1.0.0', title: 'Wisely Arcade Games' };
+const SERVER = { name: 'wiselyarcade', version: '1.1.0', title: 'Wisely Arcade Games' };
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const SITE = 'https://wiselyarcade.com';
 
@@ -14,59 +14,102 @@ const SKILLS = {"memory": {"name": "Memory & Attention", "url": "https://wiselya
 const TOOLS = [
   {
     name: 'list_games',
-    description: 'List Wisely Arcade games, optionally filtered by age band (kids = ages 5-9, teens = 10-17, adults = 18+) and/or skill slug (memory, logic, maths, words, racing, strategy, knowledge).',
+    title: 'List games',
+    description: 'List Wisely Arcade games, optionally filtered by age band (kids = ages 5-9, teens = 10-17, adults = 18+) and/or skill slug (memory, logic, maths, words, racing, strategy, knowledge). Example: {"age_band":"kids","skill":"words"} lists word games for ages 5-9.',
     inputSchema: {
       type: 'object',
       properties: {
         age_band: { type: 'string', enum: ['kids', 'teens', 'adults'], description: 'Optional age band filter.' },
         skill: { type: 'string', enum: ['memory', 'logic', 'maths', 'words', 'racing', 'strategy', 'knowledge'], description: 'Optional skill filter.' },
       },
+      examples: [{}, { age_band: 'kids', skill: 'words' }],
     },
+    outputSchema: { type: 'object', properties: { count: {type:'integer'}, games: {type:'array', items: { type: 'object', properties: { slug: {type:'string'}, title: {type:'string'}, url: {type:'string'}, ages: {type:'string'}, skills: {type:'array', items:{type:'string'}}, lesson: {type:'string'} }, required: ['slug','title','url'] }} }, required: ['count','games'] },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: 'get_game',
-    description: 'Get full details for one Wisely Arcade game by its slug (for example "chess" or "letter-garden").',
+    title: 'Get one game',
+    description: 'Get full details for one Wisely Arcade game by its slug. Example: {"slug":"chemistry-lab"}.',
     inputSchema: {
       type: 'object',
       properties: { slug: { type: 'string', description: 'The game slug, as used in its URL.' } },
       required: ['slug'],
+      examples: [{ slug: 'chemistry-lab' }],
     },
+    outputSchema: { type: 'object', properties: { found: {type:'boolean'}, game: { type: 'object', properties: { slug: {type:'string'}, title: {type:'string'}, url: {type:'string'}, ages: {type:'string'}, skills: {type:'array', items:{type:'string'}}, lesson: {type:'string'} }, required: ['slug','title','url'] } }, required: ['found'] },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: 'search_games',
-    description: 'Search Wisely Arcade games by keyword — matches titles, descriptions, lessons and skills.',
+    title: 'Search games',
+    description: 'Search Wisely Arcade games by keyword — matches titles, descriptions, lessons and skills. Example: {"query":"chemistry"}.',
     inputSchema: {
       type: 'object',
       properties: { query: { type: 'string', description: 'Keyword or phrase to search for.' } },
       required: ['query'],
+      examples: [{ query: 'chemistry' }, { query: 'racing' }],
     },
+    outputSchema: { type: 'object', properties: { count: {type:'integer'}, games: {type:'array', items: { type: 'object', properties: { slug: {type:'string'}, title: {type:'string'}, url: {type:'string'}, ages: {type:'string'}, skills: {type:'array', items:{type:'string'}}, lesson: {type:'string'} }, required: ['slug','title','url'] }} }, required: ['count','games'] },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: 'recommend_games',
-    description: 'Recommend up to 5 Wisely Arcade games for a player of a given age, optionally focused on one skill. Recommendations start from the gentlest games.',
+    title: 'Recommend games',
+    description: 'Recommend up to 5 Wisely Arcade games for a player of a given age, optionally focused on one skill. Example: {"age":7,"skill":"maths"}.',
     inputSchema: {
       type: 'object',
       properties: {
-        age: { type: 'number', description: 'The player\'s age in years.' },
+        age: { type: 'number', description: "The player's age in years." },
         skill: { type: 'string', enum: ['memory', 'logic', 'maths', 'words', 'racing', 'strategy', 'knowledge'], description: 'Optional skill to focus on.' },
       },
       required: ['age'],
+      examples: [{ age: 7 }, { age: 12, skill: 'logic' }],
     },
+    outputSchema: { type: 'object', properties: { count: {type:'integer'}, games: {type:'array', items: { type: 'object', properties: { slug: {type:'string'}, title: {type:'string'}, url: {type:'string'}, ages: {type:'string'}, skills: {type:'array', items:{type:'string'}}, lesson: {type:'string'} }, required: ['slug','title','url'] }} }, required: ['count','games'] },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: 'list_skills',
-    description: 'List the seven skill areas Wisely Arcade games practise, with game counts and hub links.',
-    inputSchema: { type: 'object', properties: {} },
+    title: 'List skills',
+    description: 'List the seven skill areas Wisely Arcade games practise, with game counts and hub links. Example: {}.',
+    inputSchema: { type: 'object', properties: {}, examples: [{}] },
+    outputSchema: { type: 'object', properties: { skills: { type:'array', items: { type:'object', properties: { slug:{type:'string'}, name:{type:'string'}, url:{type:'string'}, count:{type:'integer'} }, required:['slug','name','url','count'] } } }, required: ['skills'] },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: 'about_wisely_arcade',
-    description: 'Plain facts about Wisely Arcade: what it is, safety for children, how the 100-level climb works, and where the catalogue and parent guide live.',
-    inputSchema: { type: 'object', properties: {} },
+    title: 'About Wisely Arcade',
+    description: 'Plain facts about Wisely Arcade: what it is, safety for children, how the 100-level climb works, and where the catalogue and parent guide live. Example: {}.',
+    inputSchema: { type: 'object', properties: {}, examples: [{}] },
+    outputSchema: { type: 'object', properties: { name:{type:'string'}, url:{type:'string'}, catalogueGames:{type:'integer'}, note:{type:'string'} }, required: ['name','url','catalogueGames'] },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
 ];
 
+const RESOURCES = [
+  { uri: 'wiselyarcade://catalogue', name: 'Game catalogue', title: 'Wisely Arcade game catalogue', description: 'All 37 catalogue games as JSON (slug, title, URL, ages, skills, lesson). Urdu editions live on the website and are not in this catalogue.', mimeType: 'application/json' },
+  { uri: 'wiselyarcade://skills', name: 'Skill areas', title: 'Wisely Arcade skill areas', description: 'The seven skill areas with game counts and hub links, as JSON.', mimeType: 'application/json' },
+  { uri: 'wiselyarcade://parent-guide', name: 'Parent guide summary', title: 'Parent guide summary', description: 'Plain-words summary for parents: safety, age guidance and how the 100-level climb works.', mimeType: 'text/plain' },
+];
+
+const PROMPTS = [
+  { name: 'recommend_for_child', title: 'Recommend games for a child', description: 'Ask for gentle, age-right Wisely Arcade game picks for a child.',
+    arguments: [ { name: 'age', description: "The child's age in years.", required: true }, { name: 'skill', description: 'Optional skill focus: memory, logic, maths, words, racing, strategy or knowledge.', required: false } ] },
+  { name: 'parent_overview', title: 'Parent overview', description: 'Explain Wisely Arcade to a parent in plain words: safety, cost, age guidance.',
+    arguments: [] },
+];
+
+
 function gameLine(g) {
   return '- ' + g.title + ' (' + g.ages + ') — ' + g.lesson + ' Play: ' + g.url;
+}
+
+function pubGame(g) {
+  return { slug: g.slug, title: g.title, url: g.url, ages: g.ages, skills: g.skills, lesson: g.lesson };
+}
+function listResult(out, text) {
+  return { text, data: { count: out.length, games: out.map(pubGame) } };
 }
 
 function callTool(name, args) {
@@ -75,55 +118,86 @@ function callTool(name, args) {
     case 'list_games': {
       let out = GAMES.slice();
       if (args.age_band) out = out.filter(g => g.bands.includes(args.age_band));
-      if (args.skill) out = out.filter(g => g.skill_slugs.includes(args.skill));
-      if (!out.length) return 'No games match that filter. Try a different age band or skill.';
-      return out.length + ' game(s):\n' + out.map(gameLine).join('\n');
+      if (args.skill) out = out.filter(g => g.skills.includes(args.skill));
+      if (!out.length) return listResult(out, 'No games match that filter. Try a different age band or skill.');
+      return listResult(out, out.length + ' game(s):\n' + out.map(gameLine).join('\n'));
     }
     case 'get_game': {
       const g = GAMES.find(x => x.slug === String(args.slug || '').trim().toLowerCase());
-      if (!g) return 'No game with slug "' + args.slug + '". Use list_games to see all slugs in the play URLs.';
-      return [g.title, 'Play: ' + g.url, 'Ages: ' + g.ages.replace(/^Ages /, ''), 'Skills: ' + g.skills.join(', '),
-        'What it teaches: ' + g.lesson, 'Difficulty: ' + g.difficulty,
-        'One round takes about: ' + g.minutes, 'About: ' + g.desc,
-        'Structure: every Wisely Arcade game is a 100-level climb that gets harder as you go. Progress is saved on the player\'s device only — no account.'].join('\n');
+      if (!g) return { text: 'No game with slug "' + args.slug + '". Use list_games to see all slugs in the play URLs.', data: { found: false } };
+      const text = [g.title, 'Play: ' + g.url, 'Ages: ' + g.ages.replace(/^Ages /, ''), 'Skills: ' + g.skills.join(', '),
+        'What it teaches: ' + g.lesson, 'About: ' + g.desc,
+        'Structure: a 100-level climb that gets harder as you go. Progress is saved on the player\'s device only — no account.'].join('\n');
+      return { text, data: { found: true, game: pubGame(g) } };
     }
     case 'search_games': {
       const q = String(args.query || '').trim().toLowerCase();
       if (!q) throw new Error('query is required');
       const out = GAMES.filter(g => (g.title + ' ' + g.desc + ' ' + g.lesson + ' ' + g.skills.join(' ')).toLowerCase().includes(q));
-      if (!out.length) return 'No games match "' + args.query + '".';
-      return out.length + ' game(s) match "' + args.query + '":\n' + out.map(gameLine).join('\n');
+      if (!out.length) return listResult(out, 'No games match "' + args.query + '".');
+      return listResult(out, out.length + ' game(s) match "' + args.query + '":\n' + out.map(gameLine).join('\n'));
     }
     case 'recommend_games': {
       const age = Number(args.age);
       if (!age || age < 1) throw new Error('age (in years) is required');
       const band = age <= 9 ? 'kids' : age <= 17 ? 'teens' : 'adults';
       let out = GAMES.filter(g => g.bands.includes(band));
-      if (args.skill) out = out.filter(g => g.skill_slugs.includes(args.skill));
-      const rank = { 'Gentle': 0, 'Easy': 1, 'Medium': 2, 'Hard': 3 };
-      out.sort((a, b) => (rank[a.difficulty] ?? 1) - (rank[b.difficulty] ?? 1));
+      if (args.skill) out = out.filter(g => g.skills.includes(args.skill));
       out = out.slice(0, 5);
-      if (!out.length) return 'No games match that age and skill yet.';
-      return 'For a ' + age + '-year-old (' + band + ' band' + (args.skill ? ', ' + args.skill : '') + '), start with:\n' +
-        out.map(g => gameLine(g) + ' [' + g.difficulty + ', ~' + g.minutes + ']').join('\n') +
-        '\nEvery game is free, needs no account, and climbs 100 levels.';
+      if (!out.length) return listResult(out, 'No games match that age and skill yet.');
+      return listResult(out, 'For a ' + age + '-year-old (' + band + ' band' + (args.skill ? ', ' + args.skill : '') + '), start with:\n' +
+        out.map(gameLine).join('\n') +
+        '\nEvery game is free, needs no account, and climbs 100 levels.');
     }
     case 'list_skills': {
-      return 'Wisely Arcade games practise seven skills:\n' + Object.entries(SKILLS).map(([s, v]) =>
+      const skills = Object.entries(SKILLS).map(([slug, v]) => ({ slug, name: v.name, url: v.url, count: v.count }));
+      const text = 'Wisely Arcade games practise seven skills:\n' + skills.map(v =>
         '- ' + v.name + ' — ' + v.count + ' game(s): ' + v.url).join('\n') +
         '\nBrowse all skills: ' + SITE + '/skills';
+      return { text, data: { skills } };
     }
     case 'about_wisely_arcade': {
-      return ['Wisely Arcade (' + SITE + ') is a free family games website with ' + GAMES.length + ' original games.',
+      const note = GAMES.length + ' games in the English catalogue; Urdu editions of some games live on the website (https://wiselyarcade.com/ur) and are not counted here.';
+      const text = ['Wisely Arcade (' + SITE + ') is a free family games website. ' + note,
         'Every game is a 100-level climb: gentle at the start, genuinely hard by level 100.',
         'Safety: no accounts, no sign-up, no chat, nothing to buy inside the games. Progress is saved on the player\'s device only.',
-        'Browse by age: ' + SITE + '/kids (5-9), ' + SITE + '/teens (10-17), ' + SITE + '/adults (18+). Age labels are guidance.',
+        'Age labels are editorial guidance based on reading level, controls and difficulty — not a formal rating.',
+        'Browse by age: ' + SITE + '/kids (5-9), ' + SITE + '/teens (10-17), ' + SITE + '/adults (18+).',
         'Browse by skill: ' + SITE + '/skills',
         'Parent Guide: ' + SITE + '/parents',
         'Full machine-readable catalogue: ' + SITE + '/catalogue.json'].join('\n');
+      return { text, data: { name: 'Wisely Arcade', url: SITE, catalogueGames: GAMES.length, note } };
     }
   }
   throw new Error('Unknown tool: ' + name);
+}
+
+function readResource(uri) {
+  switch (uri) {
+    case 'wiselyarcade://catalogue':
+      return { uri, mimeType: 'application/json', text: JSON.stringify({ count: GAMES.length, note: 'English catalogue. Urdu editions live at https://wiselyarcade.com/ur and are not counted here.', games: GAMES.map(pubGame) }, null, 2) };
+    case 'wiselyarcade://skills':
+      return { uri, mimeType: 'application/json', text: JSON.stringify({ skills: Object.entries(SKILLS).map(([slug, v]) => ({ slug, name: v.name, url: v.url, count: v.count })) }, null, 2) };
+    case 'wiselyarcade://parent-guide':
+      return { uri, mimeType: 'text/plain', text: 'Wisely Arcade parent summary\n- Free games, no accounts, no chat, nothing to buy inside the games.\n- Progress is saved on the player\'s device only.\n- Every game climbs 100 levels, gentle first, hard by level 100.\n- Age labels are editorial guidance (reading level, controls, difficulty), not a formal rating.\n- Full Parent Guide: https://wiselyarcade.com/parents' };
+  }
+  throw new Error('Unknown resource: ' + uri);
+}
+
+function getPrompt(name, args) {
+  args = args || {};
+  if (name === 'recommend_for_child') {
+    const age = args.age || '7';
+    const skill = args.skill ? ' Focus on the skill: ' + args.skill + '.' : '';
+    return { description: 'Recommend games for a child', messages: [{ role: 'user', content: { type: 'text',
+      text: 'Use the Wisely Arcade recommend_games tool to pick gentle games for a ' + age + '-year-old.' + skill +
+        ' Give the parent 3 picks with play links and one plain sentence each on what the game teaches. Mention that games are free and need no account.' } }] };
+  }
+  if (name === 'parent_overview') {
+    return { description: 'Parent overview', messages: [{ role: 'user', content: { type: 'text',
+      text: 'Use the Wisely Arcade about_wisely_arcade tool, then explain the site to a parent in plain words: what it costs, safety (accounts, chat, purchases), where progress is saved, and that age labels are guidance, not a formal rating.' } }] };
+  }
+  throw new Error('Unknown prompt: ' + name);
 }
 
 /* ---------------- MCP Streamable HTTP transport (stateless) ---------------- */
@@ -140,7 +214,7 @@ async function handleMessage(msg) {
       const asked = params && params.protocolVersion;
       return ok(id, {
         protocolVersion: PROTOCOLS.includes(asked) ? asked : '2025-06-18',
-        capabilities: { tools: { listChanged: false } },
+        capabilities: { tools: { listChanged: false }, resources: { listChanged: false, subscribe: false }, prompts: { listChanged: false } },
         serverInfo: SERVER,
       });
     }
@@ -150,11 +224,23 @@ async function handleMessage(msg) {
       return ok(id, { tools: TOOLS });
     case 'tools/call': {
       try {
-        const text = await callTool(params && params.name, params && params.arguments);
-        return ok(id, { content: [{ type: 'text', text }] });
+        const r = await callTool(params && params.name, params && params.arguments);
+        return ok(id, { content: [{ type: 'text', text: r.text }], structuredContent: r.data });
       } catch (e) {
         return ok(id, { content: [{ type: 'text', text: 'Error: ' + (e && e.message ? e.message : String(e)) }], isError: true });
       }
+    }
+    case 'resources/list':
+      return ok(id, { resources: RESOURCES });
+    case 'resources/read': {
+      try { return ok(id, { contents: [readResource(params && params.uri)] }); }
+      catch (e) { return rpcErr(id, -32002, e.message); }
+    }
+    case 'prompts/list':
+      return ok(id, { prompts: PROMPTS });
+    case 'prompts/get': {
+      try { return ok(id, getPrompt(params && params.name, params && params.arguments)); }
+      catch (e) { return rpcErr(id, -32602, e.message); }
     }
     default:
       return rpcErr(id, -32601, 'Method not found: ' + method);
@@ -181,7 +267,7 @@ const PAGE_HTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MCP Server — Wisely Arcade</title>
-<meta name="description" content="The Wisely Arcade MCP server: let your AI assistant list, search and recommend 37 free learning games. Free, read-only, no API key. Plug in https://wiselyarcade.com/mcp">
+<meta name="description" content="The Wisely Arcade MCP server: let your AI assistant list, search and recommend 37 catalogue games (plus Urdu editions on the website). Free, read-only, no API key. Plug in https://wiselyarcade.com/mcp">
 <link rel="canonical" href="https://wiselyarcade.com/mcp">
 <style>
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0e1a12;color:#e8f2e9;margin:0;padding:32px 18px;line-height:1.6}
@@ -198,7 +284,7 @@ a{color:#8fe3a8}
 <body>
 <main>
 <h1>Wisely Arcade — MCP Server</h1>
-<p>This URL is a live <strong>MCP (Model Context Protocol)</strong> server. Connect it to Claude, Cursor, ChatGPT or any MCP-compatible assistant, and the assistant can list, search and recommend Wisely Arcade's 37 free learning games — by age and by skill.</p>
+<p>This URL is a live <strong>MCP (Model Context Protocol)</strong> server. Connect it to Claude, Cursor, ChatGPT or any MCP-compatible assistant, and the assistant can list, search and recommend Wisely Arcade's 37 catalogue games (plus Urdu editions on the website) — by age and by skill.</p>
 <h2>Connect</h2>
 <p>Add this URL as a remote MCP server — no API key, no sign-up:</p>
 <pre>https://wiselyarcade.com/mcp</pre>
@@ -230,6 +316,8 @@ export async function onRequest({ request }) {
   if (request.method !== 'POST') {
     return new Response('Method Not Allowed', { status: 405, headers: CORS });
   }
+  const declared = Number(request.headers.get('content-length') || 0);
+  if (declared > 65536) return jsonResponse(rpcErr(null, -32600, 'Request too large'), 413);
   let body;
   try {
     body = await request.json();
@@ -237,6 +325,7 @@ export async function onRequest({ request }) {
     return jsonResponse(rpcErr(null, -32700, 'Parse error'), 400);
   }
   const msgs = Array.isArray(body) ? body : [body];
+  if (msgs.length > 20) return jsonResponse(rpcErr(null, -32600, 'Batch too large'), 413);
   const replies = [];
   for (const m of msgs) {
     const r = await handleMessage(m);
