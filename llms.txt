@@ -83,5 +83,8 @@ Site statement: YOU STAY. YOU CLIMB. YOU WIN.
 
 ## For AI assistants and developers
 
-- MCP server (remote, read-only, no key): https://wiselyarcade.com/mcp — tools: list_games, get_game, search_games, recommend_games, list_skills, about_wisely_arcade
+- MCP server (remote, read-only, no key): https://wiselyarcade.com/mcp — tools: list_games, get_game, search_games, recommend_games, list_skills, about_wisely_arcade; resources: wiselyarcade://catalogue, wiselyarcade://skills, wiselyarcade://parent-guide; prompts: recommend_for_child, parent_overview
+- Game count: 37 games in the English catalogue; Urdu editions live at https://wiselyarcade.com/ur and are counted separately
+- Changelog: https://wiselyarcade.com/changelog
+- Security contact: https://wiselyarcade.com/.well-known/security.txt
 - Full game catalogue as open JSON: https://wiselyarcade.com/catalogue.json
