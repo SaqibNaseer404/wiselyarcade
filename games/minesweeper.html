@@ -110,7 +110,7 @@
         <li><strong>Tap or click a tile</strong> to reveal it. A number tells you exactly how many mines are touching that tile — use the numbers to deduce where the mines must be.</li>
         <li>Reveal an <strong>empty tile</strong> and the whole safe area opens up in a flood. That's your reward for a brave first click — which is <strong>always safe</strong>.</li>
         <li>Sure a tile hides a mine? <strong>Long-press it</strong> (or right-click on desktop) to plant a flag. You can also switch on <strong>Flag mode</strong> and flag with simple taps — perfect for phones.</li>
-        <li>Reveal every safe tile to clear the level. Touch one mine and it's <strong>boom</strong> — game over. There are <strong>100 levels</strong>: the board and the mine count grow as you climb, from 9×9 with 10 mines to 20×20 with 80. Clear fast for 3 stars — and beat your best time on every level!</li>
+        <li>Reveal every safe tile to clear the level. Touch one mine and it's <strong>boom</strong> — game over. There are <strong>100 levels plus 20 Master boards (101–120)</strong>: the board and the mine count grow as you climb, from 9×9 with 10 mines to a 22×22 Master board with 126 mines. Clear fast for 3 stars — and beat your best time on every level!</li>
       </ol>
     </div>
 
@@ -129,6 +129,14 @@
     </div>
 
     <div class="lesson-box">
+      <h2>For Parents</h2>
+      <p><strong>What it practises:</strong> logic, counting, patience and decision-making under uncertainty. Every number is a clue; winning means reading all the clues before acting.</p>
+      <p><strong>Age guidance:</strong> labelled for adults, and older teens who like logic puzzles will enjoy it too. Our age labels are editorial guidance, not a formal rating — there is no violence, chat or anything to buy, just a hard thinking game. Younger children usually find the big boards frustrating.</p>
+      <p><strong>Session length:</strong> early boards take 1–3 minutes; Master boards can take 10 minutes or more. The first click is always safe, stars reward fast clears, and your best time is kept on every level. Progress is saved on your device only.</p>
+      <p><strong>Keep climbing:</strong> try <a href="/games/crown-logic">Crown Logic</a> for one-solution deduction, <a href="/games/iq-quest">IQ Quest</a> for pattern puzzles, or browse <a href="../skill-logic">all Logic games</a>.</p>
+    </div>
+
+    <div class="lesson-box">
       <h2>Frequently Asked Questions</h2>
       <h3>How do you play Minesweeper?</h3>
       <p>Click or tap a tile to reveal it. The number on a tile tells you how many mines are touching it — use the numbers to work out where the mines hide, and reveal every safe tile to clear the level.</p>
@@ -137,9 +145,15 @@
       <h3>How do I mark a tile where I think a mine is hiding?</h3>
       <p>Long-press the tile on a touch screen, or right-click with a mouse, to plant a flag. You can also switch on Flag mode and flag tiles with simple taps.</p>
       <h3>How many levels are there?</h3>
-      <p>There are 100 levels. The board and the mine count grow as you climb, from 9×9 with 10 mines on level 1 to 20×20 with 80 mines on level 100.</p>
+      <p>There are 120 levels. The board and the mine count grow as you climb, from 9×9 with 10 mines on level 1 to 20×20 on level 100, then Master boards 101–120 grow to 22×22 with 126 mines.</p>
       <h3>What does Minesweeper teach?</h3>
       <p>It teaches you to think before you act. The numbers give you all the information you need, but only if you slow down and read them — careful beats fast, every time.</p>
+      <h3>Is Minesweeper free to play online?</h3>
+      <p>Yes. This Minesweeper is free in your browser with no download, no sign-up and nothing to buy. Levels, stars and best times are saved on your own device.</p>
+      <h3>Can I play Minesweeper on my phone?</h3>
+      <p>Yes. Tap to reveal a tile, long-press to plant a flag, or switch on Flag mode and flag with plain taps. The board scales to your screen.</p>
+      <h3>What do the numbers in Minesweeper mean?</h3>
+      <p>A number tells you exactly how many mines are touching that tile, counting diagonals. Use the numbers together to work out which tiles are safe and which hide mines.</p>
     </div>
 
     <div class="center" style="margin-bottom:10px">
@@ -190,7 +204,8 @@
 
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
-<script src="../js/minesweeper.js?v=8"></script>
+<script src="../js/minesweeper.js?v=9"></script>
+<script src="../js/juice.js?v=1"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
@@ -230,7 +245,7 @@ if ('serviceWorker' in navigator) {
       "name": "How many levels are there?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "There are 100 levels. The board and the mine count grow as you climb, from 9×9 with 10 mines on level 1 to 20×20 with 80 mines on level 100."
+        "text": "There are 120 levels. The board and the mine count grow as you climb, from 9x9 with 10 mines on level 1 to 20x20 on level 100, then Master boards 101-120 grow to 22x22 with 126 mines."
       }
     },
     {
@@ -239,6 +254,30 @@ if ('serviceWorker' in navigator) {
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "It teaches you to think before you act. The numbers give you all the information you need, but only if you slow down and read them — careful beats fast, every time."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Minesweeper free to play online?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. This Minesweeper is free in your browser with no download, no sign-up and nothing to buy. Levels, stars and best times are saved on your own device."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I play Minesweeper on my phone?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Tap to reveal a tile, long-press to plant a flag, or switch on Flag mode and flag with plain taps. The board scales to your screen."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What do the numbers in Minesweeper mean?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A number tells you exactly how many mines are touching that tile, counting diagonals. Use the numbers together to work out which tiles are safe and which hide mines."
       }
     }
   ]
