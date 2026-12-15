@@ -161,7 +161,7 @@
     <div class="howto">
       <h2>How to Play</h2>
       <ol>
-        <li>There are <strong>100 levels</strong>. Level 1 starts with gentle picture patterns — and every level you climb adds something tougher: number sequences, letter codes, analogies, riddles, and finally Expert puzzle grids.</li>
+        <li>There are <strong>100 levels plus 20 Master levels (101–120)</strong>. Level 1 starts with gentle picture patterns — and every level you climb adds something tougher: number sequences, letter codes, analogies, riddles, and finally Expert puzzle grids.</li>
         <li>Each level is 5 puzzles. Solve them all to unlock the next level — the map above shows your stars and what is still locked.</li>
         <li>After every correct answer, the game tells you <em>why</em> it was right — that is where the real learning happens.</li>
         <li>A star is earned when you solve a puzzle on your first try. Replay any unlocked level to win more stars!</li>
@@ -183,17 +183,31 @@
     </div>
 
     <div class="lesson-box">
+      <h2>For Parents</h2>
+      <p><strong>What it practises:</strong> pattern-spotting, number sense, vocabulary and careful reading. Every puzzle explains <em>why</em> the answer is right, so a wrong tap still teaches something.</p>
+      <p><strong>Age guidance:</strong> ages 5–17, and our labels are editorial guidance, not a formal rating. Levels 1–20 are picture patterns a 5-year-old can enjoy; letter codes, analogies and riddles from level 36 suit confident readers; Master levels 101–120 are a real stretch for teens and adults.</p>
+      <p><strong>Session length:</strong> one level is 5 puzzles, about 2–4 minutes. Two levels a day is a good habit — there is no timer and no punishment for wrong answers. Progress and stars are saved on your device only; there is no account and no chat.</p>
+      <p><strong>Keep climbing:</strong> pair it with <a href="/games/crown-logic">Crown Logic</a> for pure deduction, <a href="/games/math-quest">Math Quest</a> for number fluency, or browse <a href="../skill-logic">all Logic games</a> and <a href="../teens">games for ages 10–17</a>.</p>
+    </div>
+
+    <div class="lesson-box">
       <h2>Frequently Asked Questions</h2>
       <h3>How do you play IQ Quest?</h3>
       <p>Each level gives you 5 puzzles — picture patterns, number sequences, letter codes, analogies and riddles. Tap the answer you think is right, and after every correct answer the game tells you why it was right.</p>
       <h3>How many levels are there?</h3>
-      <p>There are 100 levels, starting with gentle picture patterns and ending with expert puzzle grids. Solve all 5 puzzles in a level to unlock the next one.</p>
+      <p>There are 120 levels: the 100-level quest, then 20 Master levels (101–120) mixing every puzzle kind at its hardest. Solve all 5 puzzles in a level to unlock the next one.</p>
       <h3>What happens if I answer wrong?</h3>
       <p>The button shakes and you can think again — no timer, no punishment. A star is earned when you solve a puzzle on your first try.</p>
       <h3>Is IQ Quest a real IQ test?</h3>
       <p>No, it is a puzzle game that trains pattern-spotting, one puzzle at a time. Smart is not a gift you are born with — it is a habit of paying attention.</p>
       <h3>What does IQ Quest teach?</h3>
       <p>It teaches that smart is not magic — it is noticing patterns. Nobody is born knowing the answer; smart people just look longer.</p>
+      <h3>Is IQ Quest free to play online?</h3>
+      <p>Yes. IQ Quest is free in your browser with no download, no sign-up and nothing to buy. Your levels and stars are saved on your own device.</p>
+      <h3>What age is IQ Quest good for?</h3>
+      <p>Ages 5 to 17. Early levels are picture patterns for young children, middle levels add number sequences and letter codes, and the Master levels 101 to 120 challenge teens and adults. Age labels are guidance, not a formal rating.</p>
+      <h3>How long does one level take?</h3>
+      <p>One level is 5 puzzles and takes about 2 to 4 minutes. There is no timer, so children can think as long as they need.</p>
     </div>
 
     <div class="center" style="margin-bottom:10px">
@@ -244,7 +258,8 @@
 
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
-<script src="../js/iq-quest.js?v=3"></script>
+<script src="../js/iq-quest.js?v=4"></script>
+<script src="../js/juice.js?v=1"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
@@ -268,7 +283,7 @@ if ('serviceWorker' in navigator) {
       "name": "How many levels are there?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "There are 100 levels, starting with gentle picture patterns and ending with expert puzzle grids. Solve all 5 puzzles in a level to unlock the next one."
+        "text": "There are 120 levels: the 100-level quest, then 20 Master levels (101-120) mixing every puzzle kind at its hardest. Solve all 5 puzzles in a level to unlock the next one."
       }
     },
     {
@@ -293,6 +308,30 @@ if ('serviceWorker' in navigator) {
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "It teaches that smart is not magic — it is noticing patterns. Nobody is born knowing the answer; smart people just look longer."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is IQ Quest free to play online?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. IQ Quest is free in your browser with no download, no sign-up and nothing to buy. Your levels and stars are saved on your own device."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What age is IQ Quest good for?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ages 5 to 17. Early levels are picture patterns for young children, middle levels add number sequences and letter codes, and the Master levels 101 to 120 challenge teens and adults. Age labels are guidance, not a formal rating."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long does one level take?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "One level is 5 puzzles and takes about 2 to 4 minutes. There is no timer, so children can think as long as they need."
       }
     }
   ]
