@@ -1,8 +1,8 @@
-// Wisely Arcade — Word Town v1 (100 levels — complete the word, build the town in 3D)
+// Wisely Arcade — Word Town v2 (100 levels + Master 101-120 — complete the word, build the town in 3D)
 (function () {
   'use strict';
 
-  var MAX_LEVEL = 100;
+  var MAX_LEVEL = 120; // 1-100 town + 101-120 Master streets
   var WORDS_PER_LEVEL = 6;
 
   var BANKS = {
@@ -33,6 +33,15 @@
       { word: 'SKYSCRAPER', emoji: '🏙️' }, { word: 'HELICOPTER', emoji: '🚁' }, { word: 'STRAWBERRY', emoji: '🍓' },
       { word: 'BASKETBALL', emoji: '🏀' }, { word: 'COMMUNITY', emoji: '🤝' }, { word: 'EDUCATION', emoji: '🎓' },
       { word: 'ADVENTURE', emoji: '🗺️' }
+    ],
+    t5: [ // Master L101-120: 9-14 letters, no picture, 7 trap letters
+      { word: 'NEIGHBORHOOD', emoji: '🏘️' }, { word: 'CONSTRUCTION', emoji: '🏗️' },
+      { word: 'TRANSPORTATION', emoji: '🚌' }, { word: 'KINDERGARTEN', emoji: '🎒' },
+      { word: 'ARCHITECTURE', emoji: '🏛️' }, { word: 'CELEBRATION', emoji: '🎉' },
+      { word: 'IMAGINATION', emoji: '💭' }, { word: 'EXPLORATION', emoji: '🧭' },
+      { word: 'OBSERVATORY', emoji: '🔭' }, { word: 'LIGHTHOUSE', emoji: '🗼' },
+      { word: 'WATERFALL', emoji: '💧' }, { word: 'GREENHOUSE', emoji: '🌱' },
+      { word: 'SKATEBOARD', emoji: '🛹' }, { word: 'HELICOPTER', emoji: '🚁' }
     ]
   };
   var ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -97,20 +106,23 @@
     if (n <= 20) return 'First streets';
     if (n <= 50) return 'Town builder';
     if (n <= 80) return 'City planner';
-    return 'Master architect';
+    if (n <= 100) return 'Master architect';
+    return 'Grand architect';
   }
   function bankFor(n) {
     if (n <= 20) return BANKS.t1;
     if (n <= 50) return BANKS.t2;
     if (n <= 80) return BANKS.t3;
-    return BANKS.t4;
+    if (n <= 100) return BANKS.t4;
+    return BANKS.t5;
   }
   function trapsFor(n) {
     if (n <= 20) return 0;
     if (n <= 50) return 3;
     if (n <= 60) return 4;
     if (n <= 80) return 5;
-    return 6;
+    if (n <= 100) return 6;
+    return 7;
   }
   function hintMode(n) { // 'show' | 'afterFirst' | 'atEnd'
     if (n <= 50) return 'show';
@@ -456,7 +468,7 @@
     }
     levelNowEl.textContent = level;
     var doneCount = Object.keys(starsMap).length;
-    noteEl.textContent = tierName(level) + ' · ' + doneCount + ' of 100 levels completed';
+    noteEl.textContent = tierName(level) + ' · ' + doneCount + ' of ' + MAX_LEVEL + ' levels completed';
   }
   function showBest() {
     var b = starsMap[level] || 0;
@@ -565,9 +577,9 @@
     save();
     showBest();
     buildMap();
-    if (doneTitle) doneTitle.textContent = wasLast ? '👑 Level 100 — Your Town Is Complete!' : '🎉 Level ' + level + ' Complete!';
+    if (doneTitle) doneTitle.textContent = wasLast ? '👑 Level 120 — Your Grand Town Is Complete!' : level === 100 ? '🎉 Level 100 Complete — Master Streets Unlocked!' : '🎉 Level ' + level + ' Complete!';
     doneStats.textContent = 'You earned ' + score + ' of ' + WORDS_PER_LEVEL + ' stars on Level ' + level + ' (' + tierName(level) + '). ' +
-      (wasLast ? 'You built all 100 levels — and the golden tower shines over your finished town! 🏙️✨'
+      (wasLast ? 'You built all 120 levels — and the golden tower shines over your grand town! 🏙️✨'
         : score === WORDS_PER_LEVEL ? 'Perfect level — six new buildings rise! Level ' + (level + 1) + ' is unlocked.'
         : 'Your town grew by six pieces — Level ' + (level + 1) + ' is unlocked. Replay any level to earn more stars.');
     againBtn.textContent = wasLast ? 'Play again' : 'Next level →';
