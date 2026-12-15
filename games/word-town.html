@@ -174,8 +174,8 @@
         <li>Look at the big picture above the empty boxes. What is it?</li>
         <li>Tap the letter tiles in the right order to build the word — the letters are all there, just shuffled.</li>
         <li>Every word you finish <strong>builds a new piece of your 3D town</strong> — a house, a shop, a little park, a school, a tower. Watch it rise!</li>
-        <li>There are <strong>100 levels</strong>, with 6 words in each. Words start tiny (CAT, HOME) and grow longer as you climb. From Level 21, two cheeky trap letters sneak into the tiles; from Level 51, the picture hides until you place the first letter; and from Level 81, there is no picture at all — the finished word reveals it!</li>
-        <li>Your town keeps every level you finish, so it grows and grows. Finish Level 100 and a <strong>golden tower</strong> shines over your complete town. Finish a level to unlock the next.</li>
+        <li>There are <strong>100 levels plus 20 Master levels (101–120)</strong>, with 6 words in each. Words start tiny (CAT, HOME) and grow longer as you climb. From Level 21, cheeky trap letters sneak into the tiles; from Level 51, the picture hides until you place the first letter; and from Level 81, there is no picture at all — the finished word reveals it!</li>
+        <li>Your town keeps every level you finish, so it grows and grows. Finish Level 100 to unlock the Master streets — long words up to 14 letters, no picture, seven trap letters — and finish Level 120 for the <strong>golden tower</strong> over your grand town. Finish a level to unlock the next.</li>
       </ol>
     </div>
 
@@ -195,17 +195,31 @@
     </div>
 
     <div class="lesson-box">
+      <h2>For Parents</h2>
+      <p><strong>What it practises:</strong> spelling, letter order and reading confidence. Children sound out each word, tap the letters in order, and see the finished word beside its picture — then a new building rises in their town.</p>
+      <p><strong>Age guidance:</strong> ages 5–9, and our labels are editorial guidance, not a formal rating. Levels 1–20 use 3–4 letter words with the picture showing, right for a 5 or 6 year old starting to spell; the picture hides later, and Master levels 101–120 stretch strong spellers with words up to 14 letters.</p>
+      <p><strong>Session length:</strong> one level is 6 words, about 3–5 minutes. Wrong taps only shake — nothing is taken away — and stars reward words built with no mistakes. Progress is saved on your device only; no account, no chat, nothing to buy.</p>
+      <p><strong>More spelling games:</strong> <a href="/games/missing-letters">Missing Letters</a> for first letters, <a href="/games/letter-garden">Letter Garden</a> and <a href="/games/word-pet">Word Pet</a> for growing words, or browse <a href="../skill-words">all Words games</a> and <a href="../kids">games for ages 5–9</a>.</p>
+    </div>
+
+    <div class="lesson-box">
       <h2>Frequently Asked Questions</h2>
       <h3>How do you play Word Town?</h3>
       <p>Look at the picture, then tap the shuffled letter tiles in the right order to complete the word. Every finished word builds a new piece of your 3D town — a house, a shop, a park, a school or a tower.</p>
       <h3>How many levels are there?</h3>
-      <p>There are 100 levels, with 6 words in each level. Words start tiny, like CAT and HOME, and grow longer as you climb — all the way to long words like SUPERMARKET and SKYSCRAPER. Your town keeps growing with every level you finish.</p>
+      <p>There are 120 levels, with 6 words in each level. Words start tiny, like CAT and HOME, and grow longer as you climb — through SUPERMARKET and SKYSCRAPER to Master words like NEIGHBORHOOD and TRANSPORTATION. Your town keeps growing with every level you finish.</p>
       <h3>What happens if I tap the wrong tile?</h3>
       <p>No problem — the tile shakes and you can try another one. Nothing is taken away. A star is earned for each word you build with no wrong taps.</p>
       <h3>Who is Word Town for?</h3>
       <p>It is made for young readers and builders who are learning to spell everyday words about homes, schools and towns. The picture gives a clue for almost every word, so early readers can play on their own.</p>
       <h3>What does Word Town teach?</h3>
       <p>It teaches that great towns are built one brick — and one word — at a time. One small step, placed on top of the last, is how every big thing gets built.</p>
+      <h3>Is Word Town a free spelling game for kids?</h3>
+      <p>Yes. Word Town is a free spelling game in your browser — no download, no sign-up and nothing to buy. Levels and stars are saved on your own device.</p>
+      <h3>What spelling game is good for a 6 year old?</h3>
+      <p>Word Town suits a 6 year old well: early levels spell short words like CAT and HOME with a picture clue, and each finished word builds part of a 3D town. Words grow longer as your child climbs.</p>
+      <h3>Does Word Town help children learn to spell?</h3>
+      <p>It practises letter order and sounding out everyday words, with the picture and finished word shown together so children connect spelling to meaning. Six words per level keeps practice short and daily.</p>
     </div>
 
     <div class="center" style="margin-bottom:10px">
@@ -257,7 +271,8 @@
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-<script src="../js/word-town.js?v=3"></script>
+<script src="../js/word-town.js?v=4"></script>
+<script src="../js/juice.js?v=1"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
@@ -281,7 +296,7 @@ if ('serviceWorker' in navigator) {
       "name": "How many levels are there?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "There are 100 levels, with 6 words in each level. Words start tiny, like CAT and HOME, and grow longer as you climb — all the way to long words like SUPERMARKET and SKYSCRAPER. Your town keeps growing with every level you finish."
+        "text": "There are 120 levels, with 6 words in each level. Words start tiny, like CAT and HOME, and grow longer as you climb, through SUPERMARKET and SKYSCRAPER to Master words like NEIGHBORHOOD and TRANSPORTATION. Your town keeps growing with every level you finish."
       }
     },
     {
@@ -306,6 +321,30 @@ if ('serviceWorker' in navigator) {
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "It teaches that great towns are built one brick — and one word — at a time. One small step, placed on top of the last, is how every big thing gets built."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Word Town a free spelling game for kids?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Word Town is a free spelling game in your browser \u2014 no download, no sign-up and nothing to buy. Levels and stars are saved on your own device."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What spelling game is good for a 6 year old?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Word Town suits a 6 year old well: early levels spell short words like CAT and HOME with a picture clue, and each finished word builds part of a 3D town. Words grow longer as your child climbs."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Word Town help children learn to spell?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It practises letter order and sounding out everyday words, with the picture and finished word shown together so children connect spelling to meaning. Six words per level keeps practice short and daily."
       }
     }
   ]
