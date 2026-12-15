@@ -1,8 +1,8 @@
-// Wisely Arcade — IQ Quest v2 (100 levels — the higher you climb, the tougher it gets)
+// Wisely Arcade — IQ Quest v3 (100 levels + Master 101-120 — the higher you climb, the tougher it gets)
 (function () {
   'use strict';
 
-  var MAX_LEVEL = 100;
+  var MAX_LEVEL = 120; // 1-100 quest + 101-120 Master levels
   var PUZZLES_PER_LEVEL = 5;
 
   var visualEl = document.getElementById('iq-visual');
@@ -57,7 +57,8 @@
     if (n <= 50) return 'Sharp mind';
     if (n <= 65) return 'Puzzle solver';
     if (n <= 80) return 'Brain athlete';
-    return 'Mastermind';
+    if (n <= 100) return 'Mastermind';
+    return 'Grand Mastermind';
   }
 
   // ---------- puzzle builders (difficulty scales with level n) ----------
@@ -248,7 +249,8 @@
     else if (n <= 50) pool = ['num', 'letter', 'oddW', 'pattern'];
     else if (n <= 65) pool = ['num', 'analogy', 'letter', 'riddle'];
     else if (n <= 80) pool = ['riddle', 'num', 'analogy', 'grid'];
-    else pool = ['grid', 'num', 'riddle', 'analogy'];
+    else if (n <= 100) pool = ['grid', 'num', 'riddle', 'analogy'];
+    else pool = ['grid', 'num', 'riddle', 'analogy', 'pattern', 'letter', 'oddW']; // Master: every kind, hardest bands
     var t = pickOne(pool);
     if (t === 'pattern') return emojiPattern(effN(n));
     if (t === 'odd') return oddOne(false);
@@ -279,7 +281,7 @@
     }
     levelNowEl.textContent = level;
     var doneCount = Object.keys(starsMap).length;
-    noteEl.textContent = tierName(level) + ' · ' + doneCount + ' of 100 levels completed';
+    noteEl.textContent = tierName(level) + ' · ' + doneCount + ' of ' + MAX_LEVEL + ' levels completed';
   }
 
   function showBest() {
@@ -343,9 +345,9 @@
     save();
     showBest();
     buildMap();
-    if (doneTitle) doneTitle.textContent = wasLast ? '👑 Level 100 — You Finished the Whole Quest!' : '🧠 Level ' + level + ' Complete!';
+    if (doneTitle) doneTitle.textContent = wasLast ? '👑 Level 120 — Grand Mastermind of the Whole Quest!' : level === 100 ? '🧠 Level 100 Complete — Master Levels Unlocked!' : '🧠 Level ' + level + ' Complete!';
     doneStats.textContent = 'You earned ' + score + ' of ' + PUZZLES_PER_LEVEL + ' stars on Level ' + level + ' (' + tierName(level) + '). ' +
-      (wasLast ? 'All 100 levels climbed — a true mastermind!'
+      (wasLast ? 'All 120 levels climbed — a true Grand Mastermind!'
         : score === PUZZLES_PER_LEVEL ? 'Perfect level! Level ' + (level + 1) + ' is unlocked.'
         : score >= 3 ? 'Strong solving! Level ' + (level + 1) + ' is unlocked.'
         : 'Level complete — Level ' + (level + 1) + ' is unlocked. Replay any level to earn more stars.');
