@@ -15,7 +15,7 @@
 
   // ---- 100-level campaign: the board grows from 9x9/10 mines to 20x20/80
   // and the mine density rises with it. Stars by clear time vs par.
-  var MAX_LEVEL = 100;
+  var MAX_LEVEL = 120; // 1-100 campaign + 101-120 Master boards
   var camp = 1, campUnlocked = 1, campStars = {}, pendingNext = false, curBest = 0;
   try {
     camp = parseInt(localStorage.getItem('wa_ms_current') || '1', 10) || 1;
@@ -32,6 +32,11 @@
     } catch (e) {}
   }
   function configFor(l) {
+    if (l > 100) { // Master boards: bigger and denser than level 100 (20x20, 80 mines)
+      var msize = Math.min(22, 20 + Math.floor((l - 101) / 10) + 1); // 21x21, then 22x22
+      var mdens = Math.min(0.26, 0.245 + (l - 101) * 0.0008);
+      return { rows: msize, cols: msize, mines: Math.round(msize * msize * mdens), tile: 22 };
+    }
     var t = (l - 1) / 99;
     var size = Math.round(9 + t * 11);                       // unchanged
     var dens = l <= 20 ? 0.123 + t * 0.077                   // unchanged: -> 13.8% at L20
@@ -41,7 +46,7 @@
     return { rows: size, cols: size, mines: mines, tile: size <= 9 ? 36 : size <= 13 ? 30 : size <= 16 ? 27 : 24 };
   }
   function parFor(l) { var c = configFor(l); return Math.round(c.rows * c.cols * 0.85); }
-  function tierName(l) { return l <= 15 ? 'Careful steps' : l <= 35 ? 'Mine hunter' : l <= 55 ? 'Logic pro' : l <= 75 ? 'Minefield master' : l <= 90 ? 'Demolition brain' : 'Minesweeper legend'; }
+  function tierName(l) { return l <= 15 ? 'Careful steps' : l <= 35 ? 'Mine hunter' : l <= 55 ? 'Logic pro' : l <= 75 ? 'Minefield master' : l <= 90 ? 'Demolition brain' : l <= 100 ? 'Minesweeper legend' : 'Grand master'; }
   function buildMap() {
     var map = document.getElementById('ms-map'); if (!map) return;
     map.innerHTML = '';
@@ -61,7 +66,7 @@
     }
     var ln = document.getElementById('m-level-now'); if (ln) ln.textContent = camp;
     var pn = document.getElementById('m-progress-note');
-    if (pn) { var dc = 0; for (var k in campStars) dc++; var cf = configFor(camp); pn.textContent = tierName(camp) + ' · ' + cf.rows + '×' + cf.cols + ', ' + cf.mines + ' mines · ' + dc + ' of 100 levels completed'; }
+    if (pn) { var dc = 0; for (var k in campStars) dc++; var cf = configFor(camp); pn.textContent = tierName(camp) + ' · ' + cf.rows + '×' + cf.cols + ', ' + cf.mines + ' mines · ' + dc + ' of ' + MAX_LEVEL + ' levels completed'; }
   }
   var NUM_COLS = ['', '#57a8ff', '#3ddc74', '#ff5252', '#b388ff',
                   '#ffb020', '#2dd4bf', '#ff5da2', '#7c8aa5'];
@@ -282,7 +287,7 @@
     overTitle.textContent = '🏆 Level ' + camp + ' cleared!';
     overStats.textContent = 'Board cleared in ' + fmt(elapsed) +
       (isBest ? ' — new best time!' : ' · Best ' + fmt(curBest)) +
-      ' · ' + stars + ' stars!' + (camp < MAX_LEVEL ? ' Level ' + (camp + 1) + ' unlocked.' : ' You swept all 100 levels!');
+      ' · ' + stars + ' stars!' + (camp < MAX_LEVEL ? ' Level ' + (camp + 1) + ' unlocked.' : ' You swept all 120 levels — Grand master!');
     btnAgain.textContent = camp < MAX_LEVEL ? 'Next Level →' : 'Play again';
     buildMap();
     overlay.classList.remove('hidden');
