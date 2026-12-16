@@ -32,6 +32,8 @@
       lesson: 'Everything is built from small pieces — learn the pieces, learn how they join.' },
     { slug: 'reaction-lab', name: 'Reaction Lab', ages: ['kids', 'teens'], seed: 60,
       lesson: 'Nothing is lost — everything is accounted for.' },
+    { slug: 'creator-quest', name: 'Creator Quest', ages: ['kids', 'teens'], seed: 61,
+      lesson: 'Consistency and trust grow an audience — shortcuts and copying kill it.' },
     { slug: 'letter-garden', name: 'Letter Garden', ages: ['kids'], seed: 53,
       lesson: 'Small steps every day make big things grow.' },
     { slug: 'word-pet', name: 'Word Pet', ages: ['kids'], seed: 54,
