@@ -34,6 +34,8 @@
       lesson: 'Nothing is lost — everything is accounted for.' },
     { slug: 'creator-quest', name: 'Creator Quest', ages: ['kids', 'teens'], seed: 61,
       lesson: 'Consistency and trust grow an audience — shortcuts and copying kill it.' },
+    { slug: 'shopkeeper-quest', name: 'Shopkeeper Quest', ages: ['kids', 'teens'], seed: 62,
+      lesson: 'Profit comes from happy customers, not from cheating them.' },
     { slug: 'letter-garden', name: 'Letter Garden', ages: ['kids'], seed: 53,
       lesson: 'Small steps every day make big things grow.' },
     { slug: 'word-pet', name: 'Word Pet', ages: ['kids'], seed: 54,
