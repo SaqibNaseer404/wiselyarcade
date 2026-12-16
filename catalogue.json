@@ -970,6 +970,32 @@
       "progress_saved": "On this device only (no account)",
       "format": "HTML5 browser game — no download",
       "status": "published"
+    },
+    {
+      "slug": "shopkeeper-quest",
+      "title": "Shopkeeper Quest",
+      "url": "https://wiselyarcade.com/games/shopkeeper-quest",
+      "thumbnail": "https://wiselyarcade.com/images/thumbs/shopkeeper-quest.jpg",
+      "description": "Play Shopkeeper Quest free online — run your own online shop! Buy stock, set fair prices, pack parcels and keep customers happy across 100 levels to the Biggest Shop in Town. No download, no sign-up.",
+      "card_text": "Run your own online shop — fair prices and happy customers grow profit, greedy shortcuts empty the shop, across 100 levels.",
+      "age_bands": [
+        "kids",
+        "teens"
+      ],
+      "age_guidance": "Ages 7–17",
+      "skills": [
+        "maths",
+        "knowledge"
+      ],
+      "practises": "Money sense — fair pricing, stock planning, honest delivery, polite returns and reviews",
+      "lesson": "Profit comes from happy customers, not from cheating them.",
+      "difficulty": "Medium",
+      "estimated_minutes_per_round": 3,
+      "controls": "Tap one choice card at each of 3 steps per selling day",
+      "structure": "100 levels",
+      "progress_saved": "On this device only (no account)",
+      "format": "HTML5 browser game — no download",
+      "status": "published"
     }
   ]
 }
