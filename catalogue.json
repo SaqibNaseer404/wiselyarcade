@@ -945,6 +945,31 @@
       "progress_saved": "On this device only (no account)",
       "format": "HTML5 browser game — no download",
       "status": "published"
+    },
+    {
+      "slug": "creator-quest",
+      "title": "Creator Quest",
+      "url": "https://wiselyarcade.com/games/creator-quest",
+      "thumbnail": "https://wiselyarcade.com/images/thumbs/creator-quest.jpg",
+      "description": "Play Creator Quest free online — run your own video channel! Choose topics, honest titles and kind comments, grow subscribers and trust across 100 levels to the Golden Play Button. No download, no sign-up.",
+      "card_text": "Run your own video channel — honest choices grow loyal subscribers, clickbait and copying burn trust, across 100 levels.",
+      "age_bands": [
+        "kids",
+        "teens"
+      ],
+      "age_guidance": "Ages 7–17",
+      "skills": [
+        "knowledge"
+      ],
+      "practises": "Media literacy, honest titles, kind comments, copyright and sponsorship honesty",
+      "lesson": "Consistency and trust grow an audience — shortcuts and copying kill it.",
+      "difficulty": "Medium",
+      "estimated_minutes_per_round": 3,
+      "controls": "Tap one choice card at each of 3 steps per video",
+      "structure": "100 levels",
+      "progress_saved": "On this device only (no account)",
+      "format": "HTML5 browser game — no download",
+      "status": "published"
     }
   ]
 }
