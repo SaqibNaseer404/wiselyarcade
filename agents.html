@@ -56,7 +56,7 @@
 
     <h2>A2A agent</h2>
     <p>Agent card: <a href="https://wiselyarcade.com/.well-known/agent-card.json">/.well-known/agent-card.json</a>. The agent accepts JSON-RPC <code>SendMessage</code> (legacy <code>message/send</code> also accepted) with a plain-text request naming a topic or lesson — maths, money and saving, reading, memory, logic, racing, strategy, knowledge — and an age if you like. It returns a completed task whose artifact lists matching real games with links, age guidance and lessons, as text plus structured JSON. If nothing matches, it asks for a clearer topic instead of inventing a game.</p>
-    <p>No authentication is required for read-only game discovery, and there is no published rate limit yet; please use it fairly.</p>
+    <p>No authentication is required for read-only game discovery. Requests are size-limited (16KB) with a best-effort per-IP rate limit (60/minute per server instance — not a hard global limit) plus Cloudflare's own protection; please use it fairly. Each recommended game now includes a <code>reason</code> field explaining why it matches (added 20 Dec 2026).</p>
 
     <h3>Example request (copyable)</h3>
     <pre class="agents-code"><code>curl -s https://wiselyarcade.com/a2a \
@@ -74,8 +74,95 @@
     </ul>
     <p>Request (the copyable example above):</p>
     <pre class="agents-code"><code>{"jsonrpc":"2.0","id":"test-1","method":"SendMessage","params":{"message":{"role":"user","parts":[{"kind":"text","text":"Find a maths game for a 7-year-old"}],"messageId":"msg-1"}}}</code></pre>
-    <p>Raw response excerpt (artifact text trimmed; state, task id and games as returned):</p>
-    <pre class="agents-code"><code>{"jsonrpc":"2.0","id":"test-1","result":{"task":{"id":"bd4c8509-73c1-4fe9-8382-6adec2bba959","status":{"state":"TASK_STATE_COMPLETED","timestamp":"2026-12-20T17:44:11Z"},"artifacts":[{"parts":[{"kind":"text","text":"…4 games for a 7-year-old: Math Quest, Forest Village, Needs vs Wants, Shopkeeper Quest…"},{"kind":"data","data":{"query":"Find a maths game for a 7-year-old","age":7,"count":4,"games":[{"slug":"math-quest","title":"Math Quest","url":"https://wiselyarcade.com/games/math-quest"},{"slug":"forest-village","title":"Forest Village","url":"https://wiselyarcade.com/games/forest-village"},{"slug":"needs-vs-wants","title":"Needs vs Wants","url":"https://wiselyarcade.com/games/needs-vs-wants"},{"slug":"shopkeeper-quest","title":"Shopkeeper Quest","url":"https://wiselyarcade.com/games/shopkeeper-quest"}]}}]}]}}}</code></pre>
+    <p>Complete raw response from a fresh live run on 20 Dec 2026 (untrimmed; task ids and timestamps differ each run). Note: this capture predates the <code>reason</code> field added the same day — new responses include it in text and structured data:</p>
+    <pre class="agents-code"><code>{
+  &quot;jsonrpc&quot;: &quot;2.0&quot;,
+  &quot;id&quot;: &quot;test-2026-12-20&quot;,
+  &quot;result&quot;: {
+    &quot;task&quot;: {
+      &quot;id&quot;: &quot;954a9afd-1ef4-4482-a93d-0bfe411669c2&quot;,
+      &quot;contextId&quot;: &quot;b2e4bd95-dba7-4e2d-a596-c461991483f3&quot;,
+      &quot;status&quot;: {
+        &quot;state&quot;: &quot;TASK_STATE_COMPLETED&quot;,
+        &quot;timestamp&quot;: &quot;2026-12-20T17:56:13.432Z&quot;
+      },
+      &quot;artifacts&quot;: [
+        {
+          &quot;artifactId&quot;: &quot;8ab2b115-f272-48c3-80f9-4789a7359542&quot;,
+          &quot;name&quot;: &quot;game-recommendations&quot;,
+          &quot;description&quot;: &quot;Matching Wisely Arcade games with links and lessons&quot;,
+          &quot;parts&quot;: [
+            {
+              &quot;text&quot;: &quot;Games for age 7 from Wisely Arcade (free, no download, no sign-up):
+- Math Quest (Ages 5–17) — https://wiselyarcade.com/games/math-quest
+  Lesson: Big problems break into small steps.
+- Forest Village (Ages 7+) — https://wiselyarcade.com/games/forest-village
+  Lesson: Plan backwards — tonight decides today.
+- Needs vs Wants (Ages 5+) — https://wiselyarcade.com/games/needs-vs-wants
+  Lesson: Needs first, then saving, then wants.
+- Shopkeeper Quest (Ages 7–17) — https://wiselyarcade.com/games/shopkeeper-quest
+  Lesson: Profit comes from happy customers, not from cheating them.
+Every game teaches a life lesson and climbs 100 levels. Age bands are guidance — parents should choose what fits.&quot;
+            },
+            {
+              &quot;data&quot;: {
+                &quot;query&quot;: &quot;Find a maths game for a 7-year-old&quot;,
+                &quot;age&quot;: 7,
+                &quot;count&quot;: 4,
+                &quot;games&quot;: [
+                  {
+                    &quot;slug&quot;: &quot;math-quest&quot;,
+                    &quot;title&quot;: &quot;Math Quest&quot;,
+                    &quot;url&quot;: &quot;https://wiselyarcade.com/games/math-quest&quot;,
+                    &quot;ages&quot;: &quot;Ages 5–17&quot;,
+                    &quot;skills&quot;: [
+                      &quot;maths&quot;
+                    ],
+                    &quot;lesson&quot;: &quot;Big problems break into small steps.&quot;
+                  },
+                  {
+                    &quot;slug&quot;: &quot;forest-village&quot;,
+                    &quot;title&quot;: &quot;Forest Village&quot;,
+                    &quot;url&quot;: &quot;https://wiselyarcade.com/games/forest-village&quot;,
+                    &quot;ages&quot;: &quot;Ages 7+&quot;,
+                    &quot;skills&quot;: [
+                      &quot;maths&quot;,
+                      &quot;strategy&quot;
+                    ],
+                    &quot;lesson&quot;: &quot;Plan backwards — tonight decides today.&quot;
+                  },
+                  {
+                    &quot;slug&quot;: &quot;needs-vs-wants&quot;,
+                    &quot;title&quot;: &quot;Needs vs Wants&quot;,
+                    &quot;url&quot;: &quot;https://wiselyarcade.com/games/needs-vs-wants&quot;,
+                    &quot;ages&quot;: &quot;Ages 5+&quot;,
+                    &quot;skills&quot;: [
+                      &quot;maths&quot;,
+                      &quot;knowledge&quot;
+                    ],
+                    &quot;lesson&quot;: &quot;Needs first, then saving, then wants.&quot;
+                  },
+                  {
+                    &quot;slug&quot;: &quot;shopkeeper-quest&quot;,
+                    &quot;title&quot;: &quot;Shopkeeper Quest&quot;,
+                    &quot;url&quot;: &quot;https://wiselyarcade.com/games/shopkeeper-quest&quot;,
+                    &quot;ages&quot;: &quot;Ages 7–17&quot;,
+                    &quot;skills&quot;: [
+                      &quot;maths&quot;,
+                      &quot;knowledge&quot;
+                    ],
+                    &quot;lesson&quot;: &quot;Profit comes from happy customers, not from cheating them.&quot;
+                  }
+                ],
+                &quot;catalogue&quot;: &quot;https://wiselyarcade.com/catalogue.json&quot;
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}</code></pre>
     <p>Run the copyable request above to reproduce it; task ids and timestamps will differ, the completed state and real catalogue games should not.</p>
 
     <h2>MCP server</h2>
