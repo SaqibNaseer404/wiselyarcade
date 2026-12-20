@@ -53,8 +53,12 @@
       <div class="hero-stats">
         <span>🎮 39 games</span><span>👨‍👩‍👧‍👦 3 age groups</span><span>💜 100% free</span>
       </div>
-      <div style="margin-top:16px;font-family:'Barlow Condensed',Nunito,sans-serif;font-weight:700;font-size:2rem;letter-spacing:.05em;color:#fff;text-shadow:0 2px 14px rgba(20,10,60,.45)">YOU STAY. YOU CLIMB. <span style="color:#ffc46b">YOU WIN.</span></div>
-      <p style="margin:6px 0 0;color:rgba(255,255,255,.88);font-weight:700">39 free games in English, plus Urdu editions · a lesson in every game</p>
+      <div class="hero-play">
+        <a class="hp-btn hp-main" href="games/2048-merge">▶ Play 2048 Merge</a>
+        <button class="hp-btn hp-dice" id="surprise-btn" type="button">🎲 Surprise me</button>
+      </div>
+      <div style="margin-top:16px;font-family:'Barlow Condensed',Nunito,sans-serif;font-weight:700;font-size:2rem;letter-spacing:.05em;color:#2b2140;text-shadow:0 1px 0 rgba(255,255,255,.7)">YOU STAY. YOU CLIMB. <span style="color:#ffc46b">YOU WIN.</span></div>
+      <p style="margin:6px 0 0;color:#4a3f66;font-weight:700">39 free games in English, plus Urdu editions · a lesson in every game</p>
     </div>
   </div>
 
@@ -448,6 +452,46 @@
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
 }
+</script>
+
+<style>
+.hero-play{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.hp-btn{font-family:Nunito,sans-serif;font-weight:900;font-size:1.05rem;padding:14px 26px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.hp-main{background:linear-gradient(135deg,#0ea5a4,#0f766e);color:#fff;box-shadow:0 8px 22px rgba(15,118,110,.35)}
+.hp-dice{background:#fff;color:#4a3f66;box-shadow:0 8px 22px rgba(74,63,102,.18)}
+.hp-btn:hover{transform:translateY(-3px) scale(1.03)}
+.hp-btn:active{transform:scale(.97)}
+.card{transition:transform .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-6px)}
+.card img{transition:transform .3s ease}
+.card:hover img{transform:scale(1.06)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+#gotd{background:linear-gradient(135deg,#2b2140,#4a3f66);color:#fff;border-radius:18px;padding:20px 24px;margin:0 0 8px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+#gotd img{width:120px;height:68px;object-fit:cover;border-radius:12px}
+#gotd h2{margin:0;color:#fff}
+#gotd p{margin:4px 0 0;color:#d9d2f2}
+#gotd .hp-main{margin-left:auto}
+@media(max-width:640px){#gotd .hp-main{margin-left:0}}
+</style>
+<script>
+(function(){
+  var games=[["2048 Merge","games/2048-merge"],["IQ Quest","games/iq-quest"],["Block Bloom","games/block-bloom"],["Calm Fist Arena","games/calm-fist-arena"],["Minesweeper","games/minesweeper"],["Word Town","games/word-town"],["Math Quest","games/math-quest"],["Neon Snake","games/neon-snake"],["Tower Stack","games/tower-stack"],["Daily Sudoku","games/daily-sudoku"],["Chess","games/chess"],["Memory Match","games/memory-match"]];
+  var btn=document.getElementById('surprise-btn');
+  if(btn)btn.addEventListener('click',function(){var g=games[Math.floor(Math.random()*games.length)];btn.textContent='🎲 '+g[0]+'…';setTimeout(function(){location.href=g[1]},450)});
+  // Game of the day, same for every visitor today
+  var d=new Date(),seed=d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate();
+  var g=games[seed%games.length],slug=g[1].split('/')[1];
+  var host=document.getElementById('lesson-card');
+  if(host){var box=document.createElement('section');box.id='gotd';
+    box.innerHTML='<img src="images/thumbs/'+slug+'.jpg" alt="'+g[0]+'"><div><p style="margin:0;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffc46b">⭐ Game of the day</p><h2>'+g[0]+'</h2><p>One game, one lesson. Beat today\'s pick and keep the climb going.</p></div><a class="hp-btn hp-main" href="'+g[1]+'">▶ Play now</a>';
+    host.parentNode.insertBefore(box,host);}
+  // Scroll reveal
+  var els=document.querySelectorAll('.card,.age-btn,.wl-card');
+  els.forEach(function(e){e.classList.add('reveal')});
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})},{threshold:.08});
+    els.forEach(function(e){io.observe(e)});}else{els.forEach(function(e){e.classList.add('in')});}
+})();
 </script>
 </body>
 </html>
