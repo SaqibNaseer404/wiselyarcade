@@ -1,4 +1,4 @@
-/* Wisely Arcade service worker v8
+/* Wisely Arcade service worker v9
    Network-first for HTML navigations (never show a stale page),
    stale-while-revalidate for same-origin CSS/JS/images.
    v8: adds the AI Agents page (/agents).
@@ -9,7 +9,7 @@
    played offline after a single online visit. When the connection
    returns, pages load fresh from the network and cached assets refresh
    in the background, so players drift back up to date on their own. */
-const CACHE = 'wiselyarcade-v8';
+const CACHE = 'wiselyarcade-v9';
 const CORE = ['/css/style.css?v=10', '/js/main.js', '/js/recommend.js',
   '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 const PAGES = ['/', '/kids', '/teens', '/adults',
