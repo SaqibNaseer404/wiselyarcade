@@ -64,8 +64,19 @@
   -d '{"jsonrpc":"2.0","id":"test-1","method":"SendMessage","params":{"message":{"role":"user","parts":[{"kind":"text","text":"Find a maths game for a 7-year-old"}],"messageId":"msg-1"}}}'</code></pre>
     <p>Expected shape of the reply: a JSON-RPC result whose task state is <code>TASK_STATE_COMPLETED</code>, with an artifact containing a text list of matching games and a structured <code>data</code> part (<code>query</code>, <code>age</code>, <code>count</code>, <code>games</code> with slug, title, url, ages, skills and lesson).</p>
 
-    <h3>Test log</h3>
-    <p id="a2a-test-log">Live test results will be published here after deployment: timestamp, request, task state and games returned, so any claim on this page can be checked.</p>
+    <h3>Test log — verified working example (tested 20 Dec 2026)</h3>
+    <p id="a2a-test-log">Real exchange against the live endpoint, <strong>2026-12-20T17:44:11Z</strong>: <code>POST https://wiselyarcade.com/a2a</code>, method <code>SendMessage</code>, message "Find a maths game for a 7-year-old". Result: task <code>bd4c8509-73c1-4fe9-8382-6adec2bba959</code>, state <code>TASK_STATE_COMPLETED</code>, 4 games returned:</p>
+    <ul>
+      <li><a href="https://wiselyarcade.com/games/math-quest">Math Quest</a> — add, subtract, multiply and divide, easy steps that grow harder.</li>
+      <li><a href="https://wiselyarcade.com/games/forest-village">Forest Village</a> — run a 3D village, plan backwards from tonight's meal and fire.</li>
+      <li><a href="https://wiselyarcade.com/games/needs-vs-wants">Needs vs Wants</a> — sort needs from wants, fill the savings jar, smart spending order.</li>
+      <li><a href="https://wiselyarcade.com/games/shopkeeper-quest">Shopkeeper Quest</a> — run your own shop, fair prices grow profit.</li>
+    </ul>
+    <p>Request (the copyable example above):</p>
+    <pre class="agents-code"><code>{"jsonrpc":"2.0","id":"test-1","method":"SendMessage","params":{"message":{"role":"user","parts":[{"kind":"text","text":"Find a maths game for a 7-year-old"}],"messageId":"msg-1"}}}</code></pre>
+    <p>Raw response excerpt (artifact text trimmed; state, task id and games as returned):</p>
+    <pre class="agents-code"><code>{"jsonrpc":"2.0","id":"test-1","result":{"task":{"id":"bd4c8509-73c1-4fe9-8382-6adec2bba959","status":{"state":"TASK_STATE_COMPLETED","timestamp":"2026-12-20T17:44:11Z"},"artifacts":[{"parts":[{"kind":"text","text":"…4 games for a 7-year-old: Math Quest, Forest Village, Needs vs Wants, Shopkeeper Quest…"},{"kind":"data","data":{"query":"Find a maths game for a 7-year-old","age":7,"count":4,"games":[{"slug":"math-quest","title":"Math Quest","url":"https://wiselyarcade.com/games/math-quest"},{"slug":"forest-village","title":"Forest Village","url":"https://wiselyarcade.com/games/forest-village"},{"slug":"needs-vs-wants","title":"Needs vs Wants","url":"https://wiselyarcade.com/games/needs-vs-wants"},{"slug":"shopkeeper-quest","title":"Shopkeeper Quest","url":"https://wiselyarcade.com/games/shopkeeper-quest"}]}}]}]}}}</code></pre>
+    <p>Run the copyable request above to reproduce it; task ids and timestamps will differ, the completed state and real catalogue games should not.</p>
 
     <h2>MCP server</h2>
     <p>Plug <code>https://wiselyarcade.com/mcp</code> into any MCP-compatible assistant. Tools: <code>list_games</code>, <code>get_game</code>, <code>search_games</code>, <code>recommend_games</code> and <code>list_skills</code>, over the same 39-game catalogue. Full details on the <a href="https://wiselyarcade.com/mcp">MCP page</a>.</p>
