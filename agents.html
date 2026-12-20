@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SG15MEKNRW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-SG15MEKNRW');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0EA5A4">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Wisely Arcade for AI Agents — MCP, A2A and open catalogue</title>
+<link rel="canonical" href="https://wiselyarcade.com/agents">
+<meta name="description" content="Let your AI assistant find Wisely Arcade games: MCP server, A2A agent and open catalogue JSON. Free, read-only, no API key. Every game teaches a life lesson.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=12">
+<style>
+  .agents-code{background:#1d1830;color:#f3efff;border-radius:14px;padding:16px;overflow-x:auto;font-size:.86rem;line-height:1.5}
+  .agents-code code{white-space:pre}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="/"><span class="brand-dot"></span>Wisely Arcade</a>
+    <nav class="main">
+      <a href="/">Home</a>
+      <a href="kids">Kids</a>
+      <a href="teens">Teens</a>
+      <a href="adults">Adults</a>
+      <a href="about">About</a>
+      <a href="mcp">MCP</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="prose">
+    <h1>Wisely Arcade for AI Agents</h1>
+    <p>Parents increasingly ask an AI assistant "find a maths game for my 7-year-old". This page is how that assistant can answer with real Wisely Arcade games — free, family-safe, every game teaches a life lesson and climbs 100 levels. Three open doors, all read-only, no API key:</p>
+    <ul>
+      <li><strong>MCP server</strong> — <a href="https://wiselyarcade.com/mcp">wiselyarcade.com/mcp</a>: list, search, get and recommend games from the 39-game catalogue.</li>
+      <li><strong>A2A agent</strong> — <a href="https://wiselyarcade.com/a2a">wiselyarcade.com/a2a</a>: send a plain message, get matching games back as a completed task.</li>
+      <li><strong>Open catalogue</strong> — <a href="https://wiselyarcade.com/catalogue.json">catalogue.json</a> and <a href="https://wiselyarcade.com/llms.txt">llms.txt</a>: the same game data as open files.</li>
+    </ul>
+    <p>Urdu editions of some games live on the website at <a href="https://wiselyarcade.com/ur">/ur</a>. Age bands are guidance — children develop differently, and parents should choose what fits.</p>
+
+    <h2>A2A agent</h2>
+    <p>Agent card: <a href="https://wiselyarcade.com/.well-known/agent-card.json">/.well-known/agent-card.json</a>. The agent accepts JSON-RPC <code>SendMessage</code> (legacy <code>message/send</code> also accepted) with a plain-text request naming a topic or lesson — maths, money and saving, reading, memory, logic, racing, strategy, knowledge — and an age if you like. It returns a completed task whose artifact lists matching real games with links, age guidance and lessons, as text plus structured JSON. If nothing matches, it asks for a clearer topic instead of inventing a game.</p>
+    <p>No authentication is required for read-only game discovery, and there is no published rate limit yet; please use it fairly.</p>
+
+    <h3>Example request (copyable)</h3>
+    <pre class="agents-code"><code>curl -s https://wiselyarcade.com/a2a \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":"test-1","method":"SendMessage","params":{"message":{"role":"user","parts":[{"kind":"text","text":"Find a maths game for a 7-year-old"}],"messageId":"msg-1"}}}'</code></pre>
+    <p>Expected shape of the reply: a JSON-RPC result whose task state is <code>TASK_STATE_COMPLETED</code>, with an artifact containing a text list of matching games and a structured <code>data</code> part (<code>query</code>, <code>age</code>, <code>count</code>, <code>games</code> with slug, title, url, ages, skills and lesson).</p>
+
+    <h3>Test log</h3>
+    <p id="a2a-test-log">Live test results will be published here after deployment: timestamp, request, task state and games returned, so any claim on this page can be checked.</p>
+
+    <h2>MCP server</h2>
+    <p>Plug <code>https://wiselyarcade.com/mcp</code> into any MCP-compatible assistant. Tools: <code>list_games</code>, <code>get_game</code>, <code>search_games</code>, <code>recommend_games</code> and <code>list_skills</code>, over the same 39-game catalogue. Full details on the <a href="https://wiselyarcade.com/mcp">MCP page</a>.</p>
+
+    <h2>Good to know</h2>
+    <p>Everything here is read-only and free. The agent and MCP server only recommend games; playing happens on the website, with progress saved on the player's device only — no accounts, no downloads. Parents can read how the site works at the <a href="https://wiselyarcade.com/parents">Parent Guide</a>.</p>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap foot">
+    <div class="fbrand">Wisely Arcade — Play. Learn. Repeat.</div>
+    <nav>
+      <a href="about">About</a>
+      <a href="mcp">MCP Server</a>
+      <a href="agents">AI Agents</a>
+      <a href="privacy">Privacy</a>
+      <a href="contact">Contact</a>
+      <a href="terms">Terms</a>
+      <a href="ur">اردو کھیل</a>
+    </nav>
+    <div class="copy">© <span id="year"></span> Wisely Arcade. Every game teaches a lesson.</div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>
