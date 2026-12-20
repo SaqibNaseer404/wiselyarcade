@@ -10,6 +10,7 @@
 // No authentication is required for read-only game discovery, and there is
 // no published rate limit yet; please use it fairly.
 
+const RATE = new Map(); // best-effort per-isolate limit only
 const SITE = 'https://wiselyarcade.com';
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -101,11 +102,23 @@ function findGames(text) {
     if (fit.length) pool = fit;
   }
   pool.sort((a, b) => b.score - a.score || a.g.title.localeCompare(b.g.title));
-  return { age, wantsUrdu, matches: pool.slice(0, 5).map((x) => x.g) };
+  const TOPIC_NAMES = ['maths','money and saving','reading','memory','logic','racing','strategy','knowledge','online safety','patience','creating content','Urdu'];
+  const topicNames = TOPICS.map((t,i)=>({t,name:TOPIC_NAMES[i]})).filter((x) => x.t.words.some((w) => lower.includes(w))).map((x) => x.name);
+  const matches = pool.slice(0, 5).map((x) => {
+    const direct = wantSlugs.has(x.g.slug);
+    const shared = x.g.skills.filter((sk) => wantSkills.has(sk));
+    const reason = direct
+      ? `Direct match for ${topicNames.join(' and ') || 'your topic'}`
+      : shared.length
+        ? `Teaches ${shared.join(' and ')}${topicNames.length ? ' — related to ' + topicNames.join(' and ') : ''}`
+        : 'Related recommendation from the catalogue';
+    return { ...x.g, reason: age !== null && x.ageFit ? reason + `; age guidance includes age ${age}` : reason };
+  });
+  return { age, wantsUrdu, matches };
 }
 
 function gameLine(g) {
-  return `- ${g.title} (${g.ages}) — ${g.url}\n  Lesson: ${g.lesson}`;
+  return `- ${g.title} (${g.ages}) — ${g.url}\n  Why: ${g.reason}\n  Lesson: ${g.lesson}`;
 }
 
 function handleMessage(msg) {
@@ -151,7 +164,7 @@ function handleMessage(msg) {
     count: matches.length,
     games: matches.map((g) => ({
       slug: g.slug, title: g.title, url: g.url, ages: g.ages,
-      skills: g.skills, lesson: g.lesson,
+      skills: g.skills, lesson: g.lesson, reason: g.reason,
     })),
     catalogue: SITE + '/catalogue.json',
   };
@@ -182,8 +195,9 @@ games from the 39-game catalogue, with links and lessons.</p>
 Documentation: <a href="https://wiselyarcade.com/agents">/agents</a> ·
 MCP server: <a href="https://wiselyarcade.com/mcp">/mcp</a></p>
 <p>The agent is read-only and free. No authentication is required for
-read-only game discovery, and there is no published rate limit yet; please
-use it fairly.</p>
+read-only game discovery. Requests are size-limited (16KB) with a
+best-effort per-IP rate limit (60/minute per server instance) plus
+Cloudflare's own protection; please use it fairly.</p>
 </main>
 </body></html>`;
 
@@ -197,10 +211,17 @@ export async function onRequest({ request }) {
       return jsonResponse(rpcErr(null, -32600, 'Method Not Allowed: use POST with a JSON-RPC SendMessage request.'), 405);
     }
     const declared = Number(request.headers.get('content-length') || 0);
-    if (declared > 65536) return jsonResponse(rpcErr(null, -32600, 'Request too large'), 413);
+    if (declared > 16384) return jsonResponse(rpcErr(null, -32600, 'Request too large: body limit is 16KB'), 413);
+    const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+    const nowMs = Date.now();
+    const hits = (RATE.get(ip) || []).filter((t) => nowMs - t < 60000);
+    if (hits.length >= 60) return jsonResponse(rpcErr(null, -32000, 'Rate limit: please slow down and try again in a minute'), 429);
+    hits.push(nowMs); RATE.set(ip, hits);
     let body;
     try {
-      body = await request.json();
+      const raw = await request.text();
+      if (raw.length > 16384) return jsonResponse(rpcErr(null, -32600, 'Request too large: body limit is 16KB'), 413);
+      body = JSON.parse(raw);
     } catch (e) {
       return jsonResponse(rpcErr(null, -32700, 'Parse error: body must be JSON'));
     }
