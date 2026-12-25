@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SG15MEKNRW"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SG15MEKNRW');</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2f7d3a">
+<title>Business Fever — Big Screen Play | Wisely Arcade</title>
+<link rel="canonical" href="https://wiselyarcade.com/games/business-fever">
+<meta name="description" content="Play Business Fever on the big screen — fullscreen 3D tycoon, no ads, no sign-up. Your empire saves on this device and carries back to the main game page.">
+<link rel="stylesheet" href="../css/style.css?v=12">
+<style>
+ html,body{margin:0;height:100%;background:#12351c;font-family:Nunito,system-ui,sans-serif}
+ .bf-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;color:#fff}
+ .bf-bar a{color:#ffd54f;font-weight:900;text-decoration:none}
+ .bf-bar .sp{flex:1}
+ .bf-bar button{font:800 14px Nunito,system-ui,sans-serif;background:#2f7d3a;color:#fff;border:1px solid #1d5526;border-bottom-width:3px;border-radius:10px;padding:9px 16px;cursor:pointer}
+ #biz-root .bf-wrap{border-radius:0;box-shadow:none}
+ #biz-root .bf-wrap canvas{height:calc(100dvh - 52px)!important;min-height:0}
+ :fullscreen #biz-root .bf-wrap canvas{height:100dvh!important}
+</style>
+</head>
+<body>
+<div class="bf-bar">
+  <a href="/games/business-fever">← Business Fever</a> <a href="/guides/business-fever-guide">📖 Guide</a>
+  <span style="font-weight:800">🏢 Big Screen — no ads, no sign-up, just your empire</span>
+  <span class="sp"></span>
+  <button id="bf-full">⛶ Fullscreen</button>
+</div>
+<div id="biz-root"></div>
+<script>window.BF_BIG=1;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="../js/business-fever.js?v=1"></script>
+<script src="../js/juice.js?v=1"></script>
+<script>
+document.getElementById('bf-full').addEventListener('click',function(){
+  var el=document.documentElement;
+  if(document.fullscreenElement){document.exitFullscreen();}
+  else if(el.requestFullscreen){el.requestFullscreen().catch(function(){});}
+});
+window.addEventListener('resize',function(){window.dispatchEvent(new Event('resize'));});
+</script>
+</body>
+</html>
