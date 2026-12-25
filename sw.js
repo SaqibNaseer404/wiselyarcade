@@ -1,4 +1,6 @@
-/* Wisely Arcade service worker v9
+/* Wisely Arcade service worker v10
+   v10: Business Fever game + big-screen + guide + guides hub precached;
+   three.js CDN cached so 3D games also work offline after one visit.
    Network-first for HTML navigations (never show a stale page),
    stale-while-revalidate for same-origin CSS/JS/images.
    v8: adds the AI Agents page (/agents).
@@ -9,7 +11,7 @@
    played offline after a single online visit. When the connection
    returns, pages load fresh from the network and cached assets refresh
    in the background, so players drift back up to date on their own. */
-const CACHE = 'wiselyarcade-v9';
+const CACHE = 'wiselyarcade-v10';
 const CORE = ['/css/style.css?v=10', '/js/main.js', '/js/recommend.js',
   '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 const PAGES = ['/', '/kids', '/teens', '/adults',
@@ -30,7 +32,9 @@ const PAGES = ['/', '/kids', '/teens', '/adults',
   '/guides/free-online-games-with-100-levels',
   '/guides/free-online-games-that-teach-life-lessons',
   '/guides/minesweeper-online-free',
-  '/guides/word-games-that-teach-kids-to-spell'];
+  '/guides/word-games-that-teach-kids-to-spell', '/guides',
+  '/games/business-fever', '/games/business-fever-play',
+  '/guides/business-fever-guide'];
 
 async function precache() {
   const cache = await caches.open(CACHE);
@@ -67,7 +71,15 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET' || !request.url.startsWith(self.location.origin)) return;
+  if (request.method !== 'GET') return;
+  // three.js CDN: cache-first so 3D games run offline after one visit.
+  if (request.url === 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js') {
+    event.respondWith(caches.match(request).then((hit) => hit || fetch(request).then((res) => {
+      const copy = res.clone(); caches.open(CACHE).then((c) => c.put(request, copy)); return res;
+    })));
+    return;
+  }
+  if (!request.url.startsWith(self.location.origin)) return;
 
   // HTML pages: always try the network first so visitors see the latest
   // version; fall back to the cache offline, and to the home page if the
