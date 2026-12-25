@@ -83,22 +83,22 @@
   var modeCampBtn = document.getElementById('m-mode-campaign');
   var modeFreeBtn = document.getElementById('m-mode-free');
 
-  // Premium jewel palette (v3 visual overhaul): {l: light bevel, b: base,
-  // d: dark bevel, t: text}. The classic warm 2048 progression, deepened —
-  // ivory and pale gold warm up through amber, orange and red, then the
-  // high tiers turn to radiant gold.
+  // Premium jewel palette (v5: distinct hue per value, gold reserved for 2048): {l: light bevel, b: base,
+  // d: dark bevel, t: text}. Ivory/gold warm through amber, orange and
+  // crimson, then pink, violet, blue and cyan jewels — radiant gold is
+  // reserved for the 2048 tile itself so the goal always stands out.
   var TILE_STYLE = {
-    2:    { l: '#FFFBF0', b: '#F8ECD2', d: '#E2CC9C', t: '#7A5A10' },
-    4:    { l: '#FFF6DC', b: '#F6DC9F', d: '#D9B264', t: '#7A5A10' },
-    8:    { l: '#FFE9BC', b: '#F9BC60', d: '#DE951F', t: '#FFFFFF' },
-    16:   { l: '#FFDCAB', b: '#F79E4B', d: '#D6720F', t: '#FFFFFF' },
-    32:   { l: '#FFCFA8', b: '#F2704C', d: '#C94F27', t: '#FFFFFF' },
-    64:   { l: '#FFBFA6', b: '#F65E3B', d: '#C23A14', t: '#FFFFFF' },
-    128:  { l: '#FFF3C2', b: '#EECF6E', d: '#C49A28', t: '#FFFFFF' },
-    256:  { l: '#FFF0B4', b: '#EDCC61', d: '#B8931F', t: '#FFFFFF' },
-    512:  { l: '#FFEB9E', b: '#EDC850', d: '#AC861A', t: '#FFFFFF' },
-    1024: { l: '#FFE98C', b: '#EDC53F', d: '#9C7D12', t: '#FFFFFF' },
-    2048: { l: '#FFE873', b: '#EDC22E', d: '#8F7008', t: '#FFFFFF' }
+    2:    { l: '#FFFEF7', b: '#F6E7C3', d: '#DEC48F', t: '#7C5510' },
+    4:    { l: '#FFF3C9', b: '#F9D976', d: '#DFA62E', t: '#6E4A00' },
+    8:    { l: '#FFE3A3', b: '#F7A83B', d: '#D97A0B', t: '#FFFFFF' },
+    16:   { l: '#FFD09A', b: '#F47B20', d: '#C2540A', t: '#FFFFFF' },
+    32:   { l: '#FFB59E', b: '#F2542D', d: '#BC3212', t: '#FFFFFF' },
+    64:   { l: '#FFA8B8', b: '#E63950', d: '#A81C34', t: '#FFFFFF' },
+    128:  { l: '#FBCFE8', b: '#EC4899', d: '#B51E6E', t: '#FFFFFF' },
+    256:  { l: '#DDD6FE', b: '#8B5CF6', d: '#5F2FC0', t: '#FFFFFF' },
+    512:  { l: '#BFDBFE', b: '#3B82F6', d: '#1D4FA3', t: '#FFFFFF' },
+    1024: { l: '#A5F3FC', b: '#06B6D4', d: '#04748C', t: '#FFFFFF' },
+    2048: { l: '#FFF3A3', b: '#F5C518', d: '#A67C00', t: '#FFFFFF' }
   };
 
   var grid;        // SIZE x SIZE array of tile objects or null
@@ -115,23 +115,25 @@
 
   function tileColors(value) {
     if (TILE_STYLE[value]) return TILE_STYLE[value];
-    return { l: '#FFE98A', b: '#E9B921', d: '#8A6D03', t: '#FFFFFF' }; // super tiles beyond 2048
+    return { l: '#F5D0FE', b: '#C026D3', d: '#7E147F', t: '#FFFFFF' }; // super tiles beyond 2048
   }
 
-  // Warm radiant glow for the gold tiers (visual only)
+  // Hue-matched radiant glow for the high tiers (visual only)
   function tierGlow(v) {
-    if (v >= 2048) return '0 0 28px rgba(255,200,50,.95)';
-    if (v >= 1024) return '0 0 21px rgba(255,208,80,.80)';
-    if (v >= 512) return '0 0 16px rgba(255,196,90,.55)';
-    if (v >= 256) return '0 0 13px rgba(255,180,70,.45)';
-    if (v >= 128) return '0 0 11px rgba(255,170,60,.40)';
+    if (v >= 2048) return '0 0 34px rgba(255,205,40,.98),0 0 64px rgba(245,166,35,.55)';
+    if (v >= 1024) return '0 0 26px rgba(34,211,238,.85)';
+    if (v >= 512) return '0 0 20px rgba(59,130,246,.72)';
+    if (v >= 256) return '0 0 18px rgba(167,139,250,.72)';
+    if (v >= 128) return '0 0 16px rgba(236,72,153,.66)';
+    if (v >= 64) return '0 0 12px rgba(230,57,80,.45)';
     return null;
   }
 
   // Jewel surface: white specular bloom top-left over a rich
   // light-to-dark diagonal bevel gradient.
   function tileGloss(style) {
-    return 'radial-gradient(120% 90% at 28% 16%, rgba(255,255,255,.70) 0%, rgba(255,255,255,0) 52%),' +
+    return 'radial-gradient(120% 90% at 28% 14%, rgba(255,255,255,.78) 0%, rgba(255,255,255,0) 52%),' +
+      'radial-gradient(90% 70% at 82% 96%, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 55%),' +
       'linear-gradient(160deg,' + style.l + ' 0%,' + style.b + ' 42%,' + style.d + ' 100%)';
   }
 
@@ -139,7 +141,7 @@
   // shadow tuned for the dark-glass board. Optional extra glow (128+)
   // is layered in front.
   function tileShadow(glow) {
-    var base = 'inset 0 2px 3px rgba(255,255,255,.60),inset 0 -5px 8px rgba(74,42,0,.30),0 6px 12px rgba(3,8,20,.42)';
+    var base = 'inset 0 2px 3px rgba(255,255,255,.72),inset 0 -6px 10px rgba(20,10,40,.34),inset 0 0 0 1px rgba(255,255,255,.14),0 9px 18px rgba(3,8,20,.50),0 2px 0 rgba(3,8,20,.35)';
     return glow ? glow + ',' + base : base;
   }
 
@@ -177,7 +179,7 @@
     el.style.background = tileGloss(colors);
     el.style.color = colors.t;
     el.style.textShadow = colors.t === '#FFFFFF' ?
-      '0 2px 4px rgba(0,0,0,.35)' : '0 1px 0 rgba(255,255,255,.55)';
+      '0 2px 5px rgba(20,10,40,.55),0 1px 0 rgba(20,10,40,.30)' : '0 1px 0 rgba(255,255,255,.65)';
     el.textContent = tile.value;
     el.style.boxShadow = tileShadow(tierGlow(tile.value));
     el._tile = tile;
