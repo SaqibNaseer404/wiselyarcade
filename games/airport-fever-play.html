@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SG15MEKNRW"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SG15MEKNRW');</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#123a5c">
+<title>Airport Fever — Big Screen Play | Wisely Arcade</title>
+<link rel="canonical" href="https://wiselyarcade.com/games/airport-fever">
+<meta name="description" content="Play Airport Fever on the big screen — fullscreen 3D airport tycoon, no ads, no sign-up. Your airport saves on this device and carries back to the main game page.">
+<link rel="stylesheet" href="../css/style.css?v=12">
+<style>
+ html,body{margin:0;height:100%;background:#123a5c;font-family:Nunito,system-ui,sans-serif}
+ .bf-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;color:#fff;flex-wrap:wrap}
+ .bf-bar a{color:#ffd54f;font-weight:900;text-decoration:none}
+ .bf-bar .sp{flex:1}
+ .bf-bar button{font:800 14px Nunito,system-ui,sans-serif;background:#1f6fb2;color:#fff;border:1px solid #144a78;border-bottom-width:3px;border-radius:10px;padding:9px 16px;min-height:44px;cursor:pointer}.bf-bar a{display:inline-flex;align-items:center;min-height:44px}
+ #airport-root .af-wrap{border-radius:0;box-shadow:none}
+ #airport-root .af-wrap canvas{height:calc(100dvh - 52px)!important;min-height:0}
+ :fullscreen #airport-root .af-wrap canvas{height:100dvh!important}
+</style>
+</head>
+<body>
+<div class="bf-bar">
+  <a href="/games/airport-fever">← Airport Fever</a> <a href="/guides/airport-fever-guide">📖 Guide</a>
+  <span style="font-weight:800">✈️ Big Screen — no ads, no sign-up, just your airport</span>
+  <span class="sp"></span>
+  <a href="/games/airport-fever-offline.html" download="airport-fever-offline.html">⬇ Offline</a>
+  <button id="bf-full">⛶ Fullscreen</button>
+</div>
+<div class="bf-share" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0">
+<span style="font-weight:900;align-self:center">👥 Invite friends:</span>
+<a class="btn" style="background:#25d366;color:#fff;min-height:44px" target="_blank" rel="noopener" href="https://wa.me/?text=%E2%9C%88%EF%B8%8F%20Play%20Airport%20Fever%20with%20me%20%E2%80%94%20free%203D%20airport%20tycoon%20game%21%20Start%20with%20one%20prop%20plane%2C%20build%2013%20buildings%2C%20fly%20jets%20and%20jumbos%20to%207%20cities.%20No%20ads%2C%20no%20sign-up%3A%20https%3A%2F%2Fwiselyarcade.com%2Fgames%2Fairport-fever-play">💬 WhatsApp</a>
+<a class="btn" style="background:#229ed9;color:#fff;min-height:44px" target="_blank" rel="noopener" href="https://t.me/share/url?url=https%3A%2F%2Fwiselyarcade.com%2Fgames%2Fairport-fever-play&text=%E2%9C%88%EF%B8%8F%20Play%20Airport%20Fever%20with%20me%20%E2%80%94%20free%203D%20airport%20tycoon%20game%21%20Start%20with%20one%20prop%20plane%2C%20build%2013%20buildings%2C%20fly%20jets%20and%20jumbos%20to%207%20cities.%20No%20ads%2C%20no%20sign-up%3A%20https%3A%2F%2Fwiselyarcade.com%2Fgames%2Fairport-fever-play">✈️ Telegram</a>
+<a class="btn" style="background:#1877f2;color:#fff;min-height:44px" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwiselyarcade.com%2Fgames%2Fairport-fever-play">📘 Facebook</a>
+<a class="btn" style="background:#111;color:#fff;min-height:44px" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=%E2%9C%88%EF%B8%8F%20Play%20Airport%20Fever%20with%20me%20%E2%80%94%20free%203D%20airport%20tycoon%20game%21%20Start%20with%20one%20prop%20plane%2C%20build%2013%20buildings%2C%20fly%20jets%20and%20jumbos%20to%207%20cities.%20No%20ads%2C%20no%20sign-up%3A%20https%3A%2F%2Fwiselyarcade.com%2Fgames%2Fairport-fever-play">𝕏 Post</a>
+<button class="btn ghost" id="bf-share-native" style="min-height:44px">📤 Share…</button>
+<button class="btn ghost" id="bf-copy" style="min-height:44px">🔗 Copy link</button>
+<a class="btn ghost" href="/games/airport-fever-offline.html" download="airport-fever-offline.html" style="min-height:44px">⬇ Download offline version</a>
+</div>
+<script>
+(function(){var T='✈️ Play Airport Fever with me — free 3D airport tycoon game! Start with one prop plane, build 13 buildings, fly jets and jumbos to 7 cities. No ads, no sign-up: https://wiselyarcade.com/games/airport-fever-play',U='https://wiselyarcade.com/games/airport-fever-play';
+var n=document.getElementById('bf-share-native');
+if(n)n.addEventListener('click',function(){if(navigator.share){navigator.share({title:'Airport Fever',text:T,url:U}).catch(function(){});}else{copy();}});
+function copy(){var done=function(){var b=document.getElementById('bf-copy');if(b)b.textContent='✅ Link copied!';};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(U).then(done).catch(function(){fallback();});}else fallback();
+ function fallback(){var t=document.createElement('textarea');t.value=U;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){}t.remove();}}
+var c=document.getElementById('bf-copy');if(c)c.addEventListener('click',copy);})();
+</script>
+<div id="airport-root"></div>
+<script>window.AF_BIG=1;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="../js/airport-fever.js?v=1"></script>
+<script src="../js/juice.js?v=1"></script>
+<script>
+document.getElementById('bf-full').addEventListener('click',function(){
+  var el=document.documentElement;
+  if(document.fullscreenElement){document.exitFullscreen();}
+  else if(el.requestFullscreen){el.requestFullscreen().catch(function(){});}
+});
+window.addEventListener('resize',function(){window.dispatchEvent(new Event('resize'));});
+</script>
+</body>
+</html>
