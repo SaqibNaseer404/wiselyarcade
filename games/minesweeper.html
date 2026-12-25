@@ -23,24 +23,43 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css?v=12">
 <style>
-  #sweep{display:block;width:100%;height:auto;border-radius:12px;touch-action:none;cursor:pointer;max-width:560px;margin:0 auto}
-  .game-area{max-width:880px}
-  /* v5 visual overhaul: dark-glass pro HUD (matches the other upgraded games) */
-  .stat{background:linear-gradient(180deg,rgba(13,20,32,.92),rgba(13,20,32,.82));border:1px solid rgba(255,255,255,.16);border-bottom:3px solid rgba(245,166,35,.55);border-radius:16px;color:#fff;box-shadow:0 10px 22px rgba(10,20,40,.30)}
-  .stat span{color:#F5A623;letter-spacing:.14em}
-  .stat div{color:#fff;font-family:"Barlow Condensed",Nunito,sans-serif;font-size:1.6rem;line-height:1.05;font-weight:700}
-  .overlay{background:rgba(9,14,24,.84);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);color:#fff}
+  /* Premium graphics wave 2026-12-25 (visual only): deep gradient glass panel,
+     rich HUD, clear flag state, big touch targets. Logic/levels/saves untouched. */
+  #sweep{display:block;width:100%;height:auto;border-radius:18px;touch-action:none;cursor:pointer;max-width:600px;margin:0 auto;
+    box-shadow:0 24px 48px rgba(4,10,30,.45),0 6px 16px rgba(4,10,30,.30);-webkit-tap-highlight-color:transparent}
+  .game-area{max-width:880px;position:relative;border-radius:28px;
+    background:
+      radial-gradient(560px 300px at 12% -6%,rgba(45,212,191,.28),transparent 65%),
+      radial-gradient(620px 340px at 96% 108%,rgba(139,92,246,.30),transparent 65%),
+      linear-gradient(165deg,#16264a 0%,#0e1a36 52%,#0a1228 100%);
+    border:1px solid rgba(186,230,253,.22);
+    box-shadow:0 30px 60px rgba(5,10,32,.45),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -18px 36px rgba(0,0,0,.25);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .stage{max-width:600px;margin:0 auto}
+  .stat{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));
+    border:1px solid rgba(186,230,253,.25);border-bottom:3px solid rgba(245,166,35,.65);border-radius:16px;color:#fff;
+    box-shadow:0 12px 24px rgba(2,8,26,.35),inset 0 1px 0 rgba(255,255,255,.22);min-width:96px}
+  .stat span{color:#7dd3fc;letter-spacing:.16em;font-weight:800}
+  .stat div{color:#fff;font-family:"Barlow Condensed",Nunito,sans-serif;font-size:1.7rem;line-height:1.05;font-weight:700;text-shadow:0 2px 10px rgba(56,189,248,.45)}
+  .overlay{background:rgba(7,12,28,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border:1px solid rgba(186,230,253,.25);border-radius:18px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
   .overlay h2{font-family:"Barlow Condensed",Nunito,sans-serif;letter-spacing:.03em;text-shadow:0 3px 10px rgba(0,0,0,.5)}
-  .overlay p{color:rgba(255,255,255,.90)}
+  .overlay p{color:rgba(255,255,255,.92)}
   .btn{background:linear-gradient(180deg,#FFC65C,#F5A623);color:#231600;border-bottom:4px solid #B97A0E;text-shadow:none;box-shadow:0 10px 22px rgba(245,166,35,.35),inset 0 2px 0 rgba(255,255,255,.55)}
-  .btn.ghost{background:rgba(13,20,32,.88);color:#F5C15C;border:2px solid rgba(245,166,35,.45);border-bottom:4px solid rgba(245,166,35,.35);box-shadow:0 8px 18px rgba(10,20,40,.30);text-shadow:none}
-  .ms-levelbar{text-align:center;font-weight:800;color:#1e3a5f;margin:0 auto 10px;font-size:1.05rem}
-  .ms-map{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:640px;margin:0 auto 16px}
-  .ms-lvl{border:2px solid rgba(87,168,255,.4);background:rgba(255,255,255,.85);color:#1e3a5f;cursor:pointer;
-    font:inherit;font-weight:800;font-size:.78rem;padding:6px 0;border-radius:10px}
-  .ms-lvl.ms-done{background:#dcfce7;border-color:#22c55e}
-  .ms-lvl.ms-cur{background:linear-gradient(180deg,#ffc44d,#f59e0b);border-color:#b45309;color:#26160a}
-  .ms-lvl.ms-lock{background:rgba(226,232,240,.6);color:#94a3b8;cursor:not-allowed}
+  .btn.ghost{background:rgba(255,255,255,.08);color:#F5C15C;border:2px solid rgba(245,166,35,.50);border-bottom:4px solid rgba(245,166,35,.40);box-shadow:0 8px 18px rgba(2,8,26,.35),inset 0 1px 0 rgba(255,255,255,.18);text-shadow:none}
+  #m-flagmode,#m-restart{min-height:50px;padding:12px 26px;font-size:1.05rem;border-radius:16px}
+  #m-flagmode[aria-pressed="true"]{background:linear-gradient(180deg,#ff7a6b,#e63946);color:#fff;border-color:#ffb3ab;border-bottom-color:#8f1224;
+    box-shadow:0 12px 26px rgba(230,57,70,.45),inset 0 2px 0 rgba(255,255,255,.45)}
+  .ms-levelbar{text-align:center;font-weight:800;color:#e0f2fe;margin:0 auto 12px;font-size:1.05rem;text-shadow:0 2px 10px rgba(2,8,26,.6)}
+  .ms-levelbar strong{color:#fbbf24}
+  .ms-map{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;max-width:640px;margin:0 auto 16px}
+  .ms-lvl{border:1px solid rgba(125,211,252,.35);background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));color:#e0f2fe;cursor:pointer;
+    font:inherit;font-weight:800;font-size:.8rem;padding:8px 0;border-radius:11px;min-height:38px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 10px rgba(2,8,26,.25);transition:transform .12s ease,filter .12s ease}
+  .ms-lvl:hover:not(:disabled){filter:brightness(1.25);transform:translateY(-1px)}
+  .ms-lvl.ms-done{background:linear-gradient(180deg,rgba(74,222,128,.35),rgba(34,197,94,.18));border-color:rgba(74,222,128,.65);color:#dcfce7}
+  .ms-lvl.ms-cur{background:linear-gradient(180deg,#ffc44d,#f59e0b);border-color:#fde68a;color:#26160a;box-shadow:0 8px 18px rgba(245,158,11,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+  .ms-lvl.ms-lock{background:rgba(255,255,255,.04);border-color:rgba(148,163,184,.18);color:rgba(148,163,184,.55);cursor:not-allowed;box-shadow:none}
 </style>
 <!-- MOBILE GAME-FIRST FIX 2026-11-19: on phones the play area comes first; level map moves below the game. Desktop layout untouched. -->
 <style>
@@ -51,8 +70,13 @@
   .game-area{display:flex;flex-direction:column;padding:12px;margin-top:8px}
   .game-area>.ms-levelbar{order:1}
   .game-area>.stats{order:2}
-  .game-area>.stage{order:3}
+  .game-area>.stage{order:3;width:100%}
+  .game-area>.ms-flagrow{order:4;margin:12px 0 2px}
   .game-area>.btn-row{order:5}
+  #m-flagmode{width:100%;max-width:600px;min-height:54px;font-size:1.1rem}
+  .stat{min-width:0;flex:1}
+  .ms-map{gap:5px}
+  .ms-lvl{min-height:36px;font-size:.74rem;padding:7px 0}
   .game-area>.ms-map{order:9;max-height:46vh;overflow-y:auto}
 }
 </style>
@@ -80,7 +104,7 @@
 
   <div class="wrap">
     <div class="game-area">
-      <div class="btn-row" style="justify-content:center;margin-bottom:12px;gap:8px;flex-wrap:wrap">
+      <div class="btn-row ms-flagrow" style="justify-content:center;margin-bottom:12px;gap:8px;flex-wrap:wrap">
         <button class="btn ghost" id="m-flagmode" aria-pressed="false">Flag mode: OFF</button>
       </div>
       <div class="ms-levelbar">💣 You are on <strong>Level <span id="m-level-now">1</span></strong> · <span id="m-progress-note"></span></div>
@@ -204,7 +228,7 @@
 
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
-<script src="../js/minesweeper.js?v=9"></script>
+<script src="../js/minesweeper.js?v=10"></script>
 <script src="../js/juice.js?v=1"></script>
 <script>
 if ('serviceWorker' in navigator) {
