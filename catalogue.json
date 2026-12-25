@@ -996,6 +996,32 @@
       "progress_saved": "On this device only (no account)",
       "format": "HTML5 browser game — no download",
       "status": "published"
+    },
+    {
+      "slug": "business-fever",
+      "title": "Business Fever",
+      "url": "https://wiselyarcade.com/games/business-fever",
+      "thumbnail": "https://wiselyarcade.com/images/thumbs/business-fever.jpg",
+      "description": "Play Business Fever free online — a 3D tycoon game! Cut grass, buy farms, open burger bars, shops and factories, enter every business, hire workers and managers, and grow to a rocket empire. No download, no sign-up.",
+      "card_text": "Cut grass, buy 33 enterable businesses, build supply chains and automate your way to a rocket empire.",
+      "age_bands": [
+        "kids",
+        "teens"
+      ],
+      "age_guidance": "Ages 7–17",
+      "skills": [
+        "maths",
+        "knowledge"
+      ],
+      "practises": "Saving, reinvesting, supply chains, hiring workers and managers, planning an empire",
+      "lesson": "Start small, reinvest profit, and let systems — not just your hands — grow the business.",
+      "difficulty": "Medium",
+      "estimated_minutes_per_round": 10,
+      "controls": "WASD / arrows or touch joystick; E to enter every business",
+      "structure": "33 enterable businesses, 6 districts, open-ended empire with prestige",
+      "progress_saved": "On this device only (no account)",
+      "format": "HTML5 browser game — no download",
+      "status": "published"
     }
   ]
 }
