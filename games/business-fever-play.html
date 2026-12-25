@@ -15,7 +15,7 @@
  .bf-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;color:#fff}
  .bf-bar a{color:#ffd54f;font-weight:900;text-decoration:none}
  .bf-bar .sp{flex:1}
- .bf-bar button{font:800 14px Nunito,system-ui,sans-serif;background:#2f7d3a;color:#fff;border:1px solid #1d5526;border-bottom-width:3px;border-radius:10px;padding:9px 16px;cursor:pointer}
+ .bf-bar button{font:800 14px Nunito,system-ui,sans-serif;background:#2f7d3a;color:#fff;border:1px solid #1d5526;border-bottom-width:3px;border-radius:10px;padding:9px 16px;min-height:44px;cursor:pointer}.bf-bar a{display:inline-flex;align-items:center;min-height:44px}
  #biz-root .bf-wrap{border-radius:0;box-shadow:none}
  #biz-root .bf-wrap canvas{height:calc(100dvh - 52px)!important;min-height:0}
  :fullscreen #biz-root .bf-wrap canvas{height:100dvh!important}
@@ -26,12 +26,32 @@
   <a href="/games/business-fever">← Business Fever</a> <a href="/guides/business-fever-guide">📖 Guide</a>
   <span style="font-weight:800">🏢 Big Screen — no ads, no sign-up, just your empire</span>
   <span class="sp"></span>
+  <a href="/games/business-fever-offline.html" download="business-fever-offline.html">⬇ Offline</a>
   <button id="bf-full">⛶ Fullscreen</button>
 </div>
+<div class="bf-share" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0">
+<span style="font-weight:900;align-self:center">👥 Invite friends:</span>
+<a class="btn" style="background:#25d366;color:#fff;min-height:44px" target="_blank" rel="noopener" href="https://wa.me/?text=%F0%9F%8F%A2%20Play%20Business%20Fever%20with%20me%20%E2%80%94%20free%203D%20business%20tycoon%20game%21%20Start%20cutting%20grass%2C%20build%20farms%2C%20shops%20and%20factories%2C%20enter%20every%20business.%20No%20ads%2C%20no%20sign-up%3A%20https%3A//wiselyarcade.com/games/business-fever-play">💬 WhatsApp</a>
+<a class="btn" style="background:#229ed9;color:#fff;min-height:44px" target="_blank" rel="noopener" href="https://t.me/share/url?url=https%3A//wiselyarcade.com/games/business-fever-play&text=%F0%9F%8F%A2%20Play%20Business%20Fever%20with%20me%20%E2%80%94%20free%203D%20business%20tycoon%20game%21%20Start%20cutting%20grass%2C%20build%20farms%2C%20shops%20and%20factories%2C%20enter%20every%20business.%20No%20ads%2C%20no%20sign-up%3A%20https%3A//wiselyarcade.com/games/business-fever-play">✈️ Telegram</a>
+<a class="btn" style="background:#1877f2;color:#fff;min-height:44px" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A//wiselyarcade.com/games/business-fever-play">📘 Facebook</a>
+<a class="btn" style="background:#111;color:#fff;min-height:44px" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=%F0%9F%8F%A2%20Play%20Business%20Fever%20with%20me%20%E2%80%94%20free%203D%20business%20tycoon%20game%21%20Start%20cutting%20grass%2C%20build%20farms%2C%20shops%20and%20factories%2C%20enter%20every%20business.%20No%20ads%2C%20no%20sign-up%3A%20https%3A//wiselyarcade.com/games/business-fever-play">𝕏 Post</a>
+<button class="btn ghost" id="bf-share-native" style="min-height:44px">📤 Share…</button>
+<button class="btn ghost" id="bf-copy" style="min-height:44px">🔗 Copy link</button>
+<a class="btn ghost" href="/games/business-fever-offline.html" download="business-fever-offline.html" style="min-height:44px">⬇ Download offline version</a>
+</div>
+<script>
+(function(){var T='🏢 Play Business Fever with me — free 3D business tycoon game! Start cutting grass, build farms, shops and factories, enter every business. No ads, no sign-up: https://wiselyarcade.com/games/business-fever-play',U='https://wiselyarcade.com/games/business-fever-play';
+var n=document.getElementById('bf-share-native');
+if(n)n.addEventListener('click',function(){if(navigator.share){navigator.share({title:'Business Fever',text:T,url:U}).catch(function(){});}else{copy();}});
+function copy(){var done=function(){var b=document.getElementById('bf-copy');if(b)b.textContent='✅ Link copied!';};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(U).then(done).catch(function(){fallback();});}else fallback();
+ function fallback(){var t=document.createElement('textarea');t.value=U;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){}t.remove();}}
+var c=document.getElementById('bf-copy');if(c)c.addEventListener('click',copy);})();
+</script>
 <div id="biz-root"></div>
 <script>window.BF_BIG=1;</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-<script src="../js/business-fever.js?v=1"></script>
+<script src="../js/business-fever.js?v=2"></script>
 <script src="../js/juice.js?v=1"></script>
 <script>
 document.getElementById('bf-full').addEventListener('click',function(){
