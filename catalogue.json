@@ -1048,6 +1048,32 @@
       "progress_saved": "On this device only (no account)",
       "format": "HTML5 browser game — free offline download",
       "status": "published"
+    },
+    {
+      "slug": "airport-fever",
+      "title": "Airport Fever",
+      "url": "https://wiselyarcade.com/games/airport-fever",
+      "thumbnail": "https://wiselyarcade.com/images/thumbs/airport-fever.jpg",
+      "description": "Play Airport Fever free online — a 3D airport tycoon game! Start with a small airstrip, enter 13 buildings, fly prop, jet, jumbo, supersonic and electric planes to 7 cities, hire robot managers. Free download for offline play, no sign-up.",
+      "card_text": "Start with a small airstrip, enter 13 buildings and grow an airport empire — prop planes to electric jets, routes to 7 cities.",
+      "age_bands": [
+        "kids",
+        "teens"
+      ],
+      "age_guidance": "Ages 7–17",
+      "skills": [
+        "maths",
+        "knowledge"
+      ],
+      "practises": "Safety checks, passenger service, route planning, hiring managers, reinvesting profit",
+      "lesson": "Safety and service earn trust — trust fills planes.",
+      "difficulty": "Medium",
+      "estimated_minutes_per_round": 10,
+      "controls": "WASD / arrows or touch joystick; E to enter buildings",
+      "structure": "13 enterable buildings, routes to 7 cities, prop to electric planes, open-ended airport empire",
+      "progress_saved": "On this device only (no account)",
+      "format": "HTML5 browser game — free offline download",
+      "status": "published"
     }
   ]
 }
