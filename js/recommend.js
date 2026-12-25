@@ -38,6 +38,8 @@
       lesson: 'Profit comes from happy customers, not from cheating them.' },
     { slug: 'business-fever', name: 'Business Fever', ages: ['kids', 'teens'], seed: 63,
       lesson: 'Start small, reinvest profit, and let systems — not just your hands — grow the business.' },
+    { slug: 'train-fever', name: 'Train Fever', ages: ['kids', 'teens'], seed: 64,
+      lesson: 'A network grows value — every new connection makes all routes stronger.' },
     { slug: 'letter-garden', name: 'Letter Garden', ages: ['kids'], seed: 53,
       lesson: 'Small steps every day make big things grow.' },
     { slug: 'word-pet', name: 'Word Pet', ages: ['kids'], seed: 54,
