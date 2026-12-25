@@ -92,7 +92,7 @@ var css=''+
 '.tf-card{background:#fffdf6;border:1px solid #e8dcc0;border-radius:12px;box-shadow:0 4px 14px #0003;padding:6px 12px;font-weight:800;color:#2b2117;font-size:15px}'+
 '.tf-card small{display:block;font-size:11px;color:#8a7a5f;font-weight:700}'+
 '.tf-cash{color:#1d7a3a;font-size:20px}'+
-'.tf-btns{position:absolute;top:64px;right:10px;display:flex;gap:6px;z-index:6;flex-wrap:wrap;justify-content:flex-end;max-width:70%}'+
+'.tf-btns{position:absolute;top:64px;right:10px;display:flex;gap:6px;z-index:6;flex-wrap:wrap;justify-content:flex-end;max-width:54%}'+
 '.tf-btn{font:800 14px Nunito,system-ui,sans-serif;background:#fff3d6;border:1px solid #e0c88f;border-bottom-width:3px;border-radius:10px;padding:9px 13px;min-height:44px;cursor:pointer;color:#4a3512}'+
 '.tf-goal{position:absolute;top:64px;left:10px;max-width:min(340px,62vw);background:#fffdf6;border:1px solid #e8dcc0;border-radius:12px;padding:8px 12px;font-weight:800;color:#2b2117;z-index:5;box-shadow:0 4px 14px #0003;font-size:14px}'+
 '.tf-goal small{display:block;color:#c2541e;font-weight:800}'+
@@ -118,6 +118,8 @@ root.innerHTML='<div class="tf-wrap" id="tf-wrap">'+
  '<div class="tf-goal" id="tf-goal"></div>'+
  '<div class="tf-btns"><button class="tf-btn" id="tf-travel">🧭 Travel</button>'+
  '<button class="tf-btn" id="tf-full">⛶ Fullscreen</button>'+
+ '<button class="tf-btn" id="tf-follow">🎥 Follow train</button>'+
+ '<button class="tf-btn" id="tf-share">📸 Share empire</button>'+
  '<button class="tf-btn" id="tf-sound">🔊 Sound</button>'+
  '<button class="tf-btn" id="tf-help">? Help</button></div>'+
  '<button class="tf-prompt" id="tf-prompt"></button>'+
@@ -150,15 +152,16 @@ var DETAIL=Q==='high'?1:Q==='medium'?0.6:0.35;
 
 /* ---------- three setup ---------- */
 var renderer=new THREE.WebGLRenderer({antialias:Q!=='low',powerPreference:Q==='low'?'low-power':'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,Q==='high'?1.75:Q==='medium'?1.15:1));
+function pixelCap(){return Q==='high'?2.0:Q==='medium'?1.5:1;}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,pixelCap()));
 if(SHADOWS){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;}
-if(THREE.ACESFilmicToneMapping!==undefined){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;}
+if(THREE.ACESFilmicToneMapping!==undefined){renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;}
 if(THREE.SRGBColorSpace!==undefined)renderer.outputColorSpace=THREE.SRGBColorSpace;
 wrap.insertBefore(renderer.domElement,wrap.firstChild);
-var scene=new THREE.Scene();scene.fog=new THREE.Fog(0xbfe0f2,120,340);
-var camera=new THREE.PerspectiveCamera(52,1.6,0.1,600);
-var hemi=new THREE.HemisphereLight(0xcfe8ff,0x6a8f5a,0.95);scene.add(hemi);
-var sun=new THREE.DirectionalLight(0xfff2d8,1.9);sun.position.set(60,90,40);scene.add(sun);scene.add(sun.target);
+var scene=new THREE.Scene();scene.fog=new THREE.Fog(0xcfe8f7,190,540);
+var camera=new THREE.PerspectiveCamera(52,1.6,0.1,900);
+var hemi=new THREE.HemisphereLight(0xd8efff,0x6a8f5a,1.08);scene.add(hemi);
+var sun=new THREE.DirectionalLight(0xfff2d8,2.05);sun.position.set(60,90,40);scene.add(sun);scene.add(sun.target);
 if(SHADOWS){sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
  sun.shadow.camera.left=-46;sun.shadow.camera.right=46;sun.shadow.camera.top=46;sun.shadow.camera.bottom=-46;
  sun.shadow.camera.near=5;sun.shadow.camera.far=260;sun.shadow.bias=-0.0006;}
@@ -177,21 +180,22 @@ function cone(r,h,c,x,y,z,parent,seg){var m=new THREE.Mesh(new THREE.ConeGeometr
 function canvasTex(w,h,draw,rep){var cv=document.createElement('canvas');cv.width=w;cv.height=h;
  draw(cv.getContext('2d'),w,h);var t=new THREE.CanvasTexture(cv);
  if(THREE.SRGBColorSpace!==undefined)t.colorSpace=THREE.SRGBColorSpace;
- if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);}t.anisotropy=Q==='high'?4:1;return t;}
-function signSprite(text,sub,bg){var t=canvasTex(512,160,function(g){
- g.fillStyle=bg||'#1f4d2e';g.beginPath();g.roundRect(6,6,500,148,26);g.fill();
- g.strokeStyle='#ffd54f';g.lineWidth=7;g.stroke();
- g.fillStyle='#fff';g.textAlign='center';g.font='900 52px Nunito,system-ui,sans-serif';
- g.fillText(text,256,sub?72:98);
- if(sub){g.fillStyle='#ffd54f';g.font='800 38px Nunito,system-ui,sans-serif';g.fillText(sub,256,126);}});
+ if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);}t.anisotropy=Q==='high'?16:Q==='medium'?8:2;return t;}
+function signSprite(text,sub,bg){var t=canvasTex(768,240,function(g){
+ g.fillStyle=bg||'#10243e';g.beginPath();g.roundRect(8,8,752,224,34);g.fill();
+ g.strokeStyle='#ffffff';g.lineWidth=12;g.stroke();
+ g.strokeStyle='#ffd54f';g.lineWidth=4;g.beginPath();g.roundRect(24,24,720,192,24);g.stroke();
+ g.fillStyle='#fff';g.textAlign='center';g.font='900 76px Nunito,system-ui,sans-serif';
+ g.fillText(text,384,sub?108:148,700);
+ if(sub){g.fillStyle='#ffd54f';g.font='800 52px Nunito,system-ui,sans-serif';g.fillText(sub,384,188,680);}});
  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));
- sp.scale.set(8.6,2.7,1);return sp;}
+ sp.scale.set(11,3.44,1);return sp;}
 function rand(seed){var x=seed;return function(){x=(x*16807)%2147483647;return x/2147483647;};}
 
 /* ---------- world: ground, river, mountains, sky ---------- */
-var grassTex=canvasTex(512,512,function(g,w,h){g.fillStyle='#69a84f';g.fillRect(0,0,w,h);
- var r=rand(77);for(var i=0;i<2600;i++){g.fillStyle=['#5d9c44','#76b45a','#84c268','#679f4b'][i%4];
-  g.fillRect(r()*w,r()*h,3+r()*9,2+r()*5);}
+var grassTex=canvasTex(1024,1024,function(g,w,h){g.fillStyle='#69a84f';g.fillRect(0,0,w,h);
+ var r=rand(77);for(var i=0;i<9000;i++){g.fillStyle=['#5d9c44','#76b45a','#84c268','#679f4b'][i%4];
+  g.fillRect(r()*w,r()*h,2+r()*7,2+r()*4);}
  for(var j=0;j<26;j++){g.fillStyle='rgba(190,170,90,.16)';g.beginPath();
   g.ellipse(r()*w,r()*h,26+r()*60,14+r()*30,r()*3,0,7);g.fill();}},46);
 var ground=new THREE.Mesh(new THREE.PlaneGeometry(360,220),
@@ -257,6 +261,15 @@ var lampGlows=[];
  if(SHADOWS){pines.castShadow=balls.castShadow=true;}
  world.add(trunks);world.add(pines);world.add(balls);})();
 
+/* sharp ballast + sleeper textures (v2 clarity) */
+var ballastTex=canvasTex(512,512,function(g,w,h){g.fillStyle='#8f8a80';g.fillRect(0,0,w,h);
+ var r=rand(123);for(var i=0;i<5200;i++){g.fillStyle=['#6f6a60','#a8a296','#7d786d','#bcb6a8','#5d594f'][i%5];
+  g.beginPath();g.ellipse(r()*w,r()*h,3+r()*8,2+r()*5,r()*3,0,7);g.fill();}},3);
+var sleeperTex=canvasTex(256,128,function(g,w,h){g.fillStyle='#6b4a2f';g.fillRect(0,0,w,h);
+ var r=rand(55);for(var i=0;i<130;i++){g.strokeStyle=i%2?'rgba(46,28,14,.55)':'rgba(146,104,62,.6)';
+  g.lineWidth=1+r()*2;g.beginPath();var y=r()*h;g.moveTo(0,y);g.lineTo(w,y+(r()-0.5)*10);g.stroke();}},1);
+var ballastMat=new THREE.MeshStandardMaterial({map:ballastTex,roughness:1});
+var sleeperMat=new THREE.MeshStandardMaterial({map:sleeperTex,roughness:0.95});
 /* ---------- tracks ---------- */
 var curves=[];
 function routeCurve(i){var a=TOWNS[i],b=TOWNS[i+1];
@@ -270,8 +283,8 @@ for(var ri=0;ri<7;ri++)(function(i){
  var curve=routeCurve(i);curves.push(curve);
  var g=new THREE.Group();world.add(g);trackGroups.push(g);
  var len=curve.getLength(),steps=Math.floor(len/1.7);
- var slp=new THREE.InstancedMesh(new THREE.BoxGeometry(2.5,0.16,0.62),mat(0x6b4a2f),steps);
- var bal=new THREE.InstancedMesh(new THREE.BoxGeometry(3.6,0.22,1.9),mat(0x9a958c),Math.ceil(steps/2));
+ var slp=new THREE.InstancedMesh(new THREE.BoxGeometry(2.5,0.16,0.62),sleeperMat,steps);
+ var bal=new THREE.InstancedMesh(new THREE.BoxGeometry(3.6,0.22,1.9),ballastMat,Math.ceil(steps/2));
  var d=new THREE.Object3D(),p=new THREE.Vector3(),tan=new THREE.Vector3();
  for(var k=0;k<steps;k++){var u=k/(steps-1);curve.getPointAt(u,p);curve.getTangentAt(u,tan);
   d.position.set(p.x,0.28,p.z);d.rotation.set(0,Math.atan2(tan.x,tan.z),0);d.updateMatrix();
@@ -356,7 +369,7 @@ TOWNS.forEach(function(t,ti){
  var clockFace=cyl(0.85,0.85,0.16,0xffffff,sx,5.6,sz+3,tg,20);clockFace.rotation.x=Math.PI/2;
  var hand1=box(0.09,0.62,0.05,0x222222,sx,5.85,sz+3.12,tg);
  var hand2=box(0.09,0.45,0.05,0x222222,sx+0.18,5.6,sz+3.12,tg);hand2.rotation.z=-1.2;
- var sign=signSprite(t.n,ti===0?'★ YOUR STATION':'');sign.position.set(sx,8.2,sz+2);tg.add(sign);
+ var sign=signSprite(t.n,ti===0?'★ YOUR STATION':'');sign.position.set(sx,8.8,sz+2);tg.add(sign);
  for(var bx=-5;bx<=5;bx+=5){box(2.2,0.16,0.6,0x7a5230,sx+bx,1,sz+1.4,tg);box(2.2,0.7,0.14,0x7a5230,sx+bx,1.35,sz+1.72,tg);}
  [-7.5,7.5].forEach(function(off){cyl(0.1,0.13,4.4,0x333c44,sx+off,2.2,sz-1.4,tg,7);
   var glow=new THREE.Mesh(new THREE.SphereGeometry(0.34,10,8),
@@ -441,7 +454,7 @@ function makeWagon(type,i){
 /* visual trains: up to 2 per route, rebuilt on fleet change */
 var visualTrains=[];
 function rebuildTrains(){
- visualTrains.forEach(function(v){world.remove(v.g);});visualTrains=[];
+ visualTrains.forEach(function(v){world.remove(v.g);});visualTrains=[];if(typeof followTrain!=='undefined')followTrain=null;
  for(var i=0;i<7;i++){if(!S.unlocked[i])continue;var r=S.routes[i];
   var show=r.trains.slice(0,2);
   show.forEach(function(type,vi){
@@ -550,11 +563,17 @@ var toastTimer=null;
 function toast(msg,ms){var el=$('tf-toast');el.textContent=msg;el.style.display='block';
  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.style.display='none';},ms||3400);}
 var audioCtx=null;
-function chime(f){if(!S.sound)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
- var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f||880;o.type='sine';
- g.gain.setValueAtTime(0.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.35);
- o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.36);}catch(e){}}
-function whistle(){chime(622);setTimeout(function(){chime(830);},160);}
+function audio(){if(!S.sound)return null;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}catch(e){return null;}}
+function tone(f,dur,type,vol,when){var ac=audio();if(!ac)return;try{
+ var o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+(when||0);
+ o.frequency.value=f;o.type=type||'sine';
+ g.gain.setValueAtTime(vol||0.1,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+ o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+dur+0.02);}catch(e){}}
+function chime(f){tone(f||880,0.35,'sine',0.11);}
+function whistle(){tone(622,0.42,'triangle',0.13);tone(830,0.5,'triangle',0.11,0.14);tone(466,0.4,'sine',0.07,0.02);}
+function bell(){tone(1568,0.5,'sine',0.09);tone(2093,0.38,'sine',0.05,0.02);tone(1568,0.5,'sine',0.08,0.32);}
+function coin(){tone(988,0.12,'square',0.045);tone(1319,0.22,'square',0.045,0.09);tone(1760,0.3,'sine',0.06,0.18);}
 
 /* ---------- panels ---------- */
 var inside=null; /* {town} or {depot:true} */
@@ -595,7 +614,7 @@ function showStationPanel(){
    S.stats.trainsBought++;whistle();
    toast(tr.icon+' '+tr.n+' added to '+routeName);refreshAfterBuy();},S.cash<trainCost(S,i,t)));});
  if(r.wagons<8)row2.appendChild(btn('🚃 +Wagon '+fmt(wagonCost(S,i)),function(){
-  if(!spend(wagonCost(S,i)))return;r.wagons++;chime(740);refreshAfterBuy();},S.cash<wagonCost(S,i)));
+  if(!spend(wagonCost(S,i)))return;r.wagons++;coin();refreshAfterBuy();},S.cash<wagonCost(S,i)));
  if(r.platform<3)row2.appendChild(btn('🏗️ Double platform ×2 '+fmt(platformCost(S,i)),function(){
   if(!spend(platformCost(S,i)))return;r.platform++;S.rep=Math.min(100,S.rep+2);chime(660);
   toast('Platform doubled — capacity ×'+Math.pow(2,r.platform));refreshAfterBuy();},S.cash<platformCost(S,i)));
@@ -624,7 +643,7 @@ function showStationPanel(){
 function enterInside(door){
  inside=door;world.visible=false;interior.visible=true;camera.position.set(0,7.5,15.5);
  intRobot.visible=door.depot?S.routes[0].manager:!!(S.routes[routeIndexForTown(door.town)]||{}).manager;
- avatar.visible=false;S.stats.entered++;showStationPanel();chime(520);}
+ avatar.visible=false;S.stats.entered++;showStationPanel();bell();}
 function exitInside(){inside=null;world.visible=true;interior.visible=false;
  avatar.visible=true;closePanel();camTarget.set(avatar.position.x,1.2,avatar.position.z);}
 $('tf-travel').addEventListener('click',function(){
@@ -639,13 +658,13 @@ $('tf-travel').addEventListener('click',function(){
 $('tf-help').addEventListener('click',function(){
  var row=openPanel('<h3>? How to play</h3><p>Walk to a station door, press <strong>E</strong> or tap the prompt. '+
   'Buy trains and wagons, double platforms, hire workers and robot managers, set ticket prices, run Express services, '+
-  'and build routes town by town to the Capital.<br><br>💡 <strong>The lesson:</strong> a network grows value — '+
+  'and build routes town by town to the Capital. Tap a train or 🎥 Follow to ride along; 📸 Share empire makes a card.<br><br>💡 <strong>The lesson:</strong> a network grows value — '+
   'every new connection makes all routes stronger (+15% network bonus each).<br>'+
   'Prestige level: '+S.prestige+' (+'+(S.prestige*25)+'% forever) · Earned all-time: '+fmt(S.stats.earned)+'</p><div class="row"></div>');
  row.appendChild(btn('⚙️ Graphics: '+Q+' (tap to switch)',function(){
   Q=Q==='high'?'medium':Q==='medium'?'low':'high';
   try{localStorage.setItem('wa_train_quality',Q);}catch(e){}
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,Q==='high'?1.75:Q==='medium'?1.15:1));
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,pixelCap()));
   toast('Graphics: '+Q+(Q==='high'&&MOBILE?' (shadows need desktop High)':'')+' — full effect after reload');
   closePanel();}));
  row.appendChild(btn('⛶ Fullscreen',toggleFullscreen));
@@ -670,6 +689,98 @@ $('tf-sound').addEventListener('click',function(){S.sound=!S.sound;
  $('tf-sound').textContent=S.sound?'🔊 Sound':'🔇 Muted';save();if(S.sound)whistle();});
 $('tf-sound').textContent=S.sound?'🔊 Sound':'🔇 Muted';
 
+/* ---------- follow camera + share card (v2) ---------- */
+var followTrain=null;
+function setFollow(v){followTrain=v||null;
+ $('tf-follow').textContent=followTrain?'🎥 Following — tap to stop':'🎥 Follow train';
+ if(followTrain)toast('🎥 Following your train — tap Follow again or walk to stop',3000);}
+function toggleFollow(){
+ if(followTrain){setFollow(null);return;}
+ if(inside){toast('Exit the station first, then follow a train');return;}
+ if(!visualTrains.length){toast('No train running yet — build a route first');return;}
+ var best=visualTrains[0],bd=1e9;
+ visualTrains.forEach(function(v){var d=Math.hypot(v.loco.position.x-avatar.position.x,v.loco.position.z-avatar.position.z);
+  if(d<bd){bd=d;best=v;}});
+ setFollow(best);whistle();}
+$('tf-follow').addEventListener('click',toggleFollow);
+function shareEmpire(){
+ try{
+  var cv=document.createElement('canvas');cv.width=1080;cv.height=1350;
+  var g=cv.getContext('2d');
+  var grad=g.createLinearGradient(0,0,0,1350);grad.addColorStop(0,'#10243e');grad.addColorStop(0.55,'#1f4d2e');grad.addColorStop(1,'#69a84f');
+  g.fillStyle=grad;g.fillRect(0,0,1080,1350);
+  g.strokeStyle='#ffd54f';g.lineWidth=14;g.strokeRect(36,36,1008,1278);
+  g.textAlign='center';g.fillStyle='#fff';
+  g.font='900 92px Nunito,system-ui,sans-serif';g.fillText('🚂 TRAIN FEVER',540,190);
+  g.font='800 46px Nunito,system-ui,sans-serif';g.fillStyle='#ffd54f';
+  g.fillText('My Railway Empire',540,272);
+  var routes=S.unlocked.filter(Boolean).length;
+  var towns=TOWNS.filter(function(_,i){return i===0||S.unlocked[i-1];}).length;
+  var best='Steam';
+  S.routes.forEach(function(r){r.trains.forEach(function(t){if(TRAINS[t].power>=(TRAINS[['Steam','Diesel','Electric','Bullet','Maglev'].indexOf(best)]||TRAINS[0]).power)best=TRAINS[t].n;});});
+  var lines=[['💰 Cash',fmt(S.cash)],['🛤️ Routes',routes+' / 7'],['🏙️ Towns',towns+' / 8'],
+   ['⭐ Reputation',Math.round(S.rep)],['📅 Day',''+S.day],['🚄 Best train',best],
+   ['🌟 Prestige',''+S.prestige],['📈 Income',fmt(totalRate(S))+'/s']];
+  g.font='800 54px Nunito,system-ui,sans-serif';
+  lines.forEach(function(L,i){var y=420+i*92;
+   g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.roundRect(110,y-58,860,76,20);g.fill();
+   g.fillStyle='#fff';g.textAlign='left';g.fillText(L[0],150,y);
+   g.textAlign='right';g.fillStyle='#ffd54f';g.fillText(L[1],930,y);g.textAlign='center';});
+  g.fillStyle='#fff';g.font='900 48px Nunito,system-ui,sans-serif';
+  g.fillText('wiselyarcade.com/games/train-fever',540,1235);
+  g.font='700 36px Nunito,system-ui,sans-serif';g.fillStyle='#d9f2c8';
+  g.fillText('Every connection makes all routes stronger',540,1290);
+  cv.toBlob(function(blob){
+   if(!blob){toast('Share card failed on this browser');return;}
+   var file=null;try{file=new File([blob],'train-fever-empire.png',{type:'image/png'});}catch(e){}
+   function downloadCard(){
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='train-fever-empire.png';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+    toast('📸 Empire card downloaded — share it anywhere!');}
+   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:'My Train Fever empire',text:'My railway empire on Wisely Arcade 🚂'})
+     .catch(function(err){if(!err||err.name!=='AbortError')downloadCard();});
+   }else downloadCard();
+   coin();
+  },'image/png');
+ }catch(e){toast('Share card failed on this browser');}}
+$('tf-share').addEventListener('click',shareEmpire);
+
+/* ---------- weather: rain + mountain snow (v2, quality-gated) ---------- */
+var weather={mode:'clear',timer:26,rain:null,snow:null};
+(function(){
+ function points(n,color,size,area){var geo=new THREE.BufferGeometry(),pts=[],r=rand(n);
+  for(var i=0;i<n;i++)pts.push((r()-0.5)*area.x,r()*area.y,(r()-0.5)*area.z);
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+  var m=new THREE.PointsMaterial({color:color,size:size,transparent:true,opacity:0.75,depthWrite:false});
+  var p=new THREE.Points(geo,m);p.visible=false;p.frustumCulled=false;scene.add(p);return p;}
+ var rn=Q==='high'?900:Q==='medium'?450:0,sn=Q==='high'?500:Q==='medium'?260:0;
+ if(rn)weather.rain=points(rn,0xbfe3ff,0.55,{x:120,y:42,z:120});
+ if(sn){weather.snow=points(sn,0xffffff,0.85,{x:150,y:46,z:90});
+  weather.snow.position.set(88,8,-46);}
+})();
+function updateWeather(dt,now){
+ if(Q==='low')return;
+ weather.timer-=dt;
+ if(weather.timer<=0){weather.timer=34+Math.random()*30;
+  var roll=Math.random();
+  weather.mode=roll<0.42?'clear':roll<0.72?'rain':'snow';
+  if(weather.mode==='rain'&&playing)toast('🌧️ Light rain over the network',2600);
+  if(weather.mode==='snow'&&playing)toast('❄️ Snow falling in the mountains',2600);}
+ var raining=weather.mode==='rain'&&weather.rain&&!inside;
+ var snowing=weather.mode==='snow'&&weather.snow&&!inside;
+ if(weather.rain){weather.rain.visible=!!raining;
+  if(raining){weather.rain.position.set(avatar.position.x,0,avatar.position.z);
+   var pa=weather.rain.geometry.attributes.position;
+   for(var i=0;i<pa.count;i++){var y=pa.getY(i)-dt*34;if(y<0)y=42;pa.setY(i,y);}
+   pa.needsUpdate=true;}}
+ if(weather.snow){weather.snow.visible=!!snowing;
+  if(snowing){var sa=weather.snow.geometry.attributes.position;
+   for(var j=0;j<sa.count;j++){var yy=sa.getY(j)-dt*3.2;if(yy<0)yy=46;
+    sa.setY(j,yy);sa.setX(j,sa.getX(j)+Math.sin(now*0.001+j)*dt*1.4);}
+   sa.needsUpdate=true;}}
+}
 /* ---------- input ---------- */
 var keys={},joyVec={x:0,z:0},nearDoor=null;
 addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;
@@ -692,6 +803,21 @@ addEventListener('touchend',function(e){
  for(var i=0;i<e.changedTouches.length;i++)if(e.changedTouches[i].identifier===joyId){
   joyId=null;joyVec.x=joyVec.z=0;joyKnob.style.transform='';joy.style.display='none';}});
 renderer.domElement.addEventListener('contextmenu',function(e){e.preventDefault();});
+/* tap / click a train to follow it (v2); small movement = tap, drag = joystick */
+var tapStart=null;
+renderer.domElement.addEventListener('pointerdown',function(e){tapStart={x:e.clientX,y:e.clientY,t:Date.now()};});
+renderer.domElement.addEventListener('pointerup',function(e){
+ if(!tapStart||inside||!playing)return;
+ var moved=Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y);tapStart=null;
+ if(moved>14||Date.now()-0>1e12)return;
+ var rect=renderer.domElement.getBoundingClientRect();
+ var nd=new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+ var ray=new THREE.Raycaster();ray.setFromCamera(nd,camera);
+ var hits=ray.intersectObjects(visualTrains.map(function(v){return v.g;}),true);
+ if(hits.length){var obj=hits[0].object;
+  while(obj&&visualTrains.every(function(v){return v.g!==obj;}))obj=obj.parent;
+  var found=visualTrains.filter(function(v){return v.g===obj;})[0];
+  if(found){if(followTrain===found)setFollow(null);else{setFollow(found);whistle();}}}});
 
 /* ---------- HUD ---------- */
 function updateHUD(){
@@ -722,10 +848,11 @@ function applyDayCycle(){
  var sunA=(t-0.02)*Math.PI*1.55;
  var elev=Math.sin(sunA),dayF=Math.max(0,Math.min(1,elev*1.6+0.25));
  var duskF=Math.max(0,1-Math.abs(elev)*3.2)*(t>0.35?1:0.5);
- C.tmp.copy(C.nightSky).lerp(C.daySky,dayF).lerp(C.duskSky,duskF*0.55);
+ C.tmp.copy(C.nightSky).lerp(C.daySky,dayF).lerp(C.duskSky,duskF*0.8);
+ if(weather.mode==='rain')C.tmp.lerp(new THREE.Color(0x8fa8b8),0.35);
  skyMat.color.copy(C.tmp);scene.fog.color.copy(C.nightFog).lerp(C.dayFog,dayF);
- sun.intensity=0.25+1.75*dayF;
- sun.color.setHSL(0.11,0.65,0.72+0.2*dayF);
+ sun.intensity=(0.25+1.85*dayF)*(weather.mode==='rain'?0.72:1);
+ sun.color.setHSL(0.08+0.04*dayF,0.55+0.35*duskF,0.62+0.28*dayF);
  hemi.intensity=0.38+0.62*dayF;
  var cx=avatar.position.x,cz=avatar.position.z;
  sun.position.set(cx+Math.cos(sunA)*90,Math.max(8,elev*110),cz+45);
@@ -754,7 +881,7 @@ function animate(now){
   var mx=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0)+joyVec.x;
   var mz=(keys['s']||keys['arrowdown']?1:0)-(keys['w']||keys['arrowup']?1:0)+joyVec.z;
   var m=Math.hypot(mx,mz);
-  if(m>0.12){var sp=17*dt/Math.max(1,m);
+  if(m>0.12){if(followTrain)setFollow(null);var sp=17*dt/Math.max(1,m);
    avatar.position.x=Math.max(-112,Math.min(140,avatar.position.x+mx*sp));
    avatar.position.z=Math.max(-58,Math.min(66,avatar.position.z+mz*sp));
    avatar.rotation.y=Math.atan2(mx,mz);walkPh+=dt*11;
@@ -778,13 +905,19 @@ function animate(now){
   questT+=dt;if(questT>1){questT=0;
    if(S.quest<QUESTS.length&&QUESTS[S.quest].chk()){
     var q=QUESTS[S.quest++];S.cash+=q.reward;S.rep=Math.min(100,S.rep+3);
-    toast('✅ Quest complete: '+q.t+'  +'+fmt(q.reward),4600);whistle();save();}}
+    toast('✅ Quest complete: '+q.t+'  +'+fmt(q.reward),4600);coin();whistle();save();}}
  }
- /* trains along curves */
+ var lastDepartSnd=0;
+function departSound(v){if(!playing)return;var nowMs=performance.now();
+ if(nowMs-lastDepartSnd<2600)return;
+ var near=followTrain===v||Math.hypot(v.loco.position.x-avatar.position.x,v.loco.position.z-avatar.position.z)<55;
+ if(!near)return;lastDepartSnd=nowMs;whistle();bell();}
+/* trains along curves */
  var p=new THREE.Vector3(),tan=new THREE.Vector3();
  visualTrains.forEach(function(v){
   v.u+=v.dir*v.speed*dt*(playing?1:0.35);
-  if(v.u>0.985){v.u=0.985;v.dir=-1;}if(v.u<0.015){v.u=0.015;v.dir=1;}
+  if(v.u>0.985){v.u=0.985;if(v.dir>0){v.dir=-1;departSound(v);}}
+  if(v.u<0.015){v.u=0.015;if(v.dir<0){v.dir=1;departSound(v);}}
   var curve=curves[v.route];
   function place(obj,du){var uu=Math.max(0.001,Math.min(0.999,v.u+v.dir*du));
    curve.getPointAt(uu,p);curve.getTangentAt(uu,tan);
@@ -816,10 +949,16 @@ function animate(now){
  else robot.visible=false;
  cullT+=dt;if(cullT>0.5){cullT=0;cullables.forEach(function(c){
    c.obj.visible=Math.hypot(c.x-avatar.position.x,c.z-avatar.position.z)<c.r;});}
+ updateWeather(dt,now);
  applyDayCycle();
  /* camera */
  if(inside){camera.position.lerp(new THREE.Vector3(0,7.5,15.5),0.08);
   camera.lookAt(0,2.6,-6);}
+ else if(followTrain&&visualTrains.indexOf(followTrain)>=0){
+  var lp=followTrain.loco.position;
+  camTarget.lerp(new THREE.Vector3(lp.x,1.6,lp.z),0.12);
+  camera.position.lerp(new THREE.Vector3(lp.x+13,13.5,lp.z+19),0.06);
+  camera.lookAt(lp.x,1.6,lp.z);}
  else{var ax=avatar.position.x,az=avatar.position.z;
   camTarget.lerp(new THREE.Vector3(ax,1.2,az),0.07);
   var back=MOBILE?32:38,up=MOBILE?32:31;
@@ -845,5 +984,10 @@ window.__trainFever={s:S,counts:function(){return{trains:visualTrains.length,
  exit:exitInside,
  teleport:function(x,z){avatar.position.set(x,0.55,z);},
  setTime:function(t){S.t=t;},start:function(){$('tf-play').click();},
+ follow:function(){toggleFollow();return !!followTrain;},
+ following:function(){return !!followTrain;},
+ weather:function(m){if(m){weather.mode=m;weather.timer=999;}return weather.mode;},
+ soundTest:function(){whistle();bell();coin();return !!audioCtx;},
+ share:function(){shareEmpire();},
  towns:TOWNS};
 })();
