@@ -1,4 +1,5 @@
-/* Wisely Arcade service worker v10
+/* Wisely Arcade service worker v11
+   v11: Train Fever game + big-screen + guide precached.
    v10: Business Fever game + big-screen + guide + guides hub precached;
    three.js CDN cached so 3D games also work offline after one visit.
    Network-first for HTML navigations (never show a stale page),
@@ -11,7 +12,7 @@
    played offline after a single online visit. When the connection
    returns, pages load fresh from the network and cached assets refresh
    in the background, so players drift back up to date on their own. */
-const CACHE = 'wiselyarcade-v10';
+const CACHE = 'wiselyarcade-v11';
 const CORE = ['/css/style.css?v=10', '/js/main.js', '/js/recommend.js',
   '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 const PAGES = ['/', '/kids', '/teens', '/adults',
@@ -34,7 +35,9 @@ const PAGES = ['/', '/kids', '/teens', '/adults',
   '/guides/minesweeper-online-free',
   '/guides/word-games-that-teach-kids-to-spell', '/guides',
   '/games/business-fever', '/games/business-fever-play',
-  '/guides/business-fever-guide'];
+  '/guides/business-fever-guide',
+  '/games/train-fever', '/games/train-fever-play',
+  '/guides/train-fever-guide'];
 
 async function precache() {
   const cache = await caches.open(CACHE);
