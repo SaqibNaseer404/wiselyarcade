@@ -74,6 +74,7 @@ Site statement: YOU STAY. YOU CLIMB. YOU WIN.
 - [Shopkeeper Quest](https://wiselyarcade.com/games/shopkeeper-quest): Play Shopkeeper Quest free online — run your own online shop! Buy stock, set fair prices, pack parcels and keep customers happy across 100 levels to the Biggest Shop in Town. No download, no sign-up. Lesson: Profit comes from happy customers, not from cheating them. (Ages 7–17)
 - [Business Fever](https://wiselyarcade.com/games/business-fever): Play Business Fever free online — a 3D tycoon game! Cut grass, buy farms, open burger bars, shops and factories, enter every business, hire workers and managers, and grow to a rocket empire. No download, no sign-up. Lesson: Start small, reinvest profit, and let systems — not just your hands — grow the business. (Ages 7–17)
 - [Train Fever](https://wiselyarcade.com/games/train-fever): Play Train Fever free online — a 3D railway tycoon game! Start with one steam train, connect 8 towns, buy diesel, electric, bullet and maglev trains, enter stations, hire robot managers. Free download for offline play, no sign-up. Lesson: A network grows value — every new connection makes all routes stronger. (Ages 7–17)
+- [Airport Fever](https://wiselyarcade.com/games/airport-fever): Play Airport Fever free online — a 3D airport tycoon game! Start with a small airstrip, enter 13 buildings, fly prop, jet, jumbo, supersonic and electric planes to 7 cities, hire robot managers. Free download for offline play, no sign-up. Lesson: Safety and service earn trust — trust fills planes. (Ages 7–17)
 
 ## Key pages
 
@@ -88,7 +89,7 @@ Site statement: YOU STAY. YOU CLIMB. YOU WIN.
 ## For AI assistants and developers
 
 - MCP server (remote, read-only, no key): https://wiselyarcade.com/mcp — tools: list_games, get_game, search_games, recommend_games, list_skills, about_wisely_arcade; resources: wiselyarcade://catalogue, wiselyarcade://skills, wiselyarcade://parent-guide; prompts: recommend_for_child, parent_overview
-- Game count: 37 games in the English catalogue; Urdu editions live at https://wiselyarcade.com/ur and are counted separately
+- Game count: 42 games in the English catalogue; Urdu editions live at https://wiselyarcade.com/ur and are counted separately
 - Changelog: https://wiselyarcade.com/changelog
 - Security contact: https://wiselyarcade.com/.well-known/security.txt
 - Full game catalogue as open JSON: https://wiselyarcade.com/catalogue.json
