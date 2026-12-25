@@ -62,6 +62,58 @@
   .mode-btn.mode-sel{background:linear-gradient(180deg,#ffc44d,#f59e0b);color:#26160a;border-color:#f59e0b}
   .game-area.free-mode .m-levelbar,.game-area.free-mode .m-map,.game-area.free-mode #m-stat-moves{display:none}
 </style>
+<style>
+  /* v5 premium graphics (visuals only): deep aurora stage, glass jewel
+     tiles, springier slide/pop/merge. No logic, levels or saves touched. */
+  body{background:radial-gradient(900px 520px at 12% -6%,rgba(45,212,191,.20),transparent 60%),radial-gradient(900px 560px at 92% 4%,rgba(167,139,250,.24),transparent 62%),radial-gradient(760px 480px at 50% 38%,rgba(245,166,35,.12),transparent 65%),linear-gradient(180deg,#F4F1FF 0%,#EAF6F5 46%,#FFF6E3 100%)}
+  .game-area{position:relative;max-width:740px;padding:28px 24px 24px;border-radius:30px;border:1px solid rgba(255,214,130,.38);
+    background:radial-gradient(620px 340px at 8% -8%,rgba(45,212,191,.34),transparent 62%),radial-gradient(640px 360px at 96% 0%,rgba(139,92,246,.40),transparent 64%),radial-gradient(560px 380px at 50% 112%,rgba(245,166,35,.30),transparent 66%),linear-gradient(162deg,#22345C 0%,#14213F 52%,#0A1122 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.22),inset 0 -26px 48px rgba(0,0,0,.42),0 34px 70px rgba(16,24,54,.42),0 10px 26px rgba(16,24,54,.28)}
+  .game-area>*{position:relative;z-index:1}
+  .m-levelbar{color:#FFE9B8;font-size:1.12rem;letter-spacing:.01em;text-shadow:0 2px 12px rgba(0,0,0,.55);margin-bottom:14px}
+  .m-levelbar strong{color:#FFD166}
+  .m-map{gap:6px}
+  .m-lvl{min-height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.20);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));color:#E6EDFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 10px rgba(0,0,0,.24);transition:transform .14s ease,background .14s ease,box-shadow .14s ease}
+  .m-lvl:not(:disabled):hover{transform:translateY(-2px);background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.10))}
+  .m-lvl.m-done{background:linear-gradient(180deg,rgba(255,209,102,.34),rgba(245,166,35,.18));border-color:rgba(255,209,102,.65);color:#FFE9B8}
+  .m-lvl.m-cur{background:linear-gradient(180deg,#FFE29A,#F5A623 58%,#DE8A08);border-color:#FFE9B8;color:#2A1800;box-shadow:0 8px 20px rgba(245,166,35,.48),inset 0 2px 0 rgba(255,255,255,.75);transform:scale(1.06)}
+  .m-lvl.m-lock{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.09);color:rgba(190,204,235,.48);box-shadow:none}
+  .mode-btn{min-height:48px;padding:10px 20px;border:1px solid rgba(255,255,255,.24);background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.06));color:#EAF0FF;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 18px rgba(0,0,0,.28);transition:transform .14s ease,box-shadow .14s ease}
+  .mode-btn:hover{transform:translateY(-2px)}
+  .mode-btn.mode-sel{background:linear-gradient(180deg,#FFE29A,#F5A623 58%,#DE8A08);border-color:#FFE9B8;color:#2A1800;box-shadow:0 12px 26px rgba(245,166,35,.45),inset 0 2px 0 rgba(255,255,255,.8)}
+  .stat{min-width:104px;padding:10px 18px 12px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.055));border:1px solid rgba(255,255,255,.22);border-bottom:3px solid rgba(255,209,102,.75);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 14px 28px rgba(0,0,0,.34)}
+  .stat span{color:#FFD166}
+  .stat div{font-size:1.85rem;text-shadow:0 3px 10px rgba(0,0,0,.5)}
+  #b2048-board{max-width:464px;border-radius:24px;border:1px solid rgba(255,224,150,.34);
+    background:radial-gradient(120% 90% at 50% -10%,rgba(125,211,252,.24),transparent 55%),radial-gradient(circle at 50% 46%,rgba(245,166,35,.18),transparent 64%),linear-gradient(165deg,#2B3E68 0%,#182747 55%,#0C152B 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.20),inset 0 -22px 40px rgba(0,0,0,.52),0 0 84px rgba(139,92,246,.26),0 28px 54px rgba(3,7,20,.55)}
+  .b2048-cell{border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.055);box-shadow:inset 0 4px 12px rgba(0,0,0,.58),inset 0 -1px 0 rgba(255,255,255,.09);box-sizing:border-box}
+  .b2048-tile{border-radius:14px;border:1px solid rgba(255,255,255,.42);box-sizing:border-box;letter-spacing:.02em;
+    transition:left .16s cubic-bezier(.22,1,.36,1),top .16s cubic-bezier(.22,1,.36,1),opacity .14s ease;will-change:left,top}
+  .b2048-tile::before{left:6%;top:4%;width:64%;height:40%;background:radial-gradient(ellipse at center,rgba(255,255,255,.92) 0%,rgba(255,255,255,0) 70%)}
+  .b2048-tile::after{content:'';position:absolute;left:10%;right:10%;bottom:5%;height:16%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.34),rgba(255,255,255,0) 72%);pointer-events:none}
+  .b2048-tile.pop{animation:b2048-pop5 .24s cubic-bezier(.34,1.56,.64,1)}
+  .b2048-tile.merge-pop{animation:b2048-merge5 .34s cubic-bezier(.34,1.4,.64,1)}
+  @keyframes b2048-pop5{0%{transform:scale(.28);opacity:0}62%{transform:scale(1.09);opacity:1}100%{transform:scale(1)}}
+  @keyframes b2048-merge5{0%{transform:scale(.55);filter:brightness(1.65)}42%{transform:scale(1.26);filter:brightness(1.22)}70%{transform:scale(.96)}100%{transform:scale(1);filter:brightness(1)}}
+  .overlay{border-radius:24px;background:linear-gradient(165deg,rgba(30,43,76,.92),rgba(8,13,28,.94));border:1px solid rgba(255,224,150,.34);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 30px 60px rgba(0,0,0,.5)}
+  .btn{transition:transform .14s ease,box-shadow .14s ease,filter .14s ease}
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+  .btn:active{transform:translateY(1px)}
+  .m-lvl:focus-visible,.mode-btn:focus-visible,.btn:focus-visible{outline:3px solid #7DD3FC;outline-offset:3px}
+  @media (max-width:768px){
+    .game-area{padding:18px 14px 20px;border-radius:24px}
+    .stat{min-width:0;flex:1;padding:8px 6px 10px}
+    .stat div{font-size:1.55rem}
+    .mode-btn{flex:1 1 auto;padding:10px 12px;font-size:.92rem;white-space:nowrap}
+    #b2048-board{border-radius:20px}
+    .b2048-tile,.b2048-cell{border-radius:12px}
+    .m-lvl{min-height:38px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .b2048-tile,.m-lvl,.mode-btn,.btn{transition-duration:.01ms!important;animation-duration:.01ms!important}
+  }
+</style>
 <!-- MOBILE GAME-FIRST FIX: on phones the play area comes first; level map moves below the game. Desktop layout untouched. -->
 <style>
 @media (max-width:768px){
@@ -244,7 +296,7 @@
 
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
-<script src="../js/2048-merge.js?v=4"></script>
+<script src="../js/2048-merge.js?v=5"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
