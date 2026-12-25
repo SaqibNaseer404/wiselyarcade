@@ -68,9 +68,12 @@
     var pn = document.getElementById('m-progress-note');
     if (pn) { var dc = 0; for (var k in campStars) dc++; var cf = configFor(camp); pn.textContent = tierName(camp) + ' · ' + cf.rows + '×' + cf.cols + ', ' + cf.mines + ' mines · ' + dc + ' of ' + MAX_LEVEL + ' levels completed'; }
   }
-  var NUM_COLS = ['', '#57a8ff', '#3ddc74', '#ff5252', '#b388ff',
-                  '#ffb020', '#2dd4bf', '#ff5da2', '#7c8aa5'];
+  // Premium wave: high-contrast jewel numerals for the dark-glass well
+  var NUM_COLS = ['', '#38bdf8', '#4ade80', '#f87171', '#a78bfa',
+                  '#fbbf24', '#2dd4bf', '#f472b6', '#cbd5e1'];
   var PAD = 14;
+  var DPR = Math.min(2, window.devicePixelRatio || 1);
+  var LW = 352, LH = 352; // logical board size; canvas backing store is DPR-scaled
   var LONG_MS = 500;
 
   var diff = 'easy';
@@ -147,8 +150,10 @@
     confetti.length = 0; // Round 1: clear win confetti on new board
     var d = configFor(camp); rows = d.rows; cols = d.cols; mineCount = d.mines; T = d.tile;
     try { curBest = parseInt(localStorage.getItem('wisely_minesweeper_best_L' + camp) || '0', 10) || 0; } catch (e) { curBest = 0; }
-    canvas.width = cols * T + PAD * 2;
-    canvas.height = rows * T + PAD * 2;
+    LW = cols * T + PAD * 2;
+    LH = rows * T + PAD * 2;
+    canvas.width = Math.round(LW * DPR);
+    canvas.height = Math.round(LH * DPR);
     board = [];
     var r, c;
     for (r = 0; r < rows; r++) {
@@ -266,7 +271,7 @@
     var CONF_COLS = ['#C2A9F2', '#9ADCD6', '#F6B3C2', '#FFDF9E', '#BFE3FA'];
     for (var cf = 0; cf < 90; cf++) {
       confetti.push({
-        x: Math.random() * canvas.width,
+        x: Math.random() * LW,
         y: -20 - Math.random() * 140,
         vx: (Math.random() - 0.5) * 70,
         vy: 90 + Math.random() * 170,
@@ -315,76 +320,80 @@
 
   // ---------- drawing: glossy HD 3D tiles ----------
   function tile3D(x, y, s) {
-    // Look upgrade: soft pastel 3D plate — mint-to-sky gradient body with
-    // the SAME bevel / sheen / rivet structure as the old dark-metal tile
-    // (visual only; geometry and highlight logic unchanged, just recoloured)
-    // contact shadow
-    ctx.fillStyle = 'rgba(10,30,45,0.35)';
-    rr(x + 1, y + 3, s - 2, s - 2, 6); ctx.fill();
-    // pastel body: pale mint at the top melting into soft sky at the base
-    var g = ctx.createLinearGradient(x, y, x + s * 0.35, y + s);
-    g.addColorStop(0, '#c9efe6');
-    g.addColorStop(0.45, '#9ADCD6');
-    g.addColorStop(1, '#7fb6e4');
+    // Premium wave: deep teal-to-indigo glass plate. Inset 1px so the dark
+    // slab shows through as grout; bevel + sheen + rivets keep the 3D read.
+    var ix = x + 1, iy = y + 1, is = s - 2, rad = Math.max(4, s * 0.20);
+    ctx.fillStyle = 'rgba(2,6,16,0.55)';
+    rr(ix, iy + 2, is, is, rad); ctx.fill();
+    var g = ctx.createLinearGradient(ix, iy, ix + is * 0.45, iy + is);
+    g.addColorStop(0, '#2fbfae');
+    g.addColorStop(0.42, '#17879b');
+    g.addColorStop(0.78, '#155e86');
+    g.addColorStop(1, '#1d4e89');
     ctx.fillStyle = g;
-    rr(x, y, s, s, 6); ctx.fill();
-    // brushed streaks — deterministic hash of position, never flickers
+    rr(ix, iy, is, is, rad); ctx.fill();
+    // deterministic brushed streaks (hash of position, never flickers)
     var h = (x * 73 + y * 149) % 97, li;
     ctx.save();
-    rr(x + 2, y + 2, s - 4, s - 4, 5); ctx.clip();
+    rr(ix + 1, iy + 1, is - 2, is - 2, rad - 1); ctx.clip();
     for (li = 0; li < 4; li++) {
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.028 + ((h + li * 29) % 10) * 0.004) + ')';
-      ctx.fillRect(x + 1, y + 3 + ((h + li * 37) % Math.max(6, s - 8)), s - 2, 1.1);
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.03 + ((h + li * 29) % 10) * 0.005) + ')';
+      ctx.fillRect(ix + 1, iy + 3 + ((h + li * 37) % Math.max(6, is - 8)), is - 2, 1.1);
     }
-    ctx.restore();
-    // machined bevel: bright top + left, deep-teal bottom + right
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    rr(x + 2.5, y + 2, s - 5, 2.4, 1.2); ctx.fill();
-    rr(x + 2, y + 2.5, 2.4, s - 5, 1.2); ctx.fill();
-    ctx.fillStyle = 'rgba(23,74,99,0.45)';
-    rr(x + 2.5, y + s - 4.6, s - 5, 2.4, 1.2); ctx.fill();
-    rr(x + s - 4.6, y + 2.5, 2.4, s - 5, 1.2); ctx.fill();
-    // top sheen
-    var sg = ctx.createLinearGradient(0, y, 0, y + s * 0.5);
-    sg.addColorStop(0, 'rgba(255,255,255,0.28)');
-    sg.addColorStop(1, 'rgba(255,255,255,0)');
+    // diagonal glass sheen
+    var sg = ctx.createLinearGradient(ix, iy, ix + is, iy + is);
+    sg.addColorStop(0, 'rgba(255,255,255,0.34)');
+    sg.addColorStop(0.38, 'rgba(255,255,255,0.07)');
+    sg.addColorStop(0.62, 'rgba(255,255,255,0)');
+    sg.addColorStop(1, 'rgba(4,10,28,0.20)');
     ctx.fillStyle = sg;
-    rr(x + 1.5, y + 1.5, s - 3, s * 0.5, 5); ctx.fill();
+    ctx.fillRect(ix, iy, is, is);
+    ctx.restore();
+    // bevel: bright top/left, deep bottom/right
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    rr(ix + 2.5, iy + 1.6, is - 5, 2.2, 1.1); ctx.fill();
+    rr(ix + 1.6, iy + 2.5, 2.2, is - 5, 1.1); ctx.fill();
+    ctx.fillStyle = 'rgba(3,18,38,0.50)';
+    rr(ix + 2.5, iy + is - 3.8, is - 5, 2.2, 1.1); ctx.fill();
+    rr(ix + is - 3.8, iy + 2.5, 2.2, is - 5, 1.1); ctx.fill();
+    // hairline glass edge
+    ctx.strokeStyle = 'rgba(186,242,255,0.28)';
+    ctx.lineWidth = 1;
+    rr(ix + 0.5, iy + 0.5, is - 1, is - 1, rad); ctx.stroke();
     // corner rivets
-    var ro = s * 0.16, rj;
+    var ro = s * 0.17, rj;
     var riv = [[x + ro, y + ro], [x + s - ro, y + ro], [x + ro, y + s - ro], [x + s - ro, y + s - ro]];
     for (rj = 0; rj < 4; rj++) {
-      ctx.fillStyle = 'rgba(23,74,99,0.50)';
-      ctx.beginPath(); ctx.arc(riv[rj][0], riv[rj][1] + 0.7, Math.max(1.1, s * 0.045), 0, 6.29); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.90)';
-      ctx.beginPath(); ctx.arc(riv[rj][0] - 0.4, riv[rj][1] - 0.4, Math.max(0.8, s * 0.032), 0, 6.29); ctx.fill();
+      ctx.fillStyle = 'rgba(3,24,44,0.55)';
+      ctx.beginPath(); ctx.arc(riv[rj][0], riv[rj][1] + 0.7, Math.max(1.1, s * 0.042), 0, 6.29); ctx.fill();
+      ctx.fillStyle = 'rgba(224,252,255,0.90)';
+      ctx.beginPath(); ctx.arc(riv[rj][0] - 0.4, riv[rj][1] - 0.4, Math.max(0.8, s * 0.030), 0, 6.29); ctx.fill();
     }
   }
 
   function tilePressed(x, y, s) {
-    // Look upgrade: soft warm-cream well — same carved-inset structure
-    // (inner shadow, floor glow, lit lower lip), recoloured warm so the
-    // unchanged number palette sits on a light, readable floor
-    var g = ctx.createLinearGradient(0, y, 0, y + s);
-    g.addColorStop(0, '#efdfba');
-    g.addColorStop(0.5, '#fbf0d4');
-    g.addColorStop(1, '#fdf6e0');
+    // Premium wave: carved dark-glass well — deep navy floor, inner shadow
+    // at top/left, faint cyan floor glow, hairline edge, lit lower lip.
+    var ix = x + 1, iy = y + 1, is = s - 2, rad = Math.max(4, s * 0.18);
+    var g = ctx.createLinearGradient(0, iy, 0, iy + is);
+    g.addColorStop(0, '#0a1526');
+    g.addColorStop(0.55, '#101f38');
+    g.addColorStop(1, '#16283f');
     ctx.fillStyle = g;
-    rr(x + 1, y + 1, s - 2, s - 2, 5); ctx.fill();
-    // inner shadow: top + left (warm brown, softer than the old black)
-    ctx.fillStyle = 'rgba(150,115,55,0.35)';
-    rr(x + 2.5, y + 2, s - 5, 3, 1.5); ctx.fill();
-    rr(x + 2, y + 2.5, 3, s - 5, 1.5); ctx.fill();
-    // soft warm glow on the well floor
-    var fg = ctx.createRadialGradient(x + s / 2, y + s * 0.62, 1, x + s / 2, y + s * 0.62, s * 0.55);
-    fg.addColorStop(0, 'rgba(245,190,90,0.16)');
-    fg.addColorStop(1, 'rgba(245,190,90,0)');
+    rr(ix, iy, is, is, rad); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    rr(ix + 2.5, iy + 1.6, is - 5, 2.8, 1.4); ctx.fill();
+    rr(ix + 1.6, iy + 2.5, 2.8, is - 5, 1.4); ctx.fill();
+    var fg = ctx.createRadialGradient(x + s / 2, y + s * 0.60, 1, x + s / 2, y + s * 0.60, s * 0.58);
+    fg.addColorStop(0, 'rgba(56,189,248,0.13)');
+    fg.addColorStop(1, 'rgba(56,189,248,0)');
     ctx.fillStyle = fg;
-    rr(x + 1, y + 1, s - 2, s - 2, 5); ctx.fill();
-    // light catching the bottom + right lip
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    rr(x + 3, y + s - 4.2, s - 6, 1.8, 0.9); ctx.fill();
-    rr(x + s - 4.2, y + 3, 1.8, s - 6, 0.9); ctx.fill();
+    rr(ix, iy, is, is, rad); ctx.fill();
+    ctx.fillStyle = 'rgba(186,230,253,0.20)';
+    rr(ix + 3, iy + is - 3.4, is - 6, 1.6, 0.8); ctx.fill();
+    ctx.strokeStyle = 'rgba(125,211,252,0.13)';
+    ctx.lineWidth = 1;
+    rr(ix + 0.5, iy + 0.5, is - 1, is - 1, rad); ctx.stroke();
   }
 
   function drawNumber(r, c, x, y, s) {
@@ -394,7 +403,7 @@
       if (p.r === r && p.c === c) {
         var k = (nowMs - p.t0) / 180;
         if (k >= 1) pops.splice(i, 1);
-        else scale = 1 + 0.45 * (1 - k);
+        else { var e = 1 - k; scale = 0.55 + 0.45 * (1 - Math.pow(1 - (1 - e), 3)) + 0.28 * Math.sin((1 - e) * Math.PI); }
         break;
       }
     }
@@ -402,7 +411,7 @@
     ctx.translate(x + s / 2, y + s / 2);
     ctx.scale(scale, scale);
     ctx.fillStyle = NUM_COLS[board[r][c].n];
-    ctx.font = '700 ' + Math.floor(s * 0.58) + 'px "Barlow Condensed", Nunito, sans-serif';
+    ctx.font = '700 ' + Math.floor(s * 0.64) + 'px "Barlow Condensed", Nunito, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     // v5 premium: luminous numeral — soft glow pass under a crisp core
@@ -410,6 +419,9 @@
     ctx.shadowBlur = s * 0.34;
     ctx.fillText(String(board[r][c].n), 0, s * 0.03);
     ctx.shadowBlur = 0;
+    ctx.lineWidth = Math.max(2, s * 0.07);
+    ctx.strokeStyle = 'rgba(2,10,24,0.65)';
+    ctx.strokeText(String(board[r][c].n), 0, s * 0.03);
     ctx.fillText(String(board[r][c].n), 0, s * 0.03);
     ctx.restore();
   }
@@ -519,39 +531,42 @@
 
   function draw() {
     var bw = cols * T, bh = rows * T, r, c, x, y, cell;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    // Look upgrade: soft pastel radial aura behind the slab frame
-    // (lavender heart melting through mint to clear — was a flat steel-blue)
-    var pa = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 40, canvas.width / 2, canvas.height / 2, canvas.width * 0.72);
-    pa.addColorStop(0, 'rgba(194,169,242,0.32)');
-    pa.addColorStop(0.55, 'rgba(154,220,214,0.14)');
-    pa.addColorStop(1, 'rgba(154,220,214,0)');
-    ctx.fillStyle = pa;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    // slab: drop shadow + halo, charcoal-navy glass
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, LW, LH);
+    // Premium wave: deep glass slab — soft shadow, navy-violet gradient,
+    // teal + violet aurora glows clipped inside, diagonal glass sheen.
     ctx.save();
-    ctx.shadowColor = 'rgba(3,6,16,0.55)';
-    ctx.shadowBlur = 26;
-    ctx.shadowOffsetY = 10;
-    var pg = ctx.createLinearGradient(0, PAD - 7, 0, PAD + bh + 7);
-    pg.addColorStop(0, '#27324e');
-    pg.addColorStop(0.5, '#1a2338');
-    pg.addColorStop(1, '#121a2c');
+    ctx.shadowColor = 'rgba(2,6,20,0.60)';
+    ctx.shadowBlur = 30;
+    ctx.shadowOffsetY = 12;
+    var pg = ctx.createLinearGradient(0, 0, LW * 0.35, LH);
+    pg.addColorStop(0, '#1b2a4d');
+    pg.addColorStop(0.5, '#101c36');
+    pg.addColorStop(1, '#0a1226');
     ctx.fillStyle = pg;
-    rr(PAD - 7, PAD - 7, bw + 14, bh + 14, 14); ctx.fill();
+    rr(2, 2, LW - 4, LH - 4, 18); ctx.fill();
     ctx.restore();
-    // warm centre glow inside the slab
-    var wg = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 10, canvas.width / 2, canvas.height / 2, canvas.width * 0.55);
-    wg.addColorStop(0, 'rgba(245,166,35,0.10)');
-    wg.addColorStop(1, 'rgba(245,166,35,0)');
-    ctx.fillStyle = wg;
-    rr(PAD - 7, PAD - 7, bw + 14, bh + 14, 14); ctx.fill();
-    // top sheen + hairline border
-    ctx.fillStyle = 'rgba(255,255,255,0.10)';
-    rr(PAD - 4, PAD - 5, bw + 8, 2, 1); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-    ctx.lineWidth = 2;
-    rr(PAD - 7, PAD - 7, bw + 14, bh + 14, 14); ctx.stroke();
+    ctx.save();
+    rr(2, 2, LW - 4, LH - 4, 18); ctx.clip();
+    var ag = ctx.createRadialGradient(LW * 0.16, LH * 0.05, 8, LW * 0.16, LH * 0.05, LW * 0.62);
+    ag.addColorStop(0, 'rgba(45,212,191,0.20)');
+    ag.addColorStop(1, 'rgba(45,212,191,0)');
+    ctx.fillStyle = ag; ctx.fillRect(0, 0, LW, LH);
+    var vg = ctx.createRadialGradient(LW * 0.92, LH * 0.98, 8, LW * 0.92, LH * 0.98, LW * 0.66);
+    vg.addColorStop(0, 'rgba(139,92,246,0.20)');
+    vg.addColorStop(1, 'rgba(139,92,246,0)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, LW, LH);
+    var sh = ctx.createLinearGradient(0, 0, LW, LH * 0.7);
+    sh.addColorStop(0, 'rgba(255,255,255,0.10)');
+    sh.addColorStop(0.42, 'rgba(255,255,255,0.02)');
+    sh.addColorStop(0.6, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sh; ctx.fillRect(0, 0, LW, LH);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(186,230,253,0.22)';
+    ctx.lineWidth = 1.5;
+    rr(2.75, 2.75, LW - 5.5, LH - 5.5, 18); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    rr(14, 4, LW - 28, 2, 1); ctx.fill();
     // end-of-game transition stamp (render layer only)
     if (fxState !== state) { fxState = state; fxT0 = nowMs; }
     var freshN = 0;
@@ -566,10 +581,14 @@
           // Round 1: hovered tile — brightened bevel + warm glow (v5 recolor)
           if (hoverCell && hoverCell.r === r && hoverCell.c === c && state === 'playing') {
             ctx.save();
-            ctx.shadowColor = 'rgba(255,214,130,0.85)';
-            ctx.shadowBlur = 14;
-            ctx.fillStyle = 'rgba(255,255,255,0.20)';
-            rr(x, y, T, T, 6); ctx.fill();
+            ctx.shadowColor = 'rgba(56,224,255,0.85)';
+            ctx.shadowBlur = 16;
+            ctx.fillStyle = 'rgba(255,255,255,0.18)';
+            rr(x + 1, y + 1, T - 2, T - 2, Math.max(4, T * 0.20)); ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = 'rgba(165,243,252,0.85)';
+            ctx.lineWidth = 2;
+            rr(x + 1.5, y + 1.5, T - 3, T - 3, Math.max(4, T * 0.20)); ctx.stroke();
             ctx.restore();
           }
           // v5 premium: pressed tile dips into shadow while held
@@ -623,7 +642,7 @@
           if (!cell.m) {
             var ck = (nowMs - revealFx[fxKey]) / 280;
             if (ck >= 0 && ck < 1) {
-              ctx.fillStyle = 'rgba(190,215,255,' + (0.30 * (1 - ck)).toFixed(3) + ')';
+              ctx.fillStyle = 'rgba(103,232,249,' + (0.34 * (1 - ck)).toFixed(3) + ')';
               rr(x + 1, y + 1, T - 2, T - 2, 5); ctx.fill();
             }
           }
@@ -639,9 +658,9 @@
       sgr.addColorStop(0.5, 'rgba(255,205,90,0.13)');
       sgr.addColorStop(1, 'rgba(255,205,90,0)');
       ctx.save();
-      rr(PAD - 7, PAD - 7, bw + 14, bh + 14, 14); ctx.clip();
+      rr(2, 2, LW - 4, LH - 4, 18); ctx.clip();
       ctx.fillStyle = sgr;
-      ctx.fillRect(PAD - 7, PAD - 7, bw + 14, bh + 14);
+      ctx.fillRect(0, 0, LW, LH);
       ctx.restore();
     }
     // Round 1: win confetti (pastel, over the board)
@@ -681,8 +700,8 @@
   // ---------- input ----------
   function cellFromEvent(e) {
     var rect = canvas.getBoundingClientRect();
-    var x = (e.clientX - rect.left) * (canvas.width / rect.width);
-    var y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    var x = (e.clientX - rect.left) * (LW / rect.width);
+    var y = (e.clientY - rect.top) * (LH / rect.height);
     var c = Math.floor((x - PAD) / T);
     var r = Math.floor((y - PAD) / T);
     if (r < 0 || r >= rows || c < 0 || c >= cols) return null;
