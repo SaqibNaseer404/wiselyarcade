@@ -88,7 +88,7 @@ root.innerHTML=
 '.bf-top{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;z-index:3;pointer-events:none}'+
 '.bf-top>*{pointer-events:auto}.bf-card{background:#fffdf6;border:1px solid #e8dcc0;border-radius:12px;box-shadow:0 4px 14px #0003;padding:6px 12px;font-weight:800;color:#2b2117}'+
 '#bf-money{font-size:20px;color:#2f7d3a}.bf-small{font-size:12px}.bf-small small{display:block;color:#7a6a55;font-weight:700}'+
-'.bf-btns{margin-left:auto;display:flex;gap:6px}.bf-btn{font:800 13px Nunito,system-ui,sans-serif;background:#fff3d1;border:1px solid #e9a81c;border-bottom-width:3px;border-radius:10px;padding:8px 11px;cursor:pointer;color:#2b2117}'+
+'.bf-btns{margin-left:auto;display:flex;gap:6px}.bf-btn{font:800 13px Nunito,system-ui,sans-serif;background:#fff3d1;border:1px solid #e9a81c;border-bottom-width:3px;border-radius:10px;padding:10px 14px;min-height:44px;min-width:44px;cursor:pointer;color:#2b2117;touch-action:manipulation}'+
 '.bf-btn:disabled{opacity:.45;cursor:default}.bf-btn:focus-visible{outline:3px solid #2f7d3a}'+
 '#bf-goal{position:absolute;left:50%;transform:translateX(-50%);top:64px;z-index:3;max-width:92%;text-align:center;font-size:13px}'+
 '#bf-prompt{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;z-index:4;display:none}'+
@@ -96,7 +96,7 @@ root.innerHTML=
 '#bf-panel h2{margin:0 0 4px;font-size:18px}#bf-panel p{margin:3px 0;color:#5d4f3a;font-weight:700;font-size:13px}'+
 '.bf-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}'+
 '#bf-toast{position:absolute;left:50%;transform:translateX(-50%);top:118px;background:#2b2117;color:#fff;border-radius:10px;padding:8px 14px;font-weight:800;z-index:6;display:none;max-width:90%;text-align:center}'+
-'#bf-joy{position:absolute;width:104px;height:104px;border-radius:50%;background:#fff4;border:2px solid #fff9;z-index:2;display:none;pointer-events:none}#bf-joy i{position:absolute;left:31px;top:31px;width:42px;height:42px;border-radius:50%;background:#fffc;display:block}'+
+'#bf-joy{position:absolute;width:124px;height:124px;border-radius:50%;background:#fff4;border:2px solid #fff9;z-index:2;display:none;pointer-events:none}#bf-joy i{position:absolute;left:38px;top:38px;width:48px;height:48px;border-radius:50%;background:#fffc;display:block}'+
 '#bf-start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(28,42,26,.62);z-index:8;padding:14px}'+
 '#bf-start .bf-card{max-width:460px;max-height:92%;overflow:auto;padding:20px}#bf-start h2{margin:0;font-size:34px;color:#2f7d3a}'+
 '.bf-go{background:#2f7d3a;color:#fff;border-color:#1d5526;font-size:16px;padding:11px 20px}'+
@@ -127,8 +127,14 @@ function toast(msg){var t=$('bf-toast');t.textContent=msg;t.style.display='block
 
 /* three setup */
 var wrap=$('bf-wrap');
-var renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+/* quality: auto low-end detection + manual toggle (Help). No shadow maps are
+   used at all, so mobile cost is mainly pixel count — cap it hard. */
+var BF_MOBILE=Math.min(innerWidth,innerHeight)<700||('ontouchstart' in window&&innerWidth<900);
+var BF_LOW=false;try{var q=localStorage.getItem('wa_biz_quality');
+ BF_LOW=q?q==='low':(BF_MOBILE&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4));}catch(e){}
+function bfPixelRatio(){return Math.min(devicePixelRatio||1,BF_LOW?1.25:(BF_MOBILE?1.5:1.75));}
+var renderer=new THREE.WebGLRenderer({antialias:!BF_LOW,powerPreference:BF_LOW?'low-power':'high-performance'});
+renderer.setPixelRatio(bfPixelRatio());
 wrap.insertBefore(renderer.domElement,wrap.firstChild);
 var scene=new THREE.Scene();scene.background=new THREE.Color(0x9fd0f0);
 scene.fog=new THREE.Fog(0x9fd0f0,70,190);
@@ -136,8 +142,9 @@ var camera=new THREE.PerspectiveCamera(50,1.6,.1,400);
 var sun=new THREE.DirectionalLight(0xfff2d8,2.6);sun.position.set(30,50,20);scene.add(sun);
 scene.add(new THREE.HemisphereLight(0xcfe8ff,0x6a9a4a,1.1));
 var MATS={};function mat(c){if(!MATS[c])MATS[c]=new THREE.MeshLambertMaterial({color:c});return MATS[c];}
-function box(w,h,d,c,x,y,z,parent){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);(parent||scene).add(m);return m;}
-function cyl(rt,rb,h,c,x,y,z,parent){var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,10),mat(c));m.position.set(x,y,z);(parent||scene).add(m);return m;}
+var GEOS={};function geo(k,make){if(!GEOS[k])GEOS[k]=make();return GEOS[k];}
+function box(w,h,d,c,x,y,z,parent){var m=new THREE.Mesh(geo('b'+w+','+h+','+d,function(){return new THREE.BoxGeometry(w,h,d);}),mat(c));m.position.set(x,y,z);(parent||scene).add(m);return m;}
+function cyl(rt,rb,h,c,x,y,z,parent){var m=new THREE.Mesh(geo('c'+rt+','+rb+','+h,function(){return new THREE.CylinderGeometry(rt,rb,h,10);}),mat(c));m.position.set(x,y,z);(parent||scene).add(m);return m;}
 function signSprite(lines,bg){var cv=document.createElement('canvas');cv.width=512;cv.height=160;var g=cv.getContext('2d');
  g.fillStyle=bg||'#2b2117';g.beginPath();g.roundRect(4,4,504,152,26);g.fill();g.strokeStyle='#e9a81c';g.lineWidth=8;g.stroke();
  g.fillStyle='#fff';g.textAlign='center';
@@ -319,6 +326,11 @@ $('bf-help').addEventListener('click',function(){
    if(S.cash>=c){S.cash-=c;S.marketingUntil=performance.now()+60000;S.rep=Math.min(100,S.rep+3);toast('📣 Marketing running! +50% income for 60s');}else toast('Not enough cash');hidePanel();updateHUD();}],
   ['🎒 Bigger bag '+fmt(150*S.bagCap/20),function(){var c=150*S.bagCap/20;if(S.cash>=c){S.cash-=c;S.bagCap+=20;toast('🎒 Bag now holds '+S.bagCap);}hidePanel();updateHUD();save();}],
   ['🌿 Sharper sickle '+fmt(200*S.sickle),function(){var c=200*S.sickle;if(S.cash>=c){S.cash-=c;S.sickle++;toast('🌿 Sickle level '+S.sickle);}hidePanel();updateHUD();save();}]];
+ items.push(['⚙️ Graphics quality: '+(BF_LOW?'Low (smooth)':'High')+' — tap to switch',function(){
+   BF_LOW=!BF_LOW;try{localStorage.setItem('wa_biz_quality',BF_LOW?'low':'high');}catch(e){}
+   renderer.setPixelRatio(bfPixelRatio());resize();
+   toast(BF_LOW?'⚙️ Low quality — smoother on phones':'⚙️ High quality (full effect after reload)');
+   hidePanel();}]);
  if(ownedCount(S)>=12)items.push(['🤝 Sell empire to investors (prestige +10% forever)',function(){
    showList('🤝 Sell your empire?',[
     ['✅ Yes — sell & start a New Empire (+10% income forever)',function(){
@@ -346,18 +358,22 @@ addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;
 addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
 var joy=$('bf-joy'),joyId=null,joyStart=null;
 renderer.domElement.addEventListener('pointerdown',function(e){joyId=e.pointerId;joyStart={x:e.clientX,y:e.clientY};
- var r=wrap.getBoundingClientRect();joy.style.left=(e.clientX-r.left-52)+'px';joy.style.top=(e.clientY-r.top-52)+'px';joy.style.display='block';});
+ var r=wrap.getBoundingClientRect();joy.style.left=(e.clientX-r.left-62)+'px';joy.style.top=(e.clientY-r.top-62)+'px';joy.style.display='block';});
 addEventListener('pointermove',function(e){if(e.pointerId!==joyId)return;
  var dx=e.clientX-joyStart.x,dy=e.clientY-joyStart.y,m=Math.hypot(dx,dy);
  joyVec=m>8?{x:dx/Math.max(m,40),z:dy/Math.max(m,40)}:null;});
 addEventListener('pointerup',function(e){if(e.pointerId===joyId){joyId=null;joyVec=null;joy.style.display='none';}});
+addEventListener('pointercancel',function(e){if(e.pointerId===joyId){joyId=null;joyVec=null;joy.style.display='none';}});
+renderer.domElement.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
+renderer.domElement.addEventListener('contextmenu',function(e){e.preventDefault();});
+document.addEventListener('gesturestart',function(e){e.preventDefault();});
 var nearBiz=null;
 $('bf-prompt').addEventListener('click',function(){if(inside)exitBiz();else if(nearBiz)enterBiz(nearBiz);});
 
 /* resize */
 function resize(){var w=wrap.clientWidth,h=window.BF_BIG?Math.max(320,innerHeight-(document.fullscreenElement?0:52)):Math.max(420,Math.min(innerHeight*.72,620));
  renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
-addEventListener('resize',resize);document.addEventListener('fullscreenchange',resize);resize();
+addEventListener('resize',resize);addEventListener('orientationchange',function(){setTimeout(resize,120);setTimeout(resize,400);});document.addEventListener('fullscreenchange',function(){setTimeout(resize,60);});resize();
 
 /* main loop */
 var last=performance.now(),hudT=0,dayEarned=0;
@@ -369,7 +385,8 @@ refreshSigns();updateGoal();updateHUD();
  window.__bfOffline=function(){showList('🌙 Welcome back, boss!',[
   ['💰 Collect offline earnings '+fmt(earn),function(){hidePanel();updateHUD();save();}]]);
   panel.insertAdjacentHTML('afterbegin','<p>Your businesses kept working while you were away (capped at 8 hours, 50% rate).</p>');};})();
-function tick(now){requestAnimationFrame(tick);var dt=Math.min(.05,(now-last)/1000);last=now;
+var camTarget=new THREE.Vector3();
+function tick(now){requestAnimationFrame(tick);if(document.hidden){last=now;return;}var dt=Math.min(.05,(now-last)/1000);last=now;
  /* movement */
  var mx=0,mz=0;
  if(keys.w||keys.arrowup)mz-=1;if(keys.s||keys.arrowdown)mz+=1;
@@ -420,7 +437,7 @@ function tick(now){requestAnimationFrame(tick);var dt=Math.min(.05,(now-last)/10
  scene.fog.color.copy(scene.background);
  /* camera */
  var camY=inside?16:26,camZ=inside?19:27;
- camera.position.lerp(new THREE.Vector3(player.position.x,camY,player.position.z+camZ),Math.min(1,dt*5));
+ camTarget.set(player.position.x,camY,player.position.z+camZ);camera.position.lerp(camTarget,Math.min(1,dt*5));
  camera.lookAt(player.position.x,0,player.position.z-(inside?2:4));
  hudT+=dt;if(hudT>.4){hudT=0;updateHUD();
   if(inside&&S.owned[inside]){var cb=panel.querySelector('button[data-act^="💰 Collect"]');
