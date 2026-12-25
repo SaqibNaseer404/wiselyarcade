@@ -1,7 +1,7 @@
 {
   "site": "Wisely Arcade",
   "url": "https://wiselyarcade.com/",
-  "generated": "2026-12-11",
+  "generated": "2026-12-25",
   "note": "One record per published game. Age bands are guidance — children develop differently, and parents should choose what fits. Lessons and descriptions come from the live site.",
   "skills": {
     "memory": {
@@ -1021,6 +1021,32 @@
       "structure": "33 enterable businesses, 6 districts, open-ended empire with prestige",
       "progress_saved": "On this device only (no account)",
       "format": "HTML5 browser game — no download",
+      "status": "published"
+    },
+    {
+      "slug": "train-fever",
+      "title": "Train Fever",
+      "url": "https://wiselyarcade.com/games/train-fever",
+      "thumbnail": "https://wiselyarcade.com/images/thumbs/train-fever.jpg",
+      "description": "Play Train Fever free online — a 3D railway tycoon game! Start with one steam train, connect 8 towns, buy diesel, electric, bullet and maglev trains, enter stations, hire robot managers. Free download for offline play, no sign-up.",
+      "card_text": "Start with one steam train, connect 8 towns and grow a railway empire — steam to maglev.",
+      "age_bands": [
+        "kids",
+        "teens"
+      ],
+      "age_guidance": "Ages 7–17",
+      "skills": [
+        "maths",
+        "knowledge"
+      ],
+      "practises": "Network planning, routes, supply chains, hiring managers, reinvesting profit",
+      "lesson": "A network grows value — every new connection makes all routes stronger.",
+      "difficulty": "Medium",
+      "estimated_minutes_per_round": 10,
+      "controls": "WASD / arrows or touch joystick; E to enter stations",
+      "structure": "8 towns, steam to maglev trains, open-ended railway empire with prestige",
+      "progress_saved": "On this device only (no account)",
+      "format": "HTML5 browser game — free offline download",
       "status": "published"
     }
   ]
