@@ -1,5 +1,5 @@
-/* Wisely Arcade service worker v14
-   v14: graphics wave 3 (Forest Dash, Missing Letters, Animal Memory, Peak Dash) cache refresh.
+/* Wisely Arcade service worker v15
+   v15: graphics wave 3 (Forest Dash, Missing Letters, Animal Memory, Peak Dash) cache refresh.
    v12: Airport Fever game + big-screen + guide precached.
    v11: Train Fever game + big-screen + guide precached.
    v10: Business Fever game + big-screen + guide + guides hub precached;
@@ -14,7 +14,7 @@
    played offline after a single online visit. When the connection
    returns, pages load fresh from the network and cached assets refresh
    in the background, so players drift back up to date on their own. */
-const CACHE = 'wiselyarcade-v14';
+const CACHE = 'wiselyarcade-v15';
 const CORE = ['/css/style.css?v=10', '/js/main.js', '/js/recommend.js',
   '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 const PAGES = ['/', '/kids', '/teens', '/adults',
