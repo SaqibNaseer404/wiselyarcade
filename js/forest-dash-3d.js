@@ -1,4 +1,9 @@
-/* Forest Dash 3D v7 — real-time 3D endless runner (Three.js).
+/* Forest Dash 3D v8 (graphics wave 3, clarity pass) — bright daylight sky
+   grades, far/light fog, anisotropy 16/8/2, big navy trail + hurdle signs,
+   lane guides, detailed geometry, and a ⚙ Auto/High/Medium/Low quality
+   toggle (Auto = Medium on mobile; pixel ratio 2/1.5/1, shadows gated).
+   VISUALS ONLY: gameplay, levels, saves, difficulty unchanged from v7.
+   Forest Dash 3D v7 — real-time 3D endless runner (Three.js).
    v7 "poster" pass: the world rebuilt to match the game's poster art —
    a kid in a GREEN HOOD running through a magical glowing forest.
    Twisted ancient trees (stacked, bent bark segments), teal-and-gold
@@ -88,15 +93,17 @@
      resolution and particle counts to the device. No post-processing anywhere. */
   var IS_MOBILE = /Mobi|Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '') ||
                   (window.innerWidth || 420) < 700;
-  var CORES = navigator.hardwareConcurrency || 4;
-  var QT = (IS_MOBILE || CORES <= 2) ? 'low' : ((window.devicePixelRatio || 1) > 2 && CORES >= 8 ? 'high' : 'med');
-  var Q_PIXEL_RATIO = QT === 'high' ? Math.min(window.devicePixelRatio || 1, 2)
-                    : QT === 'med'  ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
-  var Q_SHADOW = QT === 'high' ? 2048 : QT === 'med' ? 1024 : 512;
-  var Q_AA = QT !== 'low';
-  var Q_DUST = QT === 'high' ? 130 : QT === 'med' ? 90 : 50;
-  var Q_FLIES = QT === 'high' ? 26 : QT === 'med' ? 18 : 10;
-  var Q_LEAVES = QT === 'high' ? 42 : QT === 'med' ? 24 : 0;
+  /* v8: ⚙ quality toggle — Auto (Medium on mobile, High on desktop) /
+     High / Medium / Low. Counts are built once at High and gated by draw
+     range / visibility in applyQuality(), so cycling never rebuilds. */
+  var Q_MODES = ['Auto', 'High', 'Medium', 'Low'];
+  var qMode = 'Auto';
+  try { var _qm = localStorage.getItem('wa_fd_quality'); if (Q_MODES.indexOf(_qm) >= 0) qMode = _qm; } catch (e) {}
+  function qEffective() { return qMode === 'Auto' ? (IS_MOBILE ? 'Medium' : 'High') : qMode; }
+  var QT = qEffective() === 'High' ? 'high' : qEffective() === 'Medium' ? 'med' : 'low';
+  var Q_PIXEL_RATIO = 1, Q_SHADOW = 1024, Q_ANISO = 8;
+  var Q_AA = true;
+  var Q_DUST = 130, Q_FLIES = 26, Q_LEAVES = 42;
 
   if (!window.THREE) {
     startBox.querySelector('p').textContent = 'Sorry — your browser could not load the 3D engine. Try a recent Chrome, Safari, or Firefox.';
@@ -137,13 +144,13 @@
     return;
   }
   renderer.setPixelRatio(Q_PIXEL_RATIO);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = true; // v8: gated in applyQuality()
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   // v6: cinematic output — sRGB + ACES filmic tone mapping (Apex treatment)
   if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
   if (THREE.ACESFilmicToneMapping !== undefined) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.09;
+    renderer.toneMappingExposure = 1.16; // v8: bright daylight
   }
 
   var scene = new THREE.Scene();
@@ -197,17 +204,17 @@
   /* v7: poster grade — deep teal up top melting into warm gold at the
      horizon, keeping the morning -> dusk arc across levels */
   var SKY_TEX = [
-    makeSkyTexture([[0, '#1F6E6A'], [0.42, '#4FA393'], [0.7, '#A8D8B8'], [0.88, '#FFE2AC'], [1, '#FFF0D0']]),
-    makeSkyTexture([[0, '#1A5F63'], [0.42, '#43907F'], [0.7, '#97C9A4'], [0.88, '#FFD9A0'], [1, '#FFE9C4']]),
-    makeSkyTexture([[0, '#173F52'], [0.4, '#33655F'], [0.68, '#8A7A52'], [0.88, '#FFAA5C'], [1, '#FFC98C']]),
-    makeSkyTexture([[0, '#0E2438'], [0.4, '#274A4E'], [0.68, '#5C5244'], [0.88, '#D97E46'], [1, '#F2A35E']])
+    makeSkyTexture([[0, '#2E7FD9'], [0.42, '#6FB6EC'], [0.7, '#BFE3F7'], [0.88, '#FFF3C4'], [1, '#FFF8DC']]),
+    makeSkyTexture([[0, '#2A74C9'], [0.42, '#63A8E4'], [0.7, '#AEDCF2'], [0.88, '#FFEFC0'], [1, '#FFF6D8']]),
+    makeSkyTexture([[0, '#3A6FB8'], [0.4, '#7FA8D8'], [0.68, '#C9C9A8'], [0.88, '#FFC98A'], [1, '#FFE3B0']]),
+    makeSkyTexture([[0, '#2C4E86'], [0.4, '#5E7FB0'], [0.68, '#B08A72'], [0.88, '#F59A5C'], [1, '#FFC98C']])
   ];
-  /* v6: sun / light grade per level (visual only; index matches LEVELS) */
+  /* v8: bright daylight light grade per level (visual only) */
   var SKY_GRADE = [
-    { sun: 0xffedb8, sunI: 1.12, hemiI: 0.82, disc: 0xffe9a3, flyGlow: 1.25 },
-    { sun: 0xffe39e, sunI: 1.05, hemiI: 0.78, disc: 0xffdf94, flyGlow: 1.4 },
-    { sun: 0xffb066, sunI: 0.98, hemiI: 0.66, disc: 0xffa64d, flyGlow: 1.7 },
-    { sun: 0xff8f52, sunI: 0.88, hemiI: 0.55, disc: 0xff8a3d, flyGlow: 2.1 }
+    { sun: 0xfff2d0, sunI: 1.25, hemiI: 0.95, disc: 0xfff0b0, flyGlow: 1.1 },
+    { sun: 0xffedb8, sunI: 1.18, hemiI: 0.9, disc: 0xffe9a3, flyGlow: 1.25 },
+    { sun: 0xffc98a, sunI: 1.1, hemiI: 0.8, disc: 0xffb066, flyGlow: 1.55 },
+    { sun: 0xffa866, sunI: 1.0, hemiI: 0.7, disc: 0xff9a4d, flyGlow: 1.9 }
   ];
   var flyGlow = 1;
   var skyDomeMat = new THREE.MeshBasicMaterial({
@@ -224,7 +231,7 @@
   camera.lookAt(0, 1.4, -10);
 
   // v7 poster light: warm gold key from the sun side, teal ambient bounce
-  var hemi = new THREE.HemisphereLight(0xbfe8d2, 0x2f6b3a, 0.85);
+  var hemi = new THREE.HemisphereLight(0xd8f0ff, 0x4a8a4a, 0.95);
   scene.add(hemi);
   var sun = new THREE.DirectionalLight(0xffecc8, 1.0);
   sun.position.set(16, 30, 12);
@@ -237,7 +244,7 @@
   sun.shadow.normalBias = 0.03;
   scene.add(sun);
   scene.add(sun.target); // v6: shadow camera tracks the runner
-  var fill = new THREE.DirectionalLight(0x9fd8c0, 0.3); // v7: teal bounce from the canopy
+  var fill = new THREE.DirectionalLight(0xbfe3ff, 0.35); // v7: teal bounce from the canopy
   fill.position.set(-12, 18, -6);
   scene.add(fill);
   // v5: soft rim light from behind-left — gives the runner and trees edge
@@ -266,6 +273,7 @@
   var pathTex = makeNoiseTexture('#d9b47c', '#c49a63', '#e8c78f', 800);
   pathTex.repeat.set(2, 42);
   if (THREE.sRGBEncoding !== undefined) { grassTex.encoding = THREE.sRGBEncoding; pathTex.encoding = THREE.sRGBEncoding; }
+  grassTex.anisotropy = pathTex.anisotropy = 8;
   /* v6: authored hex colors are sRGB — convert them to linear so the sRGB
      output pass reproduces them faithfully instead of washing them out */
   function std(o) {
@@ -284,20 +292,20 @@
     trunk: std({ color: 0xffffff, roughness: 1, metalness: 0 }),
     trunkDark: std({ color: 0xbcae9f, roughness: 1, metalness: 0 }),
     /* v7: canopy palette pushed teal-green to match the poster forest */
-    pine: std({ color: 0x1d6a4c, roughness: 1, metalness: 0, flatShading: true }),
-    pine2: std({ color: 0x27855e, roughness: 1, metalness: 0, flatShading: true }),
-    pine3: std({ color: 0x14503e, roughness: 1, metalness: 0, flatShading: true }),
-    pineTip: std({ color: 0x46b978, roughness: 1, metalness: 0, flatShading: true }),
-    leaf: std({ color: 0x2a8a68, roughness: 1, metalness: 0, flatShading: true }),
-    leaf2: std({ color: 0x1f7355, roughness: 1, metalness: 0, flatShading: true }),
-    leafLit: std({ color: 0x63c47e, roughness: 1, metalness: 0, flatShading: true }),
-    bush: std({ color: 0x2c8557, roughness: 1, metalness: 0, flatShading: true }),
+    pine: std({ color: 0x2a8a5c, roughness: 1, metalness: 0, flatShading: true }),
+    pine2: std({ color: 0x35a06c, roughness: 1, metalness: 0, flatShading: true }),
+    pine3: std({ color: 0x1f6b4a, roughness: 1, metalness: 0, flatShading: true }),
+    pineTip: std({ color: 0x5cc984, roughness: 1, metalness: 0, flatShading: true }),
+    leaf: std({ color: 0x3aa876, roughness: 1, metalness: 0, flatShading: true }),
+    leaf2: std({ color: 0x2a8a62, roughness: 1, metalness: 0, flatShading: true }),
+    leafLit: std({ color: 0x7ad492, roughness: 1, metalness: 0, flatShading: true }),
+    bush: std({ color: 0x3a9e66, roughness: 1, metalness: 0, flatShading: true }),
     tuft: std({ color: 0x3fa065, roughness: 1, metalness: 0 }),
     fern: std({ color: 0x2a7a52, roughness: 1, metalness: 0, side: THREE.DoubleSide }),
-    treeline: std({ color: 0x2e6355, roughness: 1, metalness: 0, flatShading: true }),
+    treeline: std({ color: 0x3f7d68, roughness: 1, metalness: 0, flatShading: true }),
     /* v7 poster props: vines, deep-fog silhouette trees, moss */
     vine: std({ color: 0x1e5c3a, roughness: 1, metalness: 0 }),
-    deepTree: std({ color: 0x14403a, roughness: 1, metalness: 0, flatShading: true }),
+    deepTree: std({ color: 0x24584c, roughness: 1, metalness: 0, flatShading: true }),
     moss: std({ color: 0x4fae62, roughness: 1, metalness: 0, flatShading: true }),
     rock: std({ color: 0x8d99a8, roughness: 0.95, metalness: 0, flatShading: true }),
     rockDark: std({ color: 0x646e7e, roughness: 0.95, metalness: 0, flatShading: true }),
@@ -331,16 +339,17 @@
   /* v6: photo textures (ambientCG, CC0) swapped onto materials when loaded;
      the canvas textures above stay as the instant fallback if a file 404s.
      Grass reuses Apex GP's already-live grass textures. */
+  var ALL_TEX = []; // v8: every texture, for quality anisotropy 16/8/2
   var _texLoader = new THREE.TextureLoader();
   function loadPhoto(mat, colorFile, normalFile, rx, ry) {
     _texLoader.load('../images/textures/' + colorFile, function (ctex) {
       ctex.wrapS = ctex.wrapT = THREE.RepeatWrapping;
-      ctex.repeat.set(rx, ry); ctex.anisotropy = 4;
+      ctex.repeat.set(rx, ry); ctex.anisotropy = Q_ANISO; ALL_TEX.push(ctex);
       if (THREE.sRGBEncoding !== undefined) ctex.encoding = THREE.sRGBEncoding;
       mat.map = ctex; mat.needsUpdate = true;
       if (normalFile) _texLoader.load('../images/textures/' + normalFile, function (ntex) {
         ntex.wrapS = ntex.wrapT = THREE.RepeatWrapping;
-        ntex.repeat.set(rx, ry); ntex.anisotropy = 4;
+        ntex.repeat.set(rx, ry); ntex.anisotropy = Q_ANISO; ALL_TEX.push(ntex);
         mat.normalMap = ntex;
         mat.normalScale = new THREE.Vector2(1.0, 1.0);
         mat.needsUpdate = true;
@@ -358,13 +367,13 @@
   var LEAVES = [M.leaf, M.leaf2, M.leafLit];
   var G = {
     box: new THREE.BoxGeometry(1, 1, 1),
-    sphere: new THREE.SphereGeometry(0.5, 12, 10),
-    cone: new THREE.ConeGeometry(0.5, 1, 9),
-    cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 9),
-    circle: new THREE.CircleGeometry(0.5, 12),
+    sphere: new THREE.SphereGeometry(0.5, 18, 14),
+    cone: new THREE.ConeGeometry(0.5, 1, 14),
+    cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 14),
+    circle: new THREE.CircleGeometry(0.5, 20),
     ico: new THREE.IcosahedronGeometry(0.5, 1),
     dodec: new THREE.DodecahedronGeometry(0.5, 0),
-    trunkGeo: new THREE.CylinderGeometry(0.3, 0.5, 1, 7),
+    trunkGeo: new THREE.CylinderGeometry(0.3, 0.5, 1, 11),
     plane: new THREE.PlaneGeometry(1, 1)
   };
   function mesh(geo, mat, sx, sy, sz, shadow) {
@@ -395,17 +404,29 @@
     scene.add(edge);
   });
 
+  /* v8: bright lane guides — white edge lines + faint lane dividers so the
+     three lanes read instantly at speed (pure decor, no hitbox change) */
+  var laneMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 });
+  [-3.55, 3.55].forEach(function (lx) {
+    var strip = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 280), laneMat);
+    strip.rotation.x = -Math.PI / 2; strip.position.set(lx, 0.035, -80); scene.add(strip);
+  });
+  var laneMat2 = new THREE.MeshBasicMaterial({ color: 0xfff6d8, transparent: true, opacity: 0.4 });
+  [-1.1, 1.1].forEach(function (lx) {
+    var div = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 280), laneMat2);
+    div.rotation.x = -Math.PI / 2; div.position.set(lx, 0.033, -80); scene.add(div);
+  });
+
   var sunDisc = new THREE.Mesh(new THREE.CircleGeometry(7, 24), M.sunDisc);
   sunDisc.position.set(38, 34, -160);
   scene.add(sunDisc);
   // Round 1: additive sun glow sprite (skipped on low tier — one less overdraw)
-  if (QT !== 'low') {
-    var sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  { var sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
       map: makeGlowTexture('rgba(255,240,200,1)', 'rgba(255,240,200,0)'),
       blending: THREE.AdditiveBlending, fog: false, depthWrite: false,
       transparent: true, opacity: 0.9
     }));
-    sunGlow.position.copy(sunDisc.position);
+    sunGlow.position.set(sunDisc.position.x, sunDisc.position.y, sunDisc.position.z);
     sunGlow.scale.set(52, 52, 1);
     scene.add(sunGlow);
   }
@@ -503,7 +524,7 @@
       stem.position.set((Math.random() - 0.5) * 0.55, 0.15 * s, (Math.random() - 0.5) * 0.55);
       g.add(stem);
       var capM = mesh(G.sphere, Math.random() < 0.6 ? M.glowTeal : M.glowGold, 0.4 * s, 0.24 * s, 0.4 * s, false);
-      capM.position.copy(stem.position);
+      capM.position.set(stem.position.x, stem.position.y, stem.position.z);
       capM.position.y = 0.32 * s;
       g.add(capM);
     }
@@ -530,8 +551,8 @@
     var top = twistedTrunk(g, 3.6, 0.88, detail);
     var pm = PINES[(Math.random() * PINES.length) | 0];
     var pm2 = PINES[(Math.random() * PINES.length) | 0];
-    var tiers = detail ? 4 : 3;
-    var perTier = detail ? 3 : 1;
+    var tiers = detail ? 5 : 3; // v8: fuller detailed pines
+    var perTier = detail ? 4 : 1;
     for (var t = 0; t < tiers; t++) {
       var ty = 3.1 + t * 1.2;
       var tr = 2.5 - t * 0.42;
@@ -573,7 +594,7 @@
     main.position.set(top.x, 4.5, top.z);
     main.rotation.y = Math.random() * 3;
     g.add(main);
-    var blobs = detail ? 5 : 2;
+    var blobs = detail ? 7 : 2; // v8: fuller detailed canopies
     for (var b = 0; b < blobs; b++) {
       var ang = Math.random() * Math.PI * 2;
       var rad = 1.1 + Math.random() * 0.9;
@@ -761,6 +782,61 @@
     canopy.push(cg2);
   }
 
+  /* v8: BIG readable signs — dark navy board, thick white border, bold
+     white text. Trail signs scroll/recycle with the flora; the same board
+     maker puts JUMP / SLIDE / SWITCH boards on the hurdles themselves. */
+  function makeSignTexture(lines) {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var x = c.getContext('2d');
+    x.fillStyle = '#0a1f44'; x.fillRect(0, 0, 512, 256);
+    x.strokeStyle = '#ffffff'; x.lineWidth = 18; x.strokeRect(14, 14, 484, 228);
+    x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    function fit(text, weight, size) { // shrink until the line fits the board
+      x.font = weight + ' ' + size + 'px Arial, sans-serif';
+      while (x.measureText(text).width > 440 && size > 30) { size -= 4; x.font = weight + ' ' + size + 'px Arial, sans-serif'; }
+    }
+    if (lines.length === 1) { fit(lines[0], '900', 92); x.fillText(lines[0], 256, 132); }
+    else {
+      fit(lines[0], '900', 84); x.fillText(lines[0], 256, 82);
+      fit(lines[1], '800', 58); x.fillStyle = '#ffd23f'; x.fillText(lines[1], 256, 178);
+    }
+    var t = new THREE.CanvasTexture(c);
+    if (THREE.sRGBEncoding !== undefined) t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = 8; ALL_TEX.push(t);
+    return t;
+  }
+  var SIGN_TEX = {};
+  function signBoard(key, lines, w, h) {
+    if (!SIGN_TEX[key]) SIGN_TEX[key] = makeSignTexture(lines);
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ map: SIGN_TEX[key] }));
+    m.castShadow = false;
+    return m;
+  }
+  var TRAIL_SIGNS = [
+    ['keep', ['KEEP GOING', 'every obstacle passes']],
+    ['jump', ['\u2191 JUMP', 'over the logs']],
+    ['slide', ['\u2193 SLIDE', 'under branches']],
+    ['switch', ['\u2190 SWITCH \u2192', 'for rock walls']],
+    ['flies', ['\u2728 FIREFLIES', 'grab them all']],
+    ['mtn', ['\u26F0 MOUNTAIN', 'reach the peak']]
+  ];
+  var signs = [];
+  for (i = 0; i < 8; i++) {
+    var sg = new THREE.Group();
+    var def = TRAIL_SIGNS[i % TRAIL_SIGNS.length];
+    [-0.85, 0.85].forEach(function (px) {
+      var post = mesh(G.cyl, M.trunkDark, 0.16, 2.3, 0.16, false);
+      post.position.set(px, 1.15, -0.06); sg.add(post);
+    });
+    var board = signBoard(def[0], def[1], 2.7, 1.35);
+    board.position.set(0, 2.35, 0); sg.add(board);
+    var back = mesh(G.box, M.trunkDark, 2.78, 1.43, 0.08, false);
+    back.position.set(0, 2.35, -0.06); sg.add(back);
+    sg.position.set((i % 2 ? 1 : -1) * 5.1, 0, -14 - i * 12);
+    scene.add(sg); signs.push(sg);
+  }
+
   /* ---------------- Dust motes drifting in the light ---------------- */
   var DUST_N = Q_DUST;
   var dustGeo = new THREE.BufferGeometry();
@@ -822,8 +898,8 @@
   /* ---- v7 poster magic: dense fireflies, god rays, dappled light ----
      All render-only. Driven by its own rAF loop so the gameplay frame()
      stays byte-identical to v6; this loop only READS state/speed. */
-  var MAGIC_GOLD_N = QT === 'high' ? 80 : QT === 'med' ? 56 : 26;
-  var MAGIC_TEAL_N = QT === 'high' ? 36 : QT === 'med' ? 26 : 12;
+  var MAGIC_GOLD_N = 80; // v8: built at High, draw-range gated
+  var MAGIC_TEAL_N = 36;
   function magicSpawn(arr, ii, clustered) {
     var j = ii * 3;
     if (clustered && Math.random() < 0.45) {
@@ -909,7 +985,7 @@
     dap.renderOrder = 1;
     litter[di2].add(dap);
   }
-  var fxLast = 0;
+  var fxLast = 0, qFx = 1, qPuffs = true; // v8 quality gates
   function posterFx(tms) {
     requestAnimationFrame(posterFx);
     var t = tms / 1000;
@@ -920,8 +996,8 @@
     // slow twinkle / breathing on every magic layer
     magicGold.pts.material.opacity = 0.7 + 0.3 * Math.sin(t * 2.3);
     magicTeal.pts.material.opacity = 0.6 + 0.3 * Math.sin(t * 1.7 + 2);
-    rayMat.opacity = 0.11 + 0.045 * Math.sin(t * 0.45);
-    dappleMat.opacity = 0.13 + 0.05 * Math.sin(t * 0.8 + 1);
+    rayMat.opacity = (0.11 + 0.045 * Math.sin(t * 0.45)) * qFx;
+    dappleMat.opacity = (0.13 + 0.05 * Math.sin(t * 0.8 + 1)) * qFx;
     M.glowTeal.emissiveIntensity = 0.75 + 0.3 * Math.sin(t * 2.0);
     M.glowGold.emissiveIntensity = 0.7 + 0.28 * Math.sin(t * 1.6 + 1.3);
     M.shroomCap.emissiveIntensity = 0.45 + 0.2 * Math.sin(t * 1.8 + 0.6);
@@ -929,30 +1005,26 @@
   requestAnimationFrame(posterFx);
 
   function applyTheme(cfg) {
-    scene.fog.color.setHex(cfg.fog);
-    scene.fog.near = cfg.fogNear;
-    scene.fog.far = cfg.fogFar;
-    scene.background.setHex(cfg.fog);
-    // v7: poster mist — pull the level fog toward teal (grade only; the
-    // fog distances and decor visibility counts below are unchanged)
-    scene.fog.color.lerp(new THREE.Color(0x6fc7ae), 0.55);
-    scene.background.copy(scene.fog.color);
-    // v6: swap in the level's sky gradient + light grade (golden -> deep dusk)
+    /* v8 clarity: fog pushed far + light so hurdles/trees stay readable;
+       cfg fog distances themselves (level data) are untouched. */
+    scene.fog.color.set(cfg.fog);
+    scene.fog.near = cfg.fogNear + 30;
+    scene.fog.far = cfg.fogFar + 120;
+    scene.fog.color.lerp(new THREE.Color(0xd6ecfa), 0.62);
+    scene.background.set(scene.fog.color.getHex());
     var ti = 0;
     for (var li3 = 0; li3 < LEVELS.length; li3++) if (LEVELS[li3].fog === cfg.fog) ti = li3;
     skyDomeMat.map = SKY_TEX[ti];
-    skyDomeMat.color.setHex(0xffffff);
+    skyDomeMat.color.set(0xffffff);
     skyDomeMat.needsUpdate = true;
     var gr = SKY_GRADE[ti];
-    sun.color.setHex(gr.sun).convertSRGBToLinear();
+    sun.color.set(gr.sun).convertSRGBToLinear();
     sun.intensity = gr.sunI;
     hemi.intensity = gr.hemiI;
-    M.sunDisc.color.setHex(gr.disc).convertSRGBToLinear();
+    M.sunDisc.color.set(gr.disc).convertSRGBToLinear();
     flyGlow = gr.flyGlow;
     flyPts.material.size = 0.42 + 0.12 * (flyGlow - 1);
-    // photo grass takes the level tint gently — lerped toward white so the
-    // photographic texture does not go muddy
-    M.grass.color.setHex(cfg.grass).lerp(new THREE.Color(0xffffff), 0.52); // v7: deeper green (was 0.62)
+    M.grass.color.set(cfg.grass).lerp(new THREE.Color(0xffffff), 0.38);
     M.grass.color.convertSRGBToLinear();
     for (var n = 0; n < nearTrees.length; n++) nearTrees[n].visible = n < cfg.near;
     for (var f = 0; f < farTrees.length; f++) farTrees[f].visible = f < cfg.far;
@@ -1133,6 +1205,12 @@
     lsh.scale.set(0.55, 0.55, 0.55);
     lsh.position.set(0.82, 0.52, -0.12);
     g.add(lsh);
+    var logSign = signBoard('h-jump', ['\u2191 JUMP'], 1.5, 0.75); // v8 readable hurdle sign
+    logSign.position.set(0, 1.28, 0.42); g.add(logSign);
+    [-0.55, 0.55].forEach(function (px) {
+      var lp = mesh(G.cyl, M.trunkDark, 0.09, 0.95, 0.09, false);
+      lp.position.set(px, 0.75, 0.36); g.add(lp);
+    });
     g.userData = { type: 'log' };
     return g;
   }
@@ -1161,6 +1239,8 @@
       vv.position.set(vx, 1.55, 0.1);
       g.add(vv);
     });
+    var brSign = signBoard('h-slide', ['\u2193 SLIDE'], 1.6, 0.8); // v8
+    brSign.position.set(0, 2.62, 0.3); g.add(brSign);
     g.userData = { type: 'branch' };
     return g;
   }
@@ -1189,6 +1269,8 @@
     wsh.scale.set(0.7, 0.7, 0.7);
     wsh.position.set(0.95, 0, 0.55);
     g.add(wsh);
+    var wallSign = signBoard('h-switch', ['\u2190 SWITCH \u2192'], 1.9, 0.95); // v8
+    wallSign.position.set(0, 1.62, 0.52); g.add(wallSign);
     g.userData = { type: 'wall' };
     return g;
   }
@@ -1253,7 +1335,7 @@
   }
 
   /* ---- v6: dust puffs at the runner's feet (soft sprites, pooled) ---- */
-  var PUFF_N = QT === 'high' ? 36 : QT === 'med' ? 24 : 0;
+  var PUFF_N = 36; // v8: built at High, gated by quality visibility
   var puffs = [], puffTimer = 0;
   if (PUFF_N > 0) {
     var puffTex = makeGlowTexture('rgba(219,196,158,0.85)', 'rgba(219,196,158,0)');
@@ -1267,6 +1349,7 @@
     }
   }
   function spawnPuff(x, y, z, big) {
+    if (!qPuffs) return; // v8: Low quality gate
     for (var i2 = 0; i2 < puffs.length; i2++) {
       var p = puffs[i2];
       if (p.life > 0) continue;
@@ -1334,7 +1417,7 @@
     var i;
     for (i = 0; i < hurdles.length; i++) hurdles[i].visible = false;
     for (i = 0; i < flies.length; i++) { flies[i].active = false; flies[i].m.visible = false; }
-    var lists = [[nearTrees, 4.6, 9.5], [farTrees, 9.5, 17], [bushes, 4.0, 10.5], [tufts, 3.6, 12], [canopy, 2.5, 6.5], [patches, 3.5, 14], [rocks, 3.9, 13], [litter, 0.2, 3.2], [shrooms, 3.8, 9]];
+    var lists = [[nearTrees, 4.6, 9.5], [farTrees, 9.5, 17], [bushes, 4.0, 10.5], [tufts, 3.6, 12], [canopy, 2.5, 6.5], [patches, 3.5, 14], [rocks, 3.9, 13], [litter, 0.2, 3.2], [shrooms, 3.8, 9], [signs, 5.1, 5.1]];
     for (var l = 0; l < lists.length; l++) {
       var arr = lists[l][0];
       for (i = 0; i < arr.length; i++) {
@@ -1551,6 +1634,7 @@
       recycleFlora(rocks, 3.9, 13);
       recycleFlora(litter, 0.2, 3.2);
       recycleFlora(shrooms, 3.8, 9);
+      recycleFlora(signs, 5.1, 5.1); // v8 trail signs
       var i, o;
       for (i = 0; i < clouds.length; i++) {
         o = clouds[i];
@@ -1635,6 +1719,62 @@
     animateRunner(dt);
     renderer.render(scene, camera);
   }
+
+  /* v8: ⚙ quality toggle — pixel ratio 2/1.5/1, anisotropy 16/8/2,
+     shadows 2048/1024/off, particle draw ranges gated. Visuals only. */
+  function applyQuality() {
+    var eff = qEffective();
+    var cap = eff === 'High' ? 2 : eff === 'Medium' ? 1.5 : 1;
+    Q_PIXEL_RATIO = Math.min(window.devicePixelRatio || 1, cap);
+    renderer.setPixelRatio(Q_PIXEL_RATIO);
+    Q_ANISO = eff === 'High' ? 16 : eff === 'Medium' ? 8 : 2;
+    var maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : Q_ANISO;
+    var aniso = Math.min(Q_ANISO, maxAniso);
+    ALL_TEX.forEach(function (t) { t.anisotropy = aniso; t.needsUpdate = true; });
+    grassTex.anisotropy = pathTex.anisotropy = aniso;
+    Q_SHADOW = eff === 'High' ? 2048 : 1024;
+    var shadowsOn = eff !== 'Low';
+    if (renderer.shadowMap.enabled !== shadowsOn) {
+      renderer.shadowMap.enabled = shadowsOn;
+      scene.traverse(function (o) { if (o.material) o.material.needsUpdate = true; });
+    }
+    sun.castShadow = shadowsOn;
+    if (sun.shadow.mapSize.x !== Q_SHADOW) {
+      sun.shadow.mapSize.set(Q_SHADOW, Q_SHADOW);
+      if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+    }
+    dustGeo.setDrawRange(0, eff === 'High' ? 130 : eff === 'Medium' ? 90 : 50);
+    flyGeo.setDrawRange(0, eff === 'High' ? 26 : eff === 'Medium' ? 18 : 10);
+    if (leafPts) { leafPts.visible = eff !== 'Low'; leafGeo.setDrawRange(0, eff === 'High' ? 42 : 24); }
+    magicGold.geo.setDrawRange(0, eff === 'High' ? 80 : eff === 'Medium' ? 56 : 26);
+    magicTeal.geo.setDrawRange(0, eff === 'High' ? 36 : eff === 'Medium' ? 26 : 12);
+    qFx = eff === 'High' ? 1 : eff === 'Medium' ? 0.7 : 0.3;
+    qPuffs = eff !== 'Low';
+    if (typeof sunGlow !== 'undefined' && sunGlow) sunGlow.visible = eff !== 'Low';
+    var btn = document.getElementById('f-quality');
+    if (btn) btn.textContent = '\u2699 ' + qMode + (qMode === 'Auto' ? ' (' + eff + ')' : '');
+    window.__fdQuality = { mode: qMode, effective: eff, pixelRatioCap: cap, pixelRatio: Q_PIXEL_RATIO, anisotropy: aniso, shadows: shadowsOn, shadowSize: shadowsOn ? Q_SHADOW : 0 };
+    resize();
+  }
+  (function buildQualityButton() {
+    var stage = canvas.parentNode;
+    if (!stage) return;
+    if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.id = 'f-quality';
+    btn.setAttribute('aria-label', 'Graphics quality');
+    btn.style.cssText = 'position:absolute;top:64px;right:10px;z-index:6;background:#0a1f44;color:#fff;' +
+      'border:2px solid #fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:800;' +
+      'font-size:.95rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)';
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      qMode = Q_MODES[(Q_MODES.indexOf(qMode) + 1) % Q_MODES.length];
+      try { localStorage.setItem('wa_fd_quality', qMode); } catch (err) {}
+      applyQuality();
+    });
+    stage.appendChild(btn);
+  })();
+  applyQuality();
 
   applyTheme(cfg);
   resize();
