@@ -434,6 +434,8 @@
   var fallbackMode = true;
   var petGroup = null, petParts = {}, eggMesh = null, collarMat = null, crownGroup = null;
   var curScale = 0.5, targetScale = 0.5, hopStart = -1, spinStart = -1, threeOK = false;
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
   function petSetStage(stage, scale) {
     targetScale = scale * (stage === 'Egg' ? 0.75 : 1);
@@ -442,6 +444,7 @@
     if (collarMat) collarMat.color.setHex(stage.indexOf('Champion') !== -1 ? 0xf5b301 : 0xe14b4b);
   }
   function petReact(kind) {
+    if (reduceMotion) return; // visual only: no hop/spin for reduced-motion users
     var now = performance.now();
     if (kind === 'word') { hopStart = now; spinStart = now; }
     else if (hopStart < 0 || now - hopStart > 350) hopStart = now;
@@ -454,6 +457,11 @@
 
   function initThree() {
     var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     var w = sceneEl.clientWidth || 880, h = sceneEl.clientHeight || 360;
     renderer.setSize(w, h);
@@ -463,17 +471,65 @@
     var camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
     camera.position.set(0, 2.6, 8.2);
     camera.lookAt(0, 1.1, 0);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x6a9a5b, 0.95));
-    var sun = new THREE.DirectionalLight(0xfff2d9, 0.9);
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x4d7c0f, 1.05));
+    var sun = new THREE.DirectionalLight(0xfff2d9, 1.35);
     sun.position.set(4, 7, 5);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -6; sun.shadow.camera.right = 6;
+    sun.shadow.camera.top = 6; sun.shadow.camera.bottom = -6;
     scene.add(sun);
+    var rim = new THREE.DirectionalLight(0x7dd3fc, 0.55);
+    rim.position.set(-5, 3, -4);
+    scene.add(rim);
+    var glow = new THREE.PointLight(0xfbbf24, 0.7, 9);
+    glow.position.set(0, 2.6, 3.2);
+    scene.add(glow);
 
     var ground = new THREE.Mesh(
       new THREE.CircleGeometry(4.6, 40),
-      new THREE.MeshStandardMaterial({ color: 0x8fd07a, roughness: 1 })
+      new THREE.MeshStandardMaterial({ color: 0x65c24e, roughness: 0.85 })
     );
     ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
     scene.add(ground);
+    // rolling hills, rainbow, sun disc, clouds, flowers, sparkles (visual only)
+    [[-4.4,-3.4,2.6,0x4ade80],[4.5,-3.6,3.0,0x22c55e],[0,-4.6,3.4,0x86efac]].forEach(function(hh){
+      var hill=new THREE.Mesh(new THREE.SphereGeometry(hh[2],24,16),new THREE.MeshStandardMaterial({color:hh[3],roughness:1}));
+      hill.scale.y=0.42; hill.position.set(hh[0],-0.25,hh[1]); scene.add(hill);
+    });
+    [0xef4444,0xf59e0b,0xfacc15,0x22c55e,0x38bdf8,0xa78bfa].forEach(function(c,i){
+      var arc=new THREE.Mesh(new THREE.TorusGeometry(4.35-i*0.17,0.075,8,48,Math.PI),
+        new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0.55}));
+      arc.position.set(0,0.15,-4.4); scene.add(arc);
+    });
+    var sunDisc=new THREE.Mesh(new THREE.SphereGeometry(0.42,20,16),new THREE.MeshBasicMaterial({color:0xfde047}));
+    sunDisc.position.set(-3.9,3.55,-3.2); scene.add(sunDisc);
+    var sunHalo=new THREE.Mesh(new THREE.SphereGeometry(0.66,20,16),
+      new THREE.MeshBasicMaterial({color:0xfef08a,transparent:true,opacity:0.35}));
+    sunHalo.position.copy(sunDisc.position); scene.add(sunHalo);
+    var cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:0.94});
+    var clouds=[];
+    [[-2.9,3.25,-2.6,1],[3.1,3.6,-3,0.8],[0.6,3.95,-3.6,0.65]].forEach(function(cp){
+      var cl=new THREE.Group();
+      [[0,0,0,0.42],[0.42,-0.06,0,0.32],[-0.42,-0.07,0,0.3],[0.12,0.18,0,0.3]].forEach(function(s){
+        var puff=new THREE.Mesh(new THREE.SphereGeometry(s[3],16,12),cloudMat);
+        puff.position.set(s[0],s[1],s[2]); puff.scale.y=0.72; cl.add(puff);
+      });
+      cl.position.set(cp[0],cp[1],cp[2]); cl.scale.setScalar(cp[3]); scene.add(cl); clouds.push(cl);
+    });
+    var flowerCols=[0xec4899,0xfacc15,0xa78bfa,0xffffff,0xfb7185];
+    for (var fi=0;fi<42;fi++){
+      var fa=Math.random()*Math.PI*2, fr=2.0+Math.random()*2.3;
+      var fl=new THREE.Mesh(new THREE.SphereGeometry(0.055,8,8),
+        new THREE.MeshStandardMaterial({color:flowerCols[fi%5],roughness:0.6,emissive:flowerCols[fi%5],emissiveIntensity:0.18}));
+      fl.position.set(Math.cos(fa)*fr,0.07,Math.sin(fa)*fr*0.72+0.3); scene.add(fl);
+    }
+    var sparkGeo=new THREE.BufferGeometry(), sparkPos=[];
+    for (var si=0;si<70;si++) sparkPos.push((Math.random()-0.5)*8,0.4+Math.random()*3.2,-2.5+Math.random()*3.5);
+    sparkGeo.setAttribute('position',new THREE.Float32BufferAttribute(sparkPos,3));
+    var sparkles=new THREE.Points(sparkGeo,new THREE.PointsMaterial({color:0xfef08a,size:0.07,transparent:true,opacity:0.85}));
+    scene.add(sparkles);
     var path = new THREE.Mesh(
       new THREE.CircleGeometry(1.7, 32),
       new THREE.MeshStandardMaterial({ color: 0xf7e3b0, roughness: 1 })
@@ -504,7 +560,7 @@
     ball(-2.3, 1.3, 0.26, 0xe14b4b); ball(2.5, 0.9, 0.2, 0x3f8fe1); ball(2.9, 1.6, 0.15, 0xffc93f);
 
     /* --- Biscuit, built from soft primitives --- */
-    var fur = new THREE.MeshStandardMaterial({ color: 0xd99a55, roughness: 0.9 });
+    var fur = new THREE.MeshStandardMaterial({ color: 0xe0a35c, roughness: 0.55 });
     var cream = new THREE.MeshStandardMaterial({ color: 0xf7e3c0, roughness: 0.95 });
     var dark = new THREE.MeshStandardMaterial({ color: 0x8a5a33, roughness: 0.9 });
     var black = new THREE.MeshStandardMaterial({ color: 0x26221f, roughness: 0.6 });
@@ -536,7 +592,7 @@
     }
     ear(-1); ear(1);
     crownGroup = new THREE.Group();
-    var gold = new THREE.MeshStandardMaterial({ color: 0xf5b301, roughness: 0.35, metalness: 0.55 });
+    var gold = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.18, metalness: 0.85, emissive: 0x92400e, emissiveIntensity: 0.25 });
     var crownBase = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.2, 6), gold);
     crownBase.position.y = 0.1; crownGroup.add(crownBase);
     for (var ci = 0; ci < 5; ci++) {
@@ -576,6 +632,7 @@
     scene.add(eggMesh);
 
     petGroup.position.y = 0;
+    petGroup.traverse(function(o){ if (o.isMesh) { o.castShadow = true; } });
     scene.add(petGroup);
     petParts = { head: headG, tail: tailPivot, eyeL: eyeL, eyeR: eyeR, body: body };
     curScale = targetScale;
@@ -597,7 +654,7 @@
       curScale += (targetScale - curScale) * 0.07;
       petGroup.scale.setScalar(curScale);
       // idle: breathing + gentle bob
-      var bobY = Math.sin(t * 2) * 0.04;
+      var bobY = reduceMotion ? 0 : Math.sin(t * 2) * 0.04;
       petParts.body.scale.y = 0.85 + Math.sin(t * 2.4) * 0.02;
       // hop / spin reactions
       var hopY = 0;
@@ -619,6 +676,12 @@
       if (blinking > 0) { blinking -= 0.016; petParts.eyeL.scale.y = 0.12; petParts.eyeR.scale.y = 0.12; }
       else { petParts.eyeL.scale.y = 1; petParts.eyeR.scale.y = 1; }
       if (eggMesh && eggMesh.visible) eggMesh.rotation.z = Math.sin(t * 3) * 0.08;
+      if (!reduceMotion) {
+        clouds.forEach(function(cl,i){ cl.position.x += Math.sin(t*0.22+i*2.1)*0.0009; });
+        sparkles.material.opacity = 0.55 + Math.sin(t*2.6)*0.3;
+        sparkles.rotation.y = t*0.03;
+        sunHalo.scale.setScalar(1 + Math.sin(t*1.8)*0.07);
+      }
       renderer.render(scene, camera);
     })();
     threeOK = true;
