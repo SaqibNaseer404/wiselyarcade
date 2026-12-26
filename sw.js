@@ -1,4 +1,5 @@
-/* Wisely Arcade service worker v12
+/* Wisely Arcade service worker v13
+   v13: graphics wave 2 (Sky/Nitro GP, Word Town, Block Bloom) cache refresh.
    v12: Airport Fever game + big-screen + guide precached.
    v11: Train Fever game + big-screen + guide precached.
    v10: Business Fever game + big-screen + guide + guides hub precached;
@@ -13,7 +14,7 @@
    played offline after a single online visit. When the connection
    returns, pages load fresh from the network and cached assets refresh
    in the background, so players drift back up to date on their own. */
-const CACHE = 'wiselyarcade-v12';
+const CACHE = 'wiselyarcade-v13';
 const CORE = ['/css/style.css?v=10', '/js/main.js', '/js/recommend.js',
   '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 const PAGES = ['/', '/kids', '/teens', '/adults',
