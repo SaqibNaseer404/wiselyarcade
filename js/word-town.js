@@ -1,4 +1,4 @@
-// Wisely Arcade — Word Town v2 (100 levels + Master 101-120 — complete the word, build the town in 3D)
+// Wisely Arcade — Word Town (120 levels: 100 + Master 101-120 — complete the word, build the town in 3D; wave-2 dusk visuals, logic unchanged)
 (function () {
   'use strict';
 
@@ -235,11 +235,11 @@
       renderer = new THREE_.WebGLRenderer({ antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       scene = new THREE_.Scene();
-      scene.background = new THREE_.Color(0xaee3f7);
-      scene.fog = new THREE_.Fog(0xaee3f7, 95, 160);
+      scene.background = new THREE_.Color(0x1e3a5f); // dusk sky (wave 2)
+      scene.fog = new THREE_.Fog(0x1e3a5f, 95, 160);
       camera = new THREE_.PerspectiveCamera(36, 2, 0.1, 300);
-      scene.add(new THREE_.AmbientLight(0xffffff, 0.8));
-      var sun = new THREE_.DirectionalLight(0xffffff, 0.65);
+      scene.add(new THREE_.AmbientLight(0xfff4e0, 0.95));
+      var sun = new THREE_.DirectionalLight(0xffe3b3, 0.85);
       sun.position.set(25, 38, 14);
       scene.add(sun);
       boxGeo = new THREE_.BoxGeometry(1, 1, 1);
@@ -248,10 +248,10 @@
       trunkGeo = new THREE_.CylinderGeometry(0.5, 0.5, 1, 6);
       discGeo = new THREE_.CylinderGeometry(1, 1, 1, 20);
 
-      var ground = new THREE_.Mesh(boxGeo, mat(0x79c25f));
+      var ground = new THREE_.Mesh(boxGeo, mat(0x2f9e5f));
       ground.scale.set(64, 1, 64); ground.position.y = -0.5;
       scene.add(ground);
-      var road = new THREE_.Mesh(boxGeo, mat(0x4a4a55));
+      var road = new THREE_.Mesh(boxGeo, mat(0x2b2f3a));
       road.scale.set(64, 0.1, 5); road.position.y = 0.05;
       scene.add(road);
       for (var i = -30; i <= 30; i += 4) {
@@ -284,7 +284,7 @@
     if (!renderer) return;
     var dt = lastTime ? Math.min(50, t - lastTime) : 16;
     lastTime = t;
-    orbitAngle += dt * 0.000045; // very slow orbit — about one full turn in 2+ minutes
+    if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) orbitAngle += dt * 0.000045; // slow orbit; still for reduced-motion
     var r = 47;
     camera.position.set(Math.cos(orbitAngle) * r, 30, Math.sin(orbitAngle) * r);
     camera.lookAt(0, 1, 0);
