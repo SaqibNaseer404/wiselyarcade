@@ -128,16 +128,21 @@
   }
   /* ---------- living background: weather / particle layer ---------- */
   var wxCtx = wxEl ? wxEl.getContext('2d') : null;
-  var wxType = 'dust', wxParts = [];
+  var wxType = 'dust', wxParts = [], wxW = 0, wxH = 0;
   var WX_COUNT = { spray: 85, rain: 115, snow: 90, petals: 42, leaves: 42,
     leavesWarm: 42, embers: 55, dust: 38, glint: 34, fireflies: 38 };
   function wxSize() {
     if (!wxEl || !arenaEl) return;
     var w = arenaEl.clientWidth, h = arenaEl.clientHeight;
-    if (w && (wxEl.width !== w || wxEl.height !== h)) { wxEl.width = w; wxEl.height = h; }
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (w && (wxW !== w || wxH !== h)) {
+      wxW = w; wxH = h;
+      wxEl.width = Math.round(w * dpr); wxEl.height = Math.round(h * dpr);
+      if (wxCtx) wxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
   }
   function wxSpawn(p, init) {
-    var w = wxEl.width, h = wxEl.height;
+    var w = wxW, h = wxH;
     p.x = Math.random() * w; p.y = init ? Math.random() * h : h + 6;
     p.s = 0.6 + Math.random() * 0.9; p.ph = Math.random() * 6.28;
     p.a = 0.25 + Math.random() * 0.5;
@@ -158,7 +163,7 @@
   function drawWeather(dt) {
     if (!wxCtx || !wxEl) return;
     wxSize();
-    var w = wxEl.width, h = wxEl.height;
+    var w = wxW, h = wxH;
     if (!w || !h) return;
     wxCtx.clearRect(0, 0, w, h);
     var i, p, t = performance.now() / 1000;
@@ -194,13 +199,17 @@
         if (p.y < -5) wxSpawn(p, false);
       } else if (wxType === 'glint') {
         var tw = 0.5 + 0.5 * Math.sin(t * 2.4 + p.ph * 3);
-        wxCtx.fillStyle = 'rgba(255,250,215,' + (tw * 0.75) + ')';
+        wxCtx.fillStyle = 'rgba(255,240,190,' + (tw * 0.22) + ')';
+        wxCtx.beginPath(); wxCtx.arc(p.x, p.y, 4.5 + p.s * 4, 0, 6.29); wxCtx.fill();
+        wxCtx.fillStyle = 'rgba(255,250,215,' + (tw * 0.85) + ')';
         wxCtx.beginPath(); wxCtx.arc(p.x, p.y, 1 + p.s * 1.3, 0, 6.29); wxCtx.fill();
         if (Math.random() < 0.004) { p.x = Math.random() * w; p.y = Math.random() * h; }
       } else if (wxType === 'fireflies') {
         p.x += Math.sin(t * 0.9 + p.ph) * 16 * dt; p.y += Math.cos(t * 0.7 + p.ph * 2) * 11 * dt;
         var fl = 0.45 + 0.55 * Math.abs(Math.sin(t * 1.7 + p.ph));
-        wxCtx.fillStyle = 'rgba(255,225,140,' + (fl * 0.85) + ')';
+        wxCtx.fillStyle = 'rgba(255,225,140,' + (fl * 0.20) + ')';
+        wxCtx.beginPath(); wxCtx.arc(p.x, p.y, 5 + p.s * 4.5, 0, 6.29); wxCtx.fill();
+        wxCtx.fillStyle = 'rgba(255,225,140,' + (fl * 0.9) + ')';
         wxCtx.beginPath(); wxCtx.arc(p.x, p.y, 1.4 + p.s * 1.4, 0, 6.29); wxCtx.fill();
         if (p.x < -6 || p.x > w + 6 || p.y < -6 || p.y > h + 6) wxSpawn(p, true);
       } else { /* dust */
@@ -251,6 +260,12 @@
     pCalmEl.style.width = Math.min(100, P.calm) + '%';
     eCalmEl.style.width = Math.min(100, E.calm) + '%';
     timerEl.textContent = Math.ceil(timeLeft);
+    if (pCalmEl.parentNode) pCalmEl.parentNode.classList.toggle('cfa-ready', P.calm >= 50);
+    if (eCalmEl.parentNode) eCalmEl.parentNode.classList.toggle('cfa-ready', E.calm >= 50);
+    if (pHpEl.parentNode) pHpEl.parentNode.classList.toggle('cfa-low', P.hp / P.maxHp < 0.3);
+    if (eHpEl.parentNode) eHpEl.parentNode.classList.toggle('cfa-low', E.hp / E.maxHp < 0.3);
+    timerEl.classList.toggle('cfa-low', phase === 'fight' && timeLeft <= 10);
+    var fb = $('cfa-t-focus'); if (fb) fb.classList.toggle('cfa-ready', P.calm >= 50);
     $('cfa-level-now').textContent = level;
     var beaten = Object.keys(done).length;
     $('cfa-progress-note').textContent = beaten + ' of 100 rivals beaten';
@@ -265,7 +280,9 @@
       (function (L) {
         var b = document.createElement('button');
         b.className = 'cfa-lvl' + (done[L] ? ' cfa-done' : '') +
-          (L === level ? ' cfa-cur' : '') + (L > unlocked ? ' cfa-lock' : '');
+          (L === level ? ' cfa-cur' : '') + (L > unlocked ? ' cfa-lock' : '') +
+          (L % 10 === 0 ? ' cfa-champ' : '');
+        b.setAttribute('aria-label', 'Level ' + L + (done[L] ? ', beaten, ' + done[L] + ' stars' : ''));
         b.textContent = L;
         b.disabled = L > unlocked;
         b.addEventListener('click', function () { setupLevel(L); });
@@ -275,19 +292,30 @@
   }
   function announce(text, ms) {
     announceEl.textContent = text;
+    announceEl.classList.toggle('cfa-ann-ko', text === 'K.O.!' || text === 'TIME!');
     announceEl.classList.remove('show');
     void announceEl.offsetWidth;
     announceEl.classList.add('show');
     if (ms) setTimeout(function () { announceEl.classList.remove('show'); }, ms);
   }
-  function spark(x, y, kind) {
+  function spark(x, y, kind, single) {
     var s = document.createElement('div');
     s.className = 'cfa-spark' + (kind ? ' ' + kind : '');
     s.textContent = '✦';
     s.style.left = x + '%';
     s.style.bottom = 'calc(9% + ' + y + '%)';
     fxEl.appendChild(s);
-    setTimeout(function () { s.remove(); }, 420);
+    setTimeout(function () { s.remove(); }, 460);
+    if (single) return;
+    for (var i = 0; i < 5; i++) {
+      var m = document.createElement('div');
+      m.className = 'cfa-spark mini' + (kind ? ' ' + kind : '');
+      m.textContent = '✦';
+      m.style.left = (x + (Math.random() * 9 - 4.5)) + '%';
+      m.style.bottom = 'calc(9% + ' + (y + Math.random() * 12 - 4) + '%)';
+      fxEl.appendChild(m);
+      (function (el) { setTimeout(function () { el.remove(); }, 460); })(m);
+    }
   }
   function shake() {
     arenaEl.classList.remove('shake');
@@ -482,6 +510,7 @@
     f.t += dt;
     // dash during focus
     if (f.state === 'focus') {
+      if (Math.random() < 0.75) spark(f.x - f.facing * 4, f.y + 30, 'trail', true);
       f.x += (f.vx || 0) * dt;
       f.x = Math.max(5, Math.min(95, f.x));
     }
