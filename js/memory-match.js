@@ -1,22 +1,23 @@
 // Animal Memory Match — 4x4 flip-card matching game (Ages 5-9).
 // Tracks moves + time; best score (fewest moves) saved in localStorage.
-// VISUALS: glossy candy-3D style overrides are injected below (3D-STYLE block).
+// VISUALS: wave3 glass-jewel style overrides are injected below (3D-STYLE block).
 // Game logic is unchanged.
 (function () {
   'use strict';
 
-  /* ================= 3D-STYLE: glossy candy-3D card visuals =================
+  /* ================= 3D-STYLE: wave3 glossy glass-jewel card visuals =================
      Injected here (not in css/style.css) so the upgrade is self-contained.
-     Beveled tiles, radial gloss, white specular highlights, soft shadows. */
+     Faceted jewel backs, glass fronts, specular gloss, soft shadows. */
   (function inject3DStyle() {
     if (document.getElementById('m3d-style')) return;
     var css = [
       /* Premium card table: deeper perspective + soft table shadow */
-      '.mcard{perspective:1200px;filter:drop-shadow(0 10px 12px rgba(4,26,20,.5))}',
-      '.mcard:not(.flipped):hover{filter:drop-shadow(0 12px 14px rgba(4,26,20,.55)) brightness(1.08)}',
+      '.mcard{perspective:1400px;filter:drop-shadow(0 12px 14px rgba(2,18,28,.55));transition:filter .18s ease,transform .18s ease;-webkit-tap-highlight-color:transparent}',
+      '@media (hover:hover){.mcard:not(.flipped):hover{transform:translateY(-3px)}}',
+      '.mcard:not(.flipped):hover{filter:drop-shadow(0 16px 18px rgba(2,18,28,.60)) brightness(1.10)}',
       '.mcard:focus-visible{outline:3px solid #f5a623;outline-offset:3px;border-radius:18px}',
       /* Smooth 3D flip (same class-driven timing model as before) */
-      '.mcard .inner{transition:transform .5s cubic-bezier(.3,1.3,.5,1)}',
+      '.mcard .inner{transition:transform .55s cubic-bezier(.25,1.25,.35,1)}',
       '.mcard.flipped .inner{transform:rotateY(180deg)}',
       '.mcard:not(.flipped):active .inner{transform:scale(.94)}',
 
@@ -30,13 +31,14 @@
       '    repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 2px, rgba(255,255,255,0) 2px 6px),',
       '    repeating-linear-gradient(-45deg, rgba(0,0,0,.07) 0 2px, rgba(0,0,0,0) 2px 6px),',
       '    radial-gradient(circle at 74% 90%, rgba(8,20,50,.4) 0%, rgba(8,20,50,0) 58%),',
-      '    linear-gradient(150deg,#177d74 0%,#0f766e 34%,#134e6a 68%,#2b2a6e 100%);',
+      '    linear-gradient(150deg,#14b8a6 0%,#0f766e 30%,#155e75 58%,#4338ca 100%);',
       '  border:none;',
       '  box-shadow:',
       '    inset 3px 3px 0 rgba(255,255,255,.35),',
       '    inset -5px -5px 0 rgba(4,16,44,.45),',
-      '    inset 0 0 0 3px rgba(216,178,90,.95),',
-      '    inset 0 0 0 5px rgba(90,60,8,.35),',
+      '    inset 0 0 0 3px rgba(240,199,102,.98),',
+      '    inset 0 0 0 5px rgba(255,255,255,.22),',
+      '    inset 0 0 0 7px rgba(90,60,8,.30),',
       '    inset 0 0 26px rgba(6,30,50,.35);',
       '}',
       /* Soft sheen spot on the back */
@@ -48,8 +50,8 @@
       /* Paw print inside a gold-ring medallion */
       '.mface.back .paw{',
       '  display:flex;align-items:center;justify-content:center;',
-      '  width:58%;aspect-ratio:1;border-radius:50%;',
-      '  font-size:clamp(2rem,10.5vw,2.8rem);line-height:1;',
+      '  width:60%;aspect-ratio:1;border-radius:50%;',
+      '  font-size:clamp(1.7rem,8.5vw,2.6rem);line-height:1;',
       '  background:radial-gradient(circle at 50% 36%, rgba(255,236,170,.28) 0%, rgba(255,214,110,.12) 58%, rgba(0,0,0,.12) 100%);',
       '  box-shadow:inset 0 0 0 2px rgba(240,199,102,.85), inset 0 3px 8px rgba(255,255,255,.25), inset 0 -6px 10px rgba(0,0,0,.3), 0 4px 10px rgba(2,12,30,.4);',
       '  filter:drop-shadow(0 2px 2px rgba(2,12,30,.5));',
@@ -63,7 +65,8 @@
       '  box-shadow:',
       '    inset 3px 3px 0 rgba(255,255,255,.9),',
       '    inset -5px -5px 0 rgba(146,104,32,.22),',
-      '    inset 0 0 0 2px rgba(190,150,60,.5);',
+      '    inset 0 0 0 2px rgba(20,184,166,.55),',
+      '    inset 0 0 0 4px rgba(240,199,102,.55);',
       '}',
       '.mface.front::before{',
       '  content:"";position:absolute;top:6%;left:8%;width:54%;height:28%;',
@@ -73,10 +76,10 @@
       /* Animal in a soft spotlight disc, larger and crisper */
       '.mface.front .critter{',
       '  display:flex;align-items:center;justify-content:center;',
-      '  width:74%;aspect-ratio:1;border-radius:50%;',
+      '  width:82%;aspect-ratio:1;border-radius:24%;overflow:hidden;',
       '  font-size:clamp(2.3rem,12.5vw,3.3rem);line-height:1;',
       '  background:radial-gradient(circle at 50% 36%, #ffffff 0%, #fff6dc 56%, #ffe9ae 100%);',
-      '  box-shadow:inset 0 2px 7px rgba(255,255,255,.95), inset 0 -7px 11px rgba(180,120,20,.2), 0 9px 15px rgba(96,64,4,.24);',
+      '  box-shadow:inset 0 2px 7px rgba(255,255,255,.95), inset 0 -7px 11px rgba(180,120,20,.2), inset 0 0 0 3px rgba(240,199,102,.85), 0 10px 18px rgba(2,24,32,.35);',
       '  filter:drop-shadow(0 4px 3px rgba(120,70,0,.25));',
       '}',
 
@@ -95,10 +98,11 @@
       '    inset 3px 3px 0 rgba(255,255,255,.9),',
       '    inset -5px -5px 0 rgba(160,100,6,.3),',
       '    inset 0 0 0 3px rgba(245,166,35,.95),',
-      '    0 0 26px rgba(245,180,40,.65);',
+      '    0 0 30px rgba(245,180,40,.75), 0 0 12px rgba(52,211,153,.55);',
       '}',
       '.mcard.matched .mface.front .critter{',
       '  background:radial-gradient(circle at 50% 36%, #ffffff 0%, #ffedb8 55%, #ffd35e 100%);',
+      '  background-size:cover;background-position:center;',
       '  box-shadow:inset 0 2px 7px rgba(255,255,255,.95), inset 0 -7px 11px rgba(180,110,10,.3), 0 9px 15px rgba(120,70,0,.3);',
       '}',
       '.mcard.matched .inner{animation:m3d-pop .55s cubic-bezier(.3,1.4,.5,1)}',
@@ -119,6 +123,8 @@
 
       /* Respect reduced motion */
       '@media (prefers-reduced-motion:reduce){',
+      '  .mcard{transition:none}',
+      '  .mcard:not(.flipped):hover{transform:none}',
       '  .mcard .inner{transition-duration:.2s}',
       '  .mcard.matched .inner{animation:none}',
       '  .mcard.matched .mface.front::after{animation:none;display:none}',
