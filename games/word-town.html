@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Word Town — Free Spelling Game for Kids Ages 5–9 | Wisely Arcade</title>
 <link rel="canonical" href="https://wiselyarcade.com/games/word-town">
-<meta name="description" content="Play Word Town free online — tap letter tiles in order to complete each word and watch your 3D town grow, one building at a time. A friendly spelling game for kids ages 5–9. No download, no sign-up.">
+<meta name="description" content="Word Town is a free spelling game for kids ages 5–9: tap letter tiles in order, learn to spell everyday words across 120 levels, and build a 3D town. Play online — no download, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
@@ -110,6 +110,126 @@
   .game-area>.wt-map{order:9;max-height:46vh;overflow-y:auto}
 }
 </style>
+
+<!-- GRAPHICS WAVE 2 2026-12-26: premium glass-jewel restyle, page-scoped only. Logic/saves untouched. -->
+<style>
+  .game-area{max-width:920px;padding:22px;border-radius:30px;color:#eef2ff;
+    background:
+      radial-gradient(560px 300px at 10% -6%,rgba(20,184,166,.42),transparent 65%),
+      radial-gradient(540px 320px at 94% 2%,rgba(124,58,237,.46),transparent 65%),
+      radial-gradient(420px 240px at 50% 108%,rgba(245,166,35,.22),transparent 70%),
+      linear-gradient(165deg,#0a1128 0%,#101c3f 48%,#1b1140 100%);
+    border:1px solid rgba(255,255,255,.22);border-bottom:4px solid rgba(245,166,35,.55);
+    box-shadow:0 34px 70px rgba(8,12,34,.48),inset 0 1px 0 rgba(255,255,255,.28)}
+  .wt-levelbar{width:fit-content;max-width:100%;padding:9px 20px;border-radius:999px;color:#dbeafe;
+    background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+    border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px rgba(0,0,0,.28)}
+  .wt-levelbar strong{color:#ffd166}
+  .wt-map{gap:7px;max-width:680px;padding:14px;border-radius:22px;
+    background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));
+    border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 18px 36px rgba(0,0,0,.3)}
+  .wt-lvl{min-height:40px;padding:7px 0;border-radius:12px;font-size:.84rem;color:#1e2a5a;
+    background:linear-gradient(180deg,#ffffff,#dbe7ff);border:1px solid rgba(255,255,255,.85);
+    box-shadow:0 5px 12px rgba(0,0,0,.28),inset 0 1px 0 #fff;transition:transform .16s ease,box-shadow .16s ease}
+  .wt-lvl:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 9px 18px rgba(0,0,0,.34),inset 0 1px 0 #fff}
+  .wt-lvl.wt-done{background:linear-gradient(180deg,#6ee7a8,#22c55e);border-color:#bbf7d0;color:#052e16}
+  .wt-lvl.wt-cur{background:linear-gradient(180deg,#ffe29a,#f5a623 58%,#e8890c);border-color:#fff3c4;color:#3b1d00;
+    box-shadow:0 0 0 2px rgba(255,209,102,.65),0 12px 26px rgba(245,166,35,.5),inset 0 2px 0 rgba(255,255,255,.75);
+    animation:wtcur 2.2s ease-in-out infinite}
+  @keyframes wtcur{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  .wt-lvl.wt-lock{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+    border-color:rgba(255,255,255,.16);color:rgba(226,232,240,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+  .game-area .stats{gap:12px}
+  .game-area .stat{min-width:128px;border-radius:18px;
+    background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.06));
+    border:1px solid rgba(255,255,255,.3);border-bottom:3px solid rgba(245,166,35,.8);
+    box-shadow:0 14px 28px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.35)}
+  .game-area .stat span{color:#a5f3fc}
+  .game-area .stat>div{color:#ffd166;text-shadow:0 2px 12px rgba(245,166,35,.45)}
+  .wt-stage{padding:20px 20px 28px;border-radius:28px;
+    background:
+      radial-gradient(480px 240px at 50% -8%,rgba(255,209,102,.28),transparent 68%),
+      radial-gradient(420px 260px at 96% 12%,rgba(45,212,191,.22),transparent 68%),
+      linear-gradient(170deg,rgba(23,42,84,.96),rgba(10,17,40,.97) 58%,rgba(31,17,64,.97));
+    border:1px solid rgba(255,255,255,.3);
+    box-shadow:0 28px 54px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.35)}
+  .wt-scene{border-radius:20px;background:linear-gradient(180deg,#1e3a5f,#0f766e);
+    border:1px solid rgba(255,255,255,.38);
+    box-shadow:0 18px 36px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.12)}
+  .wt-strip{background:linear-gradient(180deg,rgba(45,212,191,.28),rgba(255,255,255,.08));
+    border:1px solid rgba(255,255,255,.3);color:#fff}
+  .wt-stars{color:#ffd166;text-shadow:0 2px 14px rgba(245,166,35,.65);font-size:1.5rem}
+  .wt-emoji{width:104px;height:104px;margin:4px auto 2px;display:flex;align-items:center;justify-content:center;
+    font-size:4.3rem;border-radius:30px;
+    background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95),rgba(219,234,254,.82) 46%,rgba(165,243,252,.55));
+    border:1px solid rgba(255,255,255,.85);
+    box-shadow:0 18px 34px rgba(0,0,0,.36),inset 0 2px 0 #fff,inset 0 -10px 20px rgba(56,189,248,.28);
+    filter:drop-shadow(0 10px 14px rgba(0,0,0,.28))}
+  .wt-clue{color:#dbeafe;font-size:1.08rem;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+  .wt-slots{gap:9px}
+  .wt-slot{width:54px;height:62px;border-radius:15px;color:#fbbf24;
+    background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.06));
+    border:2px dashed rgba(255,209,102,.75);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.28),0 10px 20px rgba(0,0,0,.3)}
+  .wt-slot.wt-filled{background:linear-gradient(180deg,#86efac,#22c55e 58%,#15803d);
+    border:2px solid #bbf7d0;color:#fff;text-shadow:0 2px 6px rgba(5,46,22,.55);
+    box-shadow:0 12px 26px rgba(34,197,94,.45),inset 0 2px 0 rgba(255,255,255,.65)}
+  .wt-tiles{gap:13px}
+  .wt-tile{width:68px;height:68px;border-radius:19px;color:#3b1d00;position:relative;
+    background:linear-gradient(180deg,#ffe29a,#f5a623 55%,#dd7d06);
+    border:1px solid rgba(255,243,196,.9);
+    box-shadow:0 7px 0 #92400e,0 18px 30px rgba(0,0,0,.42),inset 0 3px 0 rgba(255,255,255,.75),inset 0 -10px 16px rgba(146,64,14,.32);
+    text-shadow:0 1px 0 rgba(255,255,255,.55);
+    transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;-webkit-tap-highlight-color:transparent}
+  .wt-tile:nth-child(5n+2){color:#fff;text-shadow:0 2px 6px rgba(4,47,46,.6);border-color:#99f6e4;
+    background:linear-gradient(180deg,#5eead4,#14b8a6 55%,#0f766e);
+    box-shadow:0 7px 0 #134e4a,0 18px 30px rgba(0,0,0,.42),inset 0 3px 0 rgba(255,255,255,.7),inset 0 -10px 16px rgba(19,78,74,.4)}
+  .wt-tile:nth-child(5n+3){color:#fff;text-shadow:0 2px 6px rgba(46,16,101,.6);border-color:#ddd6fe;
+    background:linear-gradient(180deg,#c4b5fd,#8b5cf6 55%,#6d28d9);
+    box-shadow:0 7px 0 #4c1d95,0 18px 30px rgba(0,0,0,.42),inset 0 3px 0 rgba(255,255,255,.7),inset 0 -10px 16px rgba(76,29,149,.42)}
+  .wt-tile:nth-child(5n+4){color:#fff;text-shadow:0 2px 6px rgba(80,7,36,.6);border-color:#fecdd3;
+    background:linear-gradient(180deg,#fda4af,#f43f5e 55%,#be123c);
+    box-shadow:0 7px 0 #881337,0 18px 30px rgba(0,0,0,.42),inset 0 3px 0 rgba(255,255,255,.7),inset 0 -10px 16px rgba(136,19,55,.42)}
+  .wt-tile:nth-child(5n){color:#fff;text-shadow:0 2px 6px rgba(12,45,72,.6);border-color:#bae6fd;
+    background:linear-gradient(180deg,#7dd3fc,#0ea5e9 55%,#0369a1);
+    box-shadow:0 7px 0 #0c4a6e,0 18px 30px rgba(0,0,0,.42),inset 0 3px 0 rgba(255,255,255,.7),inset 0 -10px 16px rgba(12,74,110,.42)}
+  .wt-tile:hover{transform:translateY(-4px);filter:brightness(1.07)}
+  .wt-tile:active{transform:translateY(3px)}
+  .wt-tile:focus-visible,.wt-lvl:focus-visible,#wt-hint-btn:focus-visible,#wt-restart:focus-visible{
+    outline:3px solid #22d3ee;outline-offset:3px}
+  .wt-tile.wt-wrong{color:#fff;background:linear-gradient(180deg,#fda4af,#e11d48 58%,#9f1239)}
+  .wt-tile.wt-right{color:#fff;background:linear-gradient(180deg,#86efac,#22c55e 58%,#15803d);
+    box-shadow:0 7px 0 #14532d,0 18px 32px rgba(34,197,94,.5),inset 0 3px 0 rgba(255,255,255,.7)}
+  .wt-tile:disabled{opacity:.42}
+  .wt-tile.wt-right:disabled{opacity:1}
+  .wt-msg{color:#fde68a;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  #wt-hint-btn,#wt-restart{min-height:50px;padding:12px 28px;color:#ffd166;
+    background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.06));
+    border:1px solid rgba(255,209,102,.65);border-bottom:4px solid rgba(245,166,35,.75);
+    box-shadow:0 14px 28px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.35)}
+  #wt-hint-btn:hover,#wt-restart:hover{color:#ffe29a}
+  .game-area .overlay{border-radius:28px;border:1px solid rgba(255,209,102,.6)}
+  @media (max-width:768px){
+    .game-area{padding:14px 12px 18px;border-radius:24px}
+    .wt-levelbar{font-size:.95rem;padding:8px 14px}
+    .game-area .stats{flex-wrap:nowrap;gap:8px;width:100%}
+    .game-area .stat{flex:1 1 0;min-width:0;padding:8px 4px}
+    .game-area .stat>div{font-size:1.35rem}
+    .wt-stage{padding:14px 12px 22px;border-radius:22px}
+    .wt-scene{height:240px}
+    .wt-emoji{width:86px;height:86px;font-size:3.6rem;border-radius:25px}
+    .wt-slot{width:45px;height:54px;font-size:1.85rem;border-radius:13px}
+    .wt-tiles{gap:10px}
+    .wt-tile{width:60px;height:60px;font-size:2.1rem;border-radius:17px}
+    .wt-map{grid-template-columns:repeat(6,1fr);gap:7px;padding:11px}
+    .wt-lvl{min-height:44px;font-size:.85rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .wt-lvl.wt-cur,.wt-slot.wt-filled,.wt-tile.wt-wrong,.wt-tile.wt-hint-flash,.wt-spark.wt-pop{animation:none}
+    .wt-tile,.wt-lvl,.wt-demo-banner{transition:none}
+    .wt-tile:hover,.wt-lvl:not(:disabled):hover{transform:none}
+  }
+</style>
 </head>
 <body>
 
@@ -129,7 +249,7 @@
 <main>
   <div class="game-head game-head-rich">
     <h1>Word Town</h1>
-    <p>Welcome to the town that words built! Look at the picture, tap the letter tiles in the right order to finish the word — and every word you complete <strong>builds a new piece of your town in real 3D</strong>: a house, a shop, a park, a school. <strong>100 levels</strong> — how big will your town grow?</p>
+    <p>Welcome to the town that words built! Look at the picture, tap the letter tiles in the right order to finish the word — and every word you complete <strong>builds a new piece of your town in real 3D</strong>: a house, a shop, a park, a school. <strong>120 levels</strong> — how big will your town grow?</p>
   </div>
 
   <div class="wrap">
@@ -271,7 +391,7 @@
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-<script src="../js/word-town.js?v=4"></script>
+<script src="../js/word-town.js?v=5"></script>
 <script src="../js/juice.js?v=1"></script>
 <script>
 if ('serviceWorker' in navigator) {
