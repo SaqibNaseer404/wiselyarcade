@@ -123,6 +123,134 @@
 .lg-choice::before{content:'';position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0));pointer-events:none}
 @keyframes wa2pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 </style>
+
+<style id="wa-wave4">
+/* Wisely Arcade graphics wave 4 (2026-12-26): premium glass jewel look,
+   page-scoped only (shared style.css untouched). Visual only — game logic,
+   levels, saves and difficulty are unchanged. */
+.game-area{
+  background:
+    radial-gradient(560px 320px at 8% -4%, rgba(52,211,153,.34), transparent 65%),
+    radial-gradient(520px 340px at 96% 6%, rgba(167,139,250,.30), transparent 65%),
+    radial-gradient(640px 420px at 50% 112%, rgba(245,166,35,.20), transparent 65%),
+    linear-gradient(165deg,#0b2e2a,#0a1f33 55%,#101a3a);
+  border:1px solid rgba(255,255,255,.16);border-radius:30px;
+  box-shadow:0 30px 64px rgba(4,20,24,.45), inset 0 1px 0 rgba(255,255,255,.22);
+  padding:22px 20px 26px}
+.lg-levelbar{color:#d9fbe8;font-size:1.12rem;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.lg-levelbar strong{color:#ffd98a}
+.lg-map{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+  border-radius:20px;padding:12px;backdrop-filter:blur(8px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), inset 0 -10px 22px rgba(0,0,0,.18)}
+.lg-lvl{min-height:44px;background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(226,240,255,.88));
+  border-color:rgba(255,255,255,.35);color:#173a2e;border-radius:12px;
+  box-shadow:0 3px 8px rgba(0,0,0,.28), inset 0 1px 0 #fff}
+.lg-lvl.lg-done{background:linear-gradient(180deg,#6ee7a8,#22c55e);border-color:#86efac;color:#052e16;
+  box-shadow:0 3px 10px rgba(34,197,94,.45), inset 0 1px 0 rgba(255,255,255,.65)}
+.lg-lvl.lg-cur{background:linear-gradient(180deg,#ffe08a,#f59e0b);border-color:#fde68a;color:#3a2200;
+  box-shadow:0 0 0 3px rgba(245,158,11,.40),0 8px 18px rgba(245,158,11,.50)}
+.lg-lvl.lg-lock{background:rgba(255,255,255,.10);color:rgba(203,225,255,.45);border-color:rgba(255,255,255,.12);box-shadow:none}
+.game-area .stat{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.22);border-bottom:3px solid rgba(52,211,153,.75);
+  backdrop-filter:blur(8px);box-shadow:0 14px 28px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.28)}
+.game-area .stat>div{color:#a7f3c9;text-shadow:0 0 16px rgba(52,211,153,.55)}
+.lg-gardenbar{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.20);color:#e6fff1;
+  backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 12px 26px rgba(0,0,0,.25)}
+.lg-gardenbar strong{color:#ffd98a}
+.lg-garden{filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.lg-garden-empty{color:rgba(214,245,226,.85)}
+.lg-stage{
+  background:
+    radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,.85), transparent 60%),
+    radial-gradient(2px 2px at 84% 12%, rgba(255,255,255,.75), transparent 60%),
+    radial-gradient(2px 2px at 68% 30%, rgba(255,233,168,.9), transparent 60%),
+    radial-gradient(2px 2px at 26% 42%, rgba(255,255,255,.6), transparent 60%),
+    radial-gradient(420px 260px at 15% 0%, rgba(110,231,168,.38), transparent 65%),
+    radial-gradient(460px 300px at 88% 8%, rgba(125,211,252,.30), transparent 65%),
+    radial-gradient(520px 340px at 50% 115%, rgba(245,166,35,.28), transparent 65%),
+    linear-gradient(180deg,#0d3b34,#0b2a3f 58%,#12204a);
+  border:1px solid rgba(255,255,255,.22);border-radius:28px;overflow:hidden;
+  box-shadow:0 28px 56px rgba(3,18,26,.50), inset 0 2px 0 rgba(255,255,255,.28), inset 0 -18px 36px rgba(0,0,0,.28)}
+.lg-stage::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 34%,transparent 68%,rgba(255,255,255,.07))}
+.lg-demo-banner{background:linear-gradient(180deg,#fff3c2,#ffd94d);border-color:#fff7d6;color:#5c3a00;
+  box-shadow:0 0 0 3px rgba(245,166,35,.35),0 14px 28px rgba(0,0,0,.35)}
+.lg-stars{color:#ffd94d;text-shadow:0 0 14px rgba(255,201,60,.75);font-size:1.5rem}
+.lg-plantwrap{min-height:196px;display:flex;align-items:center;justify-content:center}
+.lg-plantwrap::before{content:'';position:absolute;left:50%;top:50%;width:196px;height:196px;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.42),rgba(255,255,255,.10) 42%,rgba(110,231,168,.10) 68%,rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.38);
+  box-shadow:inset 0 10px 24px rgba(255,255,255,.22),inset 0 -22px 34px rgba(6,60,44,.38),0 22px 44px rgba(0,0,0,.35),0 0 44px rgba(52,211,153,.28)}
+.lg-plant{position:relative;filter:drop-shadow(0 16px 20px rgba(0,0,0,.45)) drop-shadow(0 0 22px rgba(110,231,168,.35))}
+.lg-plant-name{color:#eafff2;font-size:1.9rem;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.lg-stage-label{color:#a7f3c9;font-size:1.05rem;letter-spacing:.03em}
+.lg-hint{width:138px;height:138px;margin:14px auto 4px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;font-size:4.4rem;
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.50),rgba(255,255,255,.14) 44%,rgba(125,211,252,.12) 72%,rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.42);
+  box-shadow:inset 0 10px 22px rgba(255,255,255,.26),inset 0 -18px 30px rgba(8,47,73,.42),0 20px 40px rgba(0,0,0,.38),0 0 40px rgba(125,211,252,.30);
+  filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+.lg-slots{gap:8px;flex-wrap:nowrap;max-width:720px;margin-left:auto;margin-right:auto}
+.lg-tile{flex:1 1 0;min-width:0;max-width:58px;height:64px;border-radius:16px;
+  font-size:clamp(1.35rem,5.4vw,2.2rem);color:#173a2e;
+  background:linear-gradient(180deg,#ffffff,#dff5e4);border:2px solid rgba(255,255,255,.75);
+  box-shadow:0 10px 20px rgba(0,0,0,.32),inset 0 2px 0 #fff,inset 0 -6px 10px rgba(34,140,80,.18)}
+.lg-tile.lg-blank{background:linear-gradient(180deg,#fff3c2,#ffb02e);border-color:#ffe9a8;color:#8a5a00;
+  box-shadow:0 0 0 3px rgba(245,166,35,.30),0 12px 24px rgba(0,0,0,.34),inset 0 2px 0 rgba(255,255,255,.85)}
+.lg-tile.lg-filled{background:linear-gradient(180deg,#8ff5b2,#1fae57);border-color:#bbf7d0;color:#04331a;
+  box-shadow:0 0 20px rgba(52,211,153,.55),0 12px 24px rgba(0,0,0,.34),inset 0 2px 0 rgba(255,255,255,.75);
+  animation:lgpop .45s ease}
+.lg-tiles{gap:14px}
+.lg-choice{width:80px;height:80px;border-radius:24px;font-size:2.6rem;color:#fff;
+  border:1px solid rgba(255,255,255,.45);border-bottom:6px solid rgba(0,0,0,.28);
+  text-shadow:0 2px 8px rgba(0,0,0,.35);
+  box-shadow:0 16px 30px rgba(0,0,0,.40),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -12px 18px rgba(0,0,0,.20);
+  transition:transform .14s ease,box-shadow .14s ease,opacity .2s ease}
+.lg-choice:nth-child(5n+1){background:linear-gradient(180deg,#4ade80,#149a4c)}
+.lg-choice:nth-child(5n+2){background:linear-gradient(180deg,#38bdf8,#0369c9)}
+.lg-choice:nth-child(5n+3){background:linear-gradient(180deg,#c084fc,#7c2fd6)}
+.lg-choice:nth-child(5n+4){background:linear-gradient(180deg,#fb923c,#e85d04)}
+.lg-choice:nth-child(5n+5){background:linear-gradient(180deg,#f472b6,#d61c69)}
+.lg-choice:hover{transform:translateY(-4px) scale(1.04);
+  box-shadow:0 22px 38px rgba(0,0,0,.44),0 0 24px rgba(255,255,255,.22),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -12px 18px rgba(0,0,0,.20)}
+.lg-choice:active{transform:translateY(1px) scale(.97)}
+.lg-choice:focus-visible,.lg-lvl:focus-visible{outline:3px solid #ffd94d;outline-offset:3px}
+.lg-choice.lg-hintflash{background:linear-gradient(180deg,#ffe873,#f5a623);color:#5c3a00;
+  box-shadow:0 0 0 5px rgba(245,166,35,.60),0 0 34px rgba(255,201,60,.80),0 16px 30px rgba(0,0,0,.40)}
+.lg-choice.lg-wrong{background:linear-gradient(180deg,#fb7185,#c81e3a)}
+.lg-choice.lg-used{opacity:.20;filter:saturate(.35);transform:scale(.94);box-shadow:none}
+.lg-msg{color:#eafff2;font-size:1.22rem;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+.game-area .btn-row .btn{min-height:58px;border-radius:18px;font-size:1.05rem;
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07));color:#eafff2;
+  border:1px solid rgba(255,255,255,.34);backdrop-filter:blur(8px);
+  box-shadow:0 14px 28px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.35)}
+.game-area .btn-row .btn:hover{transform:translateY(-2px)}
+.game-area .overlay{border:1px solid rgba(255,217,138,.65);
+  box-shadow:inset 0 0 0 2px rgba(245,166,35,.45),inset 0 0 54px rgba(0,0,0,.55),0 30px 60px rgba(0,0,0,.55)}
+.game-area .overlay .btn{min-height:58px;border-radius:18px;
+  background:linear-gradient(180deg,#ffe08a,#f59e0b);color:#3a2200;border:1px solid #fff3c2;
+  box-shadow:0 16px 32px rgba(0,0,0,.42),inset 0 2px 0 rgba(255,255,255,.8)}
+@media (max-width:768px){
+  .game-area{padding:16px 12px 20px;border-radius:24px}
+  .lg-lvl{min-height:56px;font-size:.8rem}
+  .lg-stage{padding:20px 12px 24px;border-radius:24px}
+  .lg-plantwrap{min-height:168px}
+  .lg-plantwrap::before{width:168px;height:168px}
+  .lg-hint{width:118px;height:118px;font-size:3.8rem}
+  .lg-slots{gap:5px}
+  .lg-tile{height:58px;border-radius:13px}
+  .lg-tiles{gap:10px}
+  .lg-choice{width:68px;height:68px;border-radius:20px;font-size:2.3rem}
+  .game-area .stat{min-width:0;flex:1 1 0;padding:8px 6px}
+}
+@media (prefers-reduced-motion:reduce){
+  .lg-plant.lg-grow,.lg-tile.lg-blank,.lg-tile.lg-filled,.lg-choice.lg-hintflash,
+  .lg-choice.lg-wrong,.lg-lvl.lg-cur,.lg-fx-drop{animation:none!important}
+  .lg-choice,.lg-lvl,.lg-plant,.game-area .btn-row .btn{transition:none!important}
+  .lg-choice:hover,.lg-lvl:not(.lg-lock):hover,.game-area .btn-row .btn:hover{transform:none}
+}
+</style>
 </head>
 <body>
 
@@ -271,7 +399,7 @@
 
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
-<script src="../js/letter-garden.js?v=3"></script>
+<script src="../js/letter-garden.js?v=4"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
