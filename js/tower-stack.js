@@ -9,6 +9,16 @@
   var ctx = canvas.getContext('2d');
 
   var W = 420, H = 620, BH = 26, GROUND = 70;
+  // Wave 4 visual only: HiDPI backing store (DPR capped at 2) + reduced motion.
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var DPR = 1;
+  function fitCanvas() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+  }
+  fitCanvas();
+  window.addEventListener('resize', fitCanvas);
   var BASE_W = 300;
   var PERFECT_TOL = 6;
 
@@ -24,6 +34,7 @@
   var dustCursor = 0;
   for (var di0 = 0; di0 < 40; di0++) dusts.push({ x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1 });
   function spawnDust(x, y) {
+    if (REDUCED) return; // visual only
     for (var dn = 0; dn < 6; dn++) {
       var dp = dusts[dustCursor];
       dustCursor = (dustCursor + 1) % dusts.length;
@@ -96,9 +107,14 @@
   var overlay = document.getElementById('t-over');
   var overStats = document.getElementById('t-over-stats');
 
-  var PALETTE = [
-    ['#ffd9a0', '#f0a35e'], ['#ffc4b8', '#ee7f6d'], ['#e7c6ff', '#a678e8'],
-    ['#bfe3ff', '#5ea9ee'], ['#c9f2d8', '#58bd82'], ['#fff3b0', '#e8b93e']
+  // Wave 4 jewel glass: [light, mid, deep, glow] per block, cycled by index.
+  var JEWELS = [
+    ['#ffe9b0', '#f5a623', '#b45309', 'rgba(245,166,35,'],   // topaz
+    ['#ffc9d6', '#f43f6e', '#9d174d', 'rgba(244,63,110,'],   // ruby
+    ['#e9d5ff', '#a855f7', '#6b21a8', 'rgba(168,85,247,'],   // amethyst
+    ['#bae6fd', '#0ea5e9', '#075985', 'rgba(14,165,233,'],   // sapphire
+    ['#bbf7d0', '#10b981', '#065f46', 'rgba(16,185,129,'],   // emerald
+    ['#fef3c7', '#f59e0b', '#92400e', 'rgba(245,158,11,']    // amber
   ];
 
   function speed() { return 200 + (level - 1) * 48 + (campEff(camp) - 1) * 2; }
@@ -246,6 +262,8 @@
       var top = baseY - b.h;
       ctx.fillStyle = css(mix(colFar, colNear, night));
       ctx.fillRect(b.x, top, b.w, b.h);
+      ctx.fillStyle = 'rgba(150,235,255,' + (0.30 + night * 0.35).toFixed(3) + ')';
+      ctx.fillRect(b.x, top, b.w, 1.6); // glass rim light
       // little rooftop nub on some buildings
       if (hash1(seedBase + bi * 3.1) > 0.55) ctx.fillRect(b.x + b.w * 0.32, top - 5, b.w * 0.3, 5);
       if (winAlpha > 0.02) {
@@ -284,19 +302,21 @@
   // ---------- drawing ----------
 
   function skyColors() {
-    // Sky deepens as the tower climbs: day -> sunset -> night.
+    // Wave 4: sky deepens as the tower climbs: aurora dawn -> sunset -> night.
     var t = Math.min(1, placed / 40);
-    var top, bot;
+    var top, mid, bot;
     if (t < 0.5) {
       var k = t / 0.5;
-      top = mix([250, 246, 234], [255, 183, 140], k);
-      bot = mix([250, 246, 234], [255, 214, 170], k);
+      top = mix([43, 108, 216], [91, 75, 196], k);
+      mid = mix([94, 200, 240], [224, 101, 138], k);
+      bot = mix([253, 233, 200], [255, 178, 107], k);
     } else {
       var k2 = (t - 0.5) / 0.5;
-      top = mix([255, 183, 140], [38, 48, 92], k2);
-      bot = mix([255, 214, 170], [94, 74, 128], k2);
+      top = mix([91, 75, 196], [11, 16, 48], k2);
+      mid = mix([224, 101, 138], [42, 42, 114], k2);
+      bot = mix([255, 178, 107], [109, 74, 158], k2);
     }
-    return { top: css(top), bot: css(bot), night: t };
+    return { top: css(top), mid: css(mid), bot: css(bot), night: t };
   }
 
   function mix(a, b, k) {
@@ -325,174 +345,158 @@
   }
 
   function drawBlock(cx, w, topY, paletteIdx, alpha) {
-    // v3 premium materials: wood crate / concrete / glass / steel girder /
-    // brick / timber — seeded per block index, warm key light from upper left.
+    // Wave 4 premium glass jewel: faceted body, top face, diagonal shine,
+    // bright rim and coloured glow. Geometry (cx, w, topY, BH) unchanged.
     var a = alpha === undefined ? 1 : alpha;
-    var seed = paletteIdx;
-    var mat = ((paletteIdx % 6) + 6) % 6;
+    var jewel = JEWELS[((paletteIdx % 6) + 6) % 6];
     ctx.save();
     ctx.globalAlpha = a;
-    var x = cx - w / 2, y = topY, r = Math.min(5, BH / 2);
+    var x = cx - w / 2, y = topY, r = Math.min(7, BH / 2, w / 2);
 
-    // ---- soft cast shadow onto whatever is below ----
+    // coloured jewel glow / cast shadow
     ctx.save();
-    ctx.shadowColor = 'rgba(25,12,45,0.40)';
-    ctx.shadowBlur = 12;
-    ctx.shadowOffsetY = 4;
+    ctx.shadowColor = jewel[3] + '0.55)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 5;
     rr(x, y, w, BH, r);
-    ctx.fillStyle = '#6b5136';
+    ctx.fillStyle = jewel[2];
     ctx.fill();
     ctx.restore();
 
-    // ---- material body, clipped to the block shape ----
     ctx.save();
     rr(x, y, w, BH, r);
     ctx.clip();
-    var g, i2, j2;
-    if (mat === 0) {
-      // wood crate: plank seams, grain, frame, corner nails
-      g = ctx.createLinearGradient(0, y, 0, y + BH);
-      g.addColorStop(0, '#c98d4b'); g.addColorStop(0.5, '#a96f31'); g.addColorStop(1, '#845422');
-      ctx.fillStyle = g; ctx.fillRect(x, y, w, BH);
-      ctx.strokeStyle = 'rgba(70,40,10,0.35)'; ctx.lineWidth = 1;
-      for (i2 = 0; i2 < 5; i2++) {
-        var gy = y + 4 + hash1(seed * 7.3 + i2 * 3.7) * (BH - 8);
-        ctx.beginPath();
-        ctx.moveTo(x + 2, gy);
-        ctx.bezierCurveTo(x + w * 0.3, gy + 1.6, x + w * 0.7, gy - 1.6, x + w - 2, gy);
-        ctx.stroke();
-      }
-      ctx.fillStyle = 'rgba(60,32,6,0.5)';
-      ctx.fillRect(x, y + BH / 2 - 0.75, w, 1.5);
-      ctx.strokeStyle = 'rgba(62,36,8,0.85)'; ctx.lineWidth = 3;
-      ctx.strokeRect(x + 1.5, y + 1.5, w - 3, BH - 3);
-      ctx.fillStyle = '#3d2c17';
-      var nx = [x + 5, x + w - 5], ny = [y + 5, y + BH - 5];
-      for (i2 = 0; i2 < 2; i2++) for (j2 = 0; j2 < 2; j2++) {
-        ctx.beginPath(); ctx.arc(nx[i2], ny[j2], 1.5, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (mat === 1) {
-      // concrete: speckle, formwork seam, beveled top
-      g = ctx.createLinearGradient(0, y, 0, y + BH);
-      g.addColorStop(0, '#d6d4cf'); g.addColorStop(0.55, '#b3b0a9'); g.addColorStop(1, '#8f8c85');
-      ctx.fillStyle = g; ctx.fillRect(x, y, w, BH);
-      for (i2 = 0; i2 < 26; i2++) {
-        var sx2 = x + hash1(seed * 13.1 + i2 * 7.7) * w;
-        var sy2 = y + hash1(seed * 5.9 + i2 * 11.3) * BH;
-        ctx.fillStyle = hash1(seed + i2 * 3.3) > 0.5 ? 'rgba(70,68,62,0.35)' : 'rgba(255,255,255,0.30)';
-        ctx.fillRect(sx2, sy2, 1.6, 1.6);
-      }
-      ctx.fillStyle = 'rgba(90,88,82,0.35)';
-      ctx.fillRect(x + w * (0.3 + hash1(seed * 3.1) * 0.4), y + 2, 1.2, BH - 4);
-      ctx.fillStyle = 'rgba(255,255,255,0.5)';
-      ctx.fillRect(x, y, w, 2);
-    } else if (mat === 2) {
-      // glass: translucent cyan, diagonal shine, bright frame
-      g = ctx.createLinearGradient(0, y, 0, y + BH);
-      g.addColorStop(0, 'rgba(178,232,248,0.88)'); g.addColorStop(0.55, 'rgba(110,196,226,0.82)'); g.addColorStop(1, 'rgba(64,152,196,0.88)');
-      ctx.fillStyle = g; ctx.fillRect(x, y, w, BH);
-      ctx.save();
+    var g = ctx.createLinearGradient(0, y, 0, y + BH);
+    g.addColorStop(0, jewel[0]);
+    g.addColorStop(0.38, jewel[1]);
+    g.addColorStop(1, jewel[2]);
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, BH);
+    // faceted top face
+    ctx.beginPath();
+    ctx.moveTo(x, y + 8);
+    ctx.lineTo(x + Math.min(14, w * 0.18), y);
+    ctx.lineTo(x + w - Math.min(14, w * 0.18), y);
+    ctx.lineTo(x + w, y + 8);
+    ctx.lineTo(x + w, y + 11);
+    ctx.lineTo(x, y + 11);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,0.38)';
+    ctx.fill();
+    // diagonal glass shine (seeded so each block differs)
+    var shineX = x + w * (0.18 + hash1(paletteIdx * 3.7) * 0.3);
+    ctx.beginPath();
+    ctx.moveTo(shineX, y + BH);
+    ctx.lineTo(shineX + w * 0.16, y);
+    ctx.lineTo(shineX + w * 0.30, y);
+    ctx.lineTo(shineX + w * 0.14, y + BH);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,0.30)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(shineX + w * 0.34, y + BH);
+    ctx.lineTo(shineX + w * 0.46, y);
+    ctx.lineTo(shineX + w * 0.52, y);
+    ctx.lineTo(shineX + w * 0.40, y + BH);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fill();
+    // facet seams
+    if (w > 56) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(x + w * 0.16, y + BH); ctx.lineTo(x + w * 0.42, y); ctx.lineTo(x + w * 0.60, y); ctx.lineTo(x + w * 0.34, y + BH);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(255,255,255,0.40)';
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(x + w * 0.52, y + BH); ctx.lineTo(x + w * 0.78, y); ctx.lineTo(x + w * 0.86, y); ctx.lineTo(x + w * 0.60, y + BH);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(255,255,255,0.20)';
-      ctx.fill();
-      ctx.restore();
-      ctx.strokeStyle = 'rgba(224,246,255,0.95)'; ctx.lineWidth = 1.6;
-      ctx.strokeRect(x + 1, y + 1, w - 2, BH - 2);
-    } else if (mat === 3) {
-      // steel girder: inset panel, rivets, brushed highlight
-      g = ctx.createLinearGradient(0, y, 0, y + BH);
-      g.addColorStop(0, '#93a7bb'); g.addColorStop(0.5, '#677b90'); g.addColorStop(1, '#47596c');
-      ctx.fillStyle = g; ctx.fillRect(x, y, w, BH);
-      ctx.fillStyle = 'rgba(28,40,54,0.35)';
-      ctx.fillRect(x + 7, y + 5, Math.max(0, w - 14), BH - 10);
-      ctx.fillStyle = 'rgba(255,255,255,0.20)';
-      ctx.fillRect(x + 7, y + 5, Math.max(0, w - 14), 1.4);
-      ctx.fillStyle = '#2c3a49';
-      var riv = Math.max(2, Math.floor(w / 26));
-      for (i2 = 0; i2 <= riv; i2++) {
-        var rxv = riv === 0 ? x + w / 2 : x + 6 + (w - 12) * (i2 / riv);
-        ctx.beginPath(); ctx.arc(rxv, y + 4.6, 1.6, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(rxv, y + BH - 4.6, 1.6, 0, Math.PI * 2); ctx.fill();
-      }
-    } else if (mat === 4) {
-      // brick: two courses, offset mortar joints, speckle
-      g = ctx.createLinearGradient(0, y, 0, y + BH);
-      g.addColorStop(0, '#c96a4a'); g.addColorStop(1, '#9c4630');
-      ctx.fillStyle = g; ctx.fillRect(x, y, w, BH);
-      ctx.strokeStyle = 'rgba(238,220,200,0.55)'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(x, y + BH / 2); ctx.lineTo(x + w, y + BH / 2); ctx.stroke();
-      var bw2 = 30;
-      for (var course = 0; course < 2; course++) {
-        var off = (course === 0 ? hash1(seed * 3.7) * 14 : hash1(seed * 3.7) * 14 + bw2 / 2);
-        ctx.beginPath();
-        for (var jx = x - off + bw2; jx < x + w - 3; jx += bw2) {
-          ctx.moveTo(jx, y + course * BH / 2 + 1.5);
-          ctx.lineTo(jx, y + (course + 1) * BH / 2 - 1.5);
-        }
-        ctx.stroke();
-      }
-      for (i2 = 0; i2 < 14; i2++) {
-        ctx.fillStyle = 'rgba(60,22,12,0.22)';
-        ctx.fillRect(x + hash1(seed * 9.4 + i2 * 6.1) * w, y + hash1(seed * 4.3 + i2 * 8.9) * BH, 1.8, 1.4);
-      }
-    } else {
-      // timber planks: vertical boards, knots, grain
-      g = ctx.createLinearGradient(0, y, 0, y + BH);
-      g.addColorStop(0, '#a87c42'); g.addColorStop(1, '#77501f');
-      ctx.fillStyle = g; ctx.fillRect(x, y, w, BH);
-      ctx.fillStyle = 'rgba(52,30,6,0.55)';
-      for (var px = x + 16 + hash1(seed * 2.9) * 6; px < x + w - 4; px += 19) ctx.fillRect(px, y, 1.6, BH);
-      for (i2 = 0; i2 < 2; i2++) {
-        var kx = x + 8 + hash1(seed * 11.7 + i2 * 23.3) * Math.max(4, w - 16);
-        var ky = y + 6 + hash1(seed * 6.3 + i2 * 17.9) * (BH - 12);
-        ctx.strokeStyle = 'rgba(52,30,6,0.6)'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.ellipse(kx, ky, 2.6, 1.7, 0, 0, Math.PI * 2); ctx.stroke();
-      }
-      ctx.strokeStyle = 'rgba(52,30,6,0.25)';
-      for (i2 = 0; i2 < 4; i2++) {
-        var ty = y + 4 + hash1(seed * 8.8 + i2 * 5.1) * (BH - 8);
-        ctx.beginPath(); ctx.moveTo(x + 2, ty); ctx.lineTo(x + w - 2, ty + 1.5); ctx.stroke();
+      for (var fx = x + 42; fx < x + w - 18; fx += 42) { ctx.moveTo(fx, y + 11); ctx.lineTo(fx - 7, y + BH); }
+      ctx.stroke();
+    }
+    // gem studs along the centre
+    if (w > 76) {
+      var studs = Math.max(2, Math.floor(w / 52));
+      for (var si = 0; si < studs; si++) {
+        var sxp = x + w * (si + 0.5) / studs, syp = y + BH * 0.66;
+        ctx.save();
+        ctx.translate(sxp, syp);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.fillRect(-2.6, -2.6, 5.2, 5.2);
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.fillRect(-1.2, -1.2, 2.4, 2.4);
+        ctx.restore();
       }
     }
-
-    // ---- warm key light (sun side, upper left) + cool right shade ----
+    // left key light + right shade + bottom occlusion
     var kg = ctx.createLinearGradient(x, 0, x + w, 0);
-    kg.addColorStop(0, 'rgba(255,226,170,0.20)');
-    kg.addColorStop(0.38, 'rgba(255,226,170,0)');
-    kg.addColorStop(0.82, 'rgba(16,20,44,0.10)');
-    kg.addColorStop(1, 'rgba(16,20,44,0.26)');
-    ctx.fillStyle = kg; ctx.fillRect(x, y, w, BH);
-    // top edge light + bottom contact occlusion
-    var tg2 = ctx.createLinearGradient(0, y, 0, y + 7);
-    tg2.addColorStop(0, 'rgba(255,244,214,0.5)'); tg2.addColorStop(1, 'rgba(255,244,214,0)');
-    ctx.fillStyle = tg2; ctx.fillRect(x, y, w, 7);
-    var bg2 = ctx.createLinearGradient(0, y + BH * 0.62, 0, y + BH);
-    bg2.addColorStop(0, 'rgba(10,8,24,0)'); bg2.addColorStop(1, 'rgba(10,8,24,0.26)');
-    ctx.fillStyle = bg2; ctx.fillRect(x, y + BH * 0.62, w, BH * 0.38);
+    kg.addColorStop(0, 'rgba(255,255,255,0.28)');
+    kg.addColorStop(0.35, 'rgba(255,255,255,0)');
+    kg.addColorStop(1, 'rgba(10,8,40,0.30)');
+    ctx.fillStyle = kg;
+    ctx.fillRect(x, y, w, BH);
+    var bg2 = ctx.createLinearGradient(0, y + BH * 0.6, 0, y + BH);
+    bg2.addColorStop(0, 'rgba(10,8,40,0)');
+    bg2.addColorStop(1, 'rgba(10,8,40,0.28)');
+    ctx.fillStyle = bg2;
+    ctx.fillRect(x, y + BH * 0.6, w, BH * 0.4);
     ctx.restore();
 
-    // ---- beveled edge ----
+    // bright glass rim + deep outline for contrast
+    rr(x + 0.75, y + 0.75, Math.max(0, w - 1.5), BH - 1.5, r);
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
     rr(x, y, w, BH, r);
-    ctx.strokeStyle = 'rgba(24,16,38,0.45)';
+    ctx.strokeStyle = 'rgba(12,10,38,0.55)';
     ctx.lineWidth = 1.4;
     ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.fillRect(x + r, y + 1, Math.max(0, w - r * 2), 1.8);
     ctx.restore();
   }
 
   function draw(dt) {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); // HiDPI, logical coords unchanged
+    var vt = REDUCED ? 0 : time; // decorative clock (gameplay timing untouched)
     var sky = skyColors();
     var g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, sky.top);
+    g.addColorStop(0.55, sky.mid);
     g.addColorStop(1, sky.bot);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
+
+    // Wave 4 aurora ribbons + glass bokeh orbs
+    ctx.save();
+    var auroraCols = ['rgba(45,255,205,', 'rgba(150,110,255,', 'rgba(255,110,200,'];
+    for (var ai = 0; ai < 3; ai++) {
+      ctx.beginPath();
+      for (var ax = -10; ax <= W + 10; ax += 14) {
+        var ay = 58 + ai * 44 + Math.sin(ax * 0.016 + vt * 0.35 + ai * 1.7) * 20;
+        if (ax === -10) ctx.moveTo(ax, ay); else ctx.lineTo(ax, ay);
+      }
+      for (var ax2 = W + 10; ax2 >= -10; ax2 -= 14) {
+        var ay2 = 96 + ai * 44 + Math.sin(ax2 * 0.016 + vt * 0.35 + ai * 1.7) * 20;
+        ctx.lineTo(ax2, ay2);
+      }
+      ctx.closePath();
+      var ag = ctx.createLinearGradient(0, 30 + ai * 44, 0, 130 + ai * 44);
+      ag.addColorStop(0, auroraCols[ai] + (0.16 + sky.night * 0.22).toFixed(3) + ')');
+      ag.addColorStop(1, auroraCols[ai] + '0)');
+      ctx.fillStyle = ag;
+      ctx.fill();
+    }
+    for (var oi = 0; oi < 14; oi++) {
+      var ox = hash1(oi * 7.9) * W, oy = hash1(oi * 3.3) * H * 0.72;
+      var orad = 5 + hash1(oi * 5.1) * 15;
+      var og = ctx.createRadialGradient(ox, oy, 0, ox, oy, orad);
+      og.addColorStop(0, 'rgba(255,255,255,0.20)');
+      og.addColorStop(0.75, 'rgba(255,255,255,0.05)');
+      og.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = og;
+      ctx.beginPath(); ctx.arc(ox, oy, orad, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(ox, oy, orad * 0.92, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
 
     // soft sun glow (day) fading as night falls
     var sun = ctx.createRadialGradient(W * 0.5, H * 0.30, 8, W * 0.5, H * 0.30, W * 0.8);
@@ -521,7 +525,7 @@
     ctx.save();
     for (var ci = 0; ci < 3; ci++) {
       var cww = 100 + ci * 34;
-      var cx = ((ci * 179 + time * (7 + ci * 4)) % (W + 260)) - 130;
+      var cx = ((ci * 179 + vt * (7 + ci * 4)) % (W + 260)) - 130;
       var cy = 64 + ci * 48;
       var cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, cww / 2);
       cg.addColorStop(0, 'rgba(255,255,255,0.5)');
@@ -534,7 +538,7 @@
     ctx.restore();
 
     // Round 1: shooting star every ~12s (thin pastel streak across upper sky)
-    if (time > nextMeteor) {
+    if (!REDUCED && time > nextMeteor) {
       nextMeteor = time + 10 + Math.random() * 6;
       meteor = { x: W * 0.15 + Math.random() * W * 0.6, y: 36 + Math.random() * 90, life: 1 };
     }
@@ -593,7 +597,7 @@
       ctx.fillStyle = '#fff';
       for (var s = 0; s < 50; s++) {
         var sx = (s * 97.3) % W, sy = (s * 57.7) % (H * 0.6);
-        var tw = 0.5 + 0.5 * Math.sin(time * 3 + s);
+        var tw = 0.5 + 0.5 * Math.sin(vt * 3 + s);
         ctx.globalAlpha = 0.25 + 0.55 * tw * Math.min(1, (sky.night - 0.45) * 3);
         ctx.fillRect(sx, sy, 2, 2);
       }
@@ -602,18 +606,18 @@
 
     // v3: layered city skyline against the sky (lit windows grow with night)
     var skyBase = H - GROUND + BH + 8;
-    drawSkylineLayer(SKY_FAR, skyBase, [203, 186, 205], [26, 28, 62], sky.night, Math.max(0, (sky.night - 0.18)) * 0.85, 11.3);
-    drawSkylineLayer(SKY_NEAR, skyBase, [168, 148, 178], [15, 16, 40], sky.night, Math.max(0, (sky.night - 0.1)) * 1.0, 47.9);
+    drawSkylineLayer(SKY_FAR, skyBase, [116, 140, 214], [30, 34, 82], sky.night, Math.max(0, (sky.night - 0.18)) * 0.85, 11.3);
+    drawSkylineLayer(SKY_NEAR, skyBase, [66, 78, 152], [13, 15, 44], sky.night, Math.max(0, (sky.night - 0.1)) * 1.0, 47.9);
 
     // ground (glossy soil band)
     var gg = ctx.createLinearGradient(0, H - GROUND + BH, 0, H);
-    gg.addColorStop(0, 'rgba(112,78,36,0.6)');
-    gg.addColorStop(0.12, 'rgba(150,108,52,0.55)');
-    gg.addColorStop(1, 'rgba(80,54,24,0.45)');
+    gg.addColorStop(0, 'rgba(24,32,78,0.92)');
+    gg.addColorStop(0.12, 'rgba(38,52,112,0.92)');
+    gg.addColorStop(1, 'rgba(10,12,38,0.96)');
     ctx.fillStyle = gg;
     ctx.fillRect(0, H - GROUND + BH, W, GROUND - BH);
-    ctx.fillStyle = 'rgba(255,235,200,0.35)';
-    ctx.fillRect(0, H - GROUND + BH, W, 3);
+    ctx.fillStyle = 'rgba(94,234,212,0.85)';
+    ctx.fillRect(0, H - GROUND + BH, W, 3); // neon glass edge
 
     // Round 1: warm glow ellipse under the tower base
     var tgw = ctx.createRadialGradient(W / 2, H - GROUND + BH, 4, W / 2, H - GROUND + BH, 210);
@@ -645,7 +649,7 @@
         ctx.shadowBlur = 10;
         ctx.shadowOffsetY = 3;
         var pg = ctx.createLinearGradient(0, padY, 0, padY + 12);
-        pg.addColorStop(0, '#c7c4bd'); pg.addColorStop(1, '#83807a');
+        pg.addColorStop(0, '#67e8f9'); pg.addColorStop(0.5, '#0ea5b7'); pg.addColorStop(1, '#155e75');
         rr(W / 2 - BASE_W / 2 - 20, padY, BASE_W + 40, 12, 3);
         ctx.fillStyle = pg;
         ctx.fill();
@@ -664,22 +668,22 @@
 
     // v3: site crane silhouette — mast, truss jib, blinking beacon
     ctx.save();
-    ctx.fillStyle = 'rgba(34,30,54,0.88)';
+    ctx.fillStyle = 'rgba(13,17,46,0.94)';
     ctx.fillRect(W - 27, 26, 13, H - GROUND + BH - 26);            // mast
     ctx.fillRect(4, 12, W - 10, 11);                                 // jib
     ctx.fillRect(4, 12, 34, 17);                                     // counterweight block
-    ctx.strokeStyle = 'rgba(34,30,54,0.55)';
+    ctx.strokeStyle = 'rgba(13,17,46,0.60)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     for (var tx = 12; tx < W - 34; tx += 22) { ctx.moveTo(tx, 23); ctx.lineTo(tx + 11, 12); }
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(34,30,54,0.7)';
+    ctx.strokeStyle = 'rgba(13,17,46,0.75)';
     ctx.beginPath();
     for (var mx2 = 0; mx2 < 5; mx2++) { var myy = 44 + mx2 * 96; ctx.moveTo(W - 27, myy); ctx.lineTo(W - 14, myy + 44); }
     ctx.stroke();
     ctx.fillStyle = 'rgba(255,214,140,0.5)';
     ctx.fillRect(4, 10.5, W - 10, 1.6);                              // jib rim light
-    if (Math.sin(time * 2.4) > 0.2) {                                // beacon
+    if (REDUCED || Math.sin(vt * 2.4) > 0.2) {                                // beacon
       ctx.save();
       ctx.shadowColor = 'rgba(255,80,60,0.95)';
       ctx.shadowBlur = 12;
@@ -695,13 +699,13 @@
       var my = screenY(blocks.length);
       // v3: hoist cable + trolley from the jib down to the block
       ctx.save();
-      ctx.strokeStyle = 'rgba(30,26,48,0.85)';
+      ctx.strokeStyle = 'rgba(16,20,52,0.9)';
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(rx, 23); ctx.lineTo(rx, my - 5); ctx.stroke();
       ctx.strokeStyle = 'rgba(255,255,255,0.35)';
       ctx.lineWidth = 0.8;
       ctx.beginPath(); ctx.moveTo(rx - 0.8, 23); ctx.lineTo(rx - 0.8, my - 5); ctx.stroke();
-      ctx.fillStyle = '#2b2742';
+      ctx.fillStyle = '#141a3d';
       ctx.fillRect(rx - 9, 19, 18, 8);
       ctx.fillStyle = '#F5A623';
       ctx.fillRect(rx - 9, 24.5, 18, 2.5);
@@ -713,16 +717,34 @@
       ctx.ellipse(rx, my + BH + 2, mover.w * 0.46, 4.5, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      // guide shimmer under the mover
+      // guide shimmer + alignment guides under the mover (visual only)
+      var prevB = blocks[blocks.length - 1];
+      var aligned = Math.abs(rx - prevB.x) <= PERFECT_TOL;
       ctx.save();
-      ctx.globalAlpha = 0.25;
-      ctx.fillStyle = '#b3541e';
+      ctx.globalAlpha = aligned ? 0.95 : 0.45;
+      ctx.fillStyle = aligned ? '#2dffc4' : '#ffffff';
       ctx.fillRect(rx - mover.w / 2, my + BH, mover.w, 3);
+      ctx.strokeStyle = aligned ? 'rgba(45,255,196,0.95)' : 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(rx - mover.w / 2, my + BH + 3); ctx.lineTo(rx - mover.w / 2, my + BH + 24);
+      ctx.moveTo(rx + mover.w / 2, my + BH + 3); ctx.lineTo(rx + mover.w / 2, my + BH + 24);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (aligned) {
+        ctx.shadowColor = 'rgba(45,255,196,0.9)';
+        ctx.shadowBlur = 18 + (REDUCED ? 0 : 6 * Math.sin(vt * 8));
+        rr(rx - mover.w / 2 - 2, my - 2, mover.w + 4, BH + 4, 8);
+        ctx.strokeStyle = 'rgba(45,255,196,0.95)';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      }
       ctx.restore();
       drawBlock(rx, mover.w, my, blocks.length);
       // v3: hook block gripping the mover's top edge
       ctx.save();
-      ctx.fillStyle = '#2b2742';
+      ctx.fillStyle = '#141a3d';
       ctx.fillRect(rx - 6, my - 6, 12, 7);
       ctx.fillStyle = '#F5A623';
       ctx.fillRect(rx - 6, my - 2.4, 12, 2);
@@ -730,8 +752,9 @@
       // wind hint arrows at level 3+
       if (windAmp() > 0 && state === 'playing') {
         ctx.save();
-        ctx.globalAlpha = 0.5 + 0.3 * Math.sin(time * 4);
-        ctx.fillStyle = '#7a4a1e';
+        ctx.globalAlpha = 0.5 + 0.3 * Math.sin(vt * 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(10,10,40,0.8)'; ctx.shadowBlur = 6;
         ctx.font = '600 16px "Barlow Condensed", Nunito, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('~ wind ~', W / 2, my - 12);
@@ -765,11 +788,17 @@
       dpu.x += dpu.vx * dt;
       dpu.y += dpu.vy * dt;
       dpu.vy += 120 * dt;
-      var da = Math.max(0, dpu.life / dpu.max) * 0.5;
-      ctx.fillStyle = 'rgba(255,242,224,' + da.toFixed(3) + ')';
-      ctx.beginPath();
-      ctx.arc(dpu.x, dpu.y, 3 + 4 * (1 - da * 2), 0, Math.PI * 2);
-      ctx.fill();
+      var da = Math.max(0, dpu.life / dpu.max);
+      ctx.save();
+      ctx.globalAlpha = da;
+      ctx.translate(dpu.x, dpu.y);
+      ctx.rotate(Math.PI / 4 + du);
+      var ds = 2.5 + 3.5 * (1 - da);
+      ctx.fillStyle = JEWELS[du % 6][0];
+      ctx.shadowColor = JEWELS[du % 6][3] + '0.9)';
+      ctx.shadowBlur = 8;
+      ctx.fillRect(-ds / 2, -ds / 2, ds, ds);
+      ctx.restore();
     }
     ctx.restore();
 
@@ -804,7 +833,22 @@
         ctx.fillStyle = pglow;
         ctx.fillRect(W / 2 - 90, pp.y - 98, 180, 180);
       }
-      ctx.fillStyle = pp.color === '#0EA5A4' ? '#0b7c78' : pp.color;
+      var pfs = 27;
+      ctx.font = '600 ' + pfs + 'px "Barlow Condensed", Nunito, sans-serif';
+      var tw = ctx.measureText(pp.text).width;
+      if (tw > W - 72) { pfs = Math.max(15, Math.floor(27 * (W - 72) / tw)); ctx.font = '600 ' + pfs + 'px "Barlow Condensed", Nunito, sans-serif'; tw = ctx.measureText(pp.text).width; }
+      ctx.save();
+      ctx.shadowColor = 'rgba(8,8,36,0.45)';
+      ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+      rr(W / 2 - tw / 2 - 16, pp.y - 27, tw + 32, 38, 19);
+      ctx.fillStyle = pp.color === '#0EA5A4' ? 'rgba(6,95,80,0.88)' : 'rgba(76,29,120,0.88)';
+      ctx.fill();
+      ctx.restore();
+      rr(W / 2 - tw / 2 - 16, pp.y - 27, tw + 32, 38, 19);
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
       ctx.fillText(pp.text, W / 2, pp.y);
     }
     ctx.restore();
@@ -812,14 +856,26 @@
     // ready prompt
     if (state === 'ready') {
       ctx.save();
-      ctx.globalAlpha = 0.85 + 0.15 * Math.sin(time * 3);
+      ctx.globalAlpha = 0.85 + 0.15 * Math.sin(vt * 3);
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#5b3a1a';
-      ctx.font = '600 25px "Barlow Condensed", Nunito, sans-serif';
-      ctx.fillText('Tap, click, or press Space to drop', W / 2, H * 0.42);
+      ctx.save();
+      ctx.shadowColor = 'rgba(8,8,36,0.5)';
+      ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+      rr(16, H * 0.42 - 42, W - 32, 84, 20);
+      ctx.fillStyle = 'rgba(13,18,52,0.82)';
+      ctx.fill();
+      ctx.restore();
+      rr(16, H * 0.42 - 42, W - 32, 84, 20);
+      ctx.strokeStyle = 'rgba(150,235,255,0.6)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 23px "Barlow Condensed", Nunito, sans-serif';
+      ctx.fillText('Tap, click, or press Space to drop', W / 2, H * 0.42 - 4);
       ctx.font = '700 15px Nunito, sans-serif';
-      ctx.globalAlpha = 0.7;
-      ctx.fillText('Line each block up — overhang gets sliced off', W / 2, H * 0.42 + 26);
+      ctx.globalAlpha = 0.88;
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillText('Line each block up — overhang gets sliced off', W / 2, H * 0.42 + 24);
       ctx.restore();
     }
   }
