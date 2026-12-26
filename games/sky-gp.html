@@ -33,6 +33,8 @@
   #ag-boostfill{height:100%;width:100%;background:linear-gradient(90deg,#38bdf8,#fb923c);border-radius:99px}
   #ag-minimap{position:absolute;right:10px;bottom:10px;width:132px;height:132px;background:rgba(8,13,22,.6);border:1px solid rgba(255,255,255,.14);border-radius:12px;z-index:4;pointer-events:none}
   #ag-pause-btn{position:absolute;top:64px;right:10px;z-index:6;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(8,13,22,.6);color:#fff;font-size:1rem;font-weight:900;cursor:pointer;display:none}
+  #ag-quality-btn{position:absolute;top:64px;left:10px;z-index:8;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(8,13,22,.6);color:#fff;font-size:.8rem;font-weight:900;cursor:pointer}
+  #ag-toast{max-width:calc(100% - 124px);overflow:hidden;text-overflow:ellipsis}
   .ag-touch{position:absolute;bottom:12px;z-index:5;display:none;gap:10px}
   #ag-touch-l{left:12px}#ag-touch-r{right:12px;bottom:150px}
   .ag-tbtn{width:66px;height:66px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(8,13,22,.55);color:#fff;font-size:1.5rem;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center}
@@ -260,7 +262,7 @@
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
 <script src="../js/three.min.js"></script>
-<script src="../js/sky-gp.js?v=5"></script>
+<script src="../js/sky-gp.js?v=6"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
