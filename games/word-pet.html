@@ -112,6 +112,90 @@
   .game-area .overlay h2{font-family:"Barlow Condensed",Nunito,sans-serif;font-weight:700;
     font-size:2.3rem;letter-spacing:.05em;color:#ffd98a}
   .game-area .overlay p{color:rgba(231,238,255,.92);font-size:1.02rem}
+
+  /* ===== Wave 4 premium glass-jewel (visual only) ===== */
+  .game-area{position:relative}
+  .wp-stage{background:
+    radial-gradient(560px 300px at 12% -6%,rgba(45,212,191,.5),transparent 62%),
+    radial-gradient(620px 340px at 92% 0%,rgba(167,139,250,.48),transparent 62%),
+    radial-gradient(700px 420px at 50% 115%,rgba(251,191,36,.34),transparent 65%),
+    linear-gradient(165deg,#0b2a3d 0%,#123a4d 42%,#173a35 78%,#0d2b26 100%);
+    border:1px solid rgba(255,255,255,.28);border-radius:30px;
+    box-shadow:0 30px 64px rgba(4,20,28,.5),inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 60px rgba(45,212,191,.12)}
+  .wp-stars{color:#fde68a;text-shadow:0 0 14px rgba(251,191,36,.85);font-size:1.55rem}
+  .wp-scene{border-radius:24px;border:1px solid rgba(255,255,255,.55);
+    background:linear-gradient(180deg,#7dd3fc 0%,#bae6fd 34%,#d9f99d 78%,#86efac 100%);
+    box-shadow:inset 0 2px 0 #fff,inset 0 -26px 40px rgba(22,101,52,.28),0 18px 38px rgba(0,0,0,.35),0 0 0 6px rgba(255,255,255,.12)}
+  .wp-petbar{color:#ecfeff}
+  .wp-petbar .wp-stagepill{background:linear-gradient(180deg,#fde68a,#f59e0b 60%,#d97706);color:#451a03;
+    border:1px solid rgba(255,255,255,.7);padding:6px 18px;box-shadow:0 8px 18px rgba(217,119,6,.45),inset 0 2px 0 rgba(255,255,255,.8)}
+  .wp-petslabel{color:#ccfbf1;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem}
+  .wp-pet{background:linear-gradient(165deg,rgba(255,255,255,.28),rgba(255,255,255,.1));backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.45);border-radius:18px;min-width:70px;padding:9px 10px 7px;
+    box-shadow:0 12px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.65)}
+  .wp-pet span{font-size:2rem;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+  .wp-pet small{color:#ecfeff}
+  .wp-pet.wp-pet-lock{opacity:.5}
+  .wp-pet.wp-pet-lock small{color:#cbd5e1}
+  .wp-hintrow{gap:18px;margin-top:18px}
+  .wp-hint{width:104px;height:104px;display:flex;align-items:center;justify-content:center;border-radius:50%;flex:0 0 auto;
+    background:radial-gradient(circle at 32% 26%,#fff 0%,#fef9c3 34%,#fde68a 62%,#f59e0b 115%);
+    border:2px solid rgba(255,255,255,.85);font-size:3.6rem;
+    box-shadow:0 16px 34px rgba(0,0,0,.38),0 0 34px rgba(251,191,36,.55),inset 0 -12px 22px rgba(217,119,6,.35),inset 0 3px 0 #fff;
+    animation:wphintbob 3.2s ease-in-out infinite}
+  @keyframes wphintbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .wp-hintlabel{color:#ecfeff;font-size:1.08rem;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+  .wp-word{gap:9px}
+  .wp-tile{width:54px;height:64px;border-radius:16px;color:#a7f3d0;
+    background:linear-gradient(165deg,rgba(255,255,255,.3),rgba(255,255,255,.08));backdrop-filter:blur(6px);
+    border:2px dashed rgba(167,243,208,.65);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -10px 18px rgba(0,0,0,.18),0 10px 20px rgba(0,0,0,.3)}
+  .wp-tile.wp-slot{color:rgba(204,251,241,.75)}
+  .wp-tile.wp-filled{color:#052e16;border:2px solid rgba(255,255,255,.85);
+    background:linear-gradient(180deg,#bbf7d0,#4ade80 55%,#16a34a);
+    box-shadow:0 12px 26px rgba(22,163,74,.55),0 0 22px rgba(74,222,128,.65),inset 0 2px 0 #fff,inset 0 -8px 14px rgba(5,46,22,.28)}
+  .wp-tiles{gap:12px;margin-top:20px}
+  .wp-choice{width:66px;height:66px;min-width:56px;min-height:56px;border-radius:19px;font-size:2.15rem;
+    border:1px solid rgba(255,255,255,.75);text-shadow:0 2px 4px rgba(0,0,0,.35);
+    transition:transform .15s ease,box-shadow .15s ease,opacity .15s ease;
+    box-shadow:0 14px 28px rgba(0,0,0,.4),inset 0 3px 0 rgba(255,255,255,.75),inset 0 -10px 16px rgba(0,0,0,.28)}
+  .wp-choice:nth-child(6n+1){background:linear-gradient(180deg,#fcd34d,#f59e0b 58%,#b45309)}
+  .wp-choice:nth-child(6n+2){background:linear-gradient(180deg,#f9a8d4,#ec4899 58%,#be185d)}
+  .wp-choice:nth-child(6n+3){background:linear-gradient(180deg,#67e8f9,#06b6d4 58%,#0e7490)}
+  .wp-choice:nth-child(6n+4){background:linear-gradient(180deg,#c4b5fd,#8b5cf6 58%,#6d28d9)}
+  .wp-choice:nth-child(6n+5){background:linear-gradient(180deg,#86efac,#22c55e 58%,#15803d)}
+  .wp-choice:nth-child(6n+6){background:linear-gradient(180deg,#fca5a5,#ef4444 58%,#b91c1c)}
+  .wp-choice:hover:not(:disabled){transform:translateY(-5px) scale(1.05)}
+  .wp-choice:active:not(:disabled){transform:translateY(1px) scale(.97)}
+  .wp-choice:focus-visible,.wp-hint-btn:focus-visible,.wp-lvl:focus-visible{outline:3px solid #fde68a;outline-offset:3px}
+  .wp-choice.wp-wrong{background:linear-gradient(180deg,#fca5a5,#dc2626 60%,#7f1d1d)}
+  .wp-hint-btn{min-height:56px;padding:12px 30px;border:1px solid rgba(255,255,255,.8);
+    background:linear-gradient(180deg,#fef08a,#facc15 58%,#ca8a04);color:#422006;
+    box-shadow:0 14px 28px rgba(202,138,4,.5),inset 0 2px 0 #fff,inset 0 -8px 14px rgba(66,32,6,.25)}
+  .wp-msg{color:#ecfeff;font-size:1.18rem;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  .wp-levelbar{color:#0f3d33}
+  .wp-lvl{min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.65);
+    background:linear-gradient(165deg,rgba(255,255,255,.92),rgba(204,251,241,.75));
+    box-shadow:0 6px 14px rgba(15,61,51,.18),inset 0 1px 0 #fff}
+  .wp-lvl.wp-cur{background:linear-gradient(180deg,#fde68a,#f59e0b 60%,#d97706);color:#451a03;box-shadow:0 10px 22px rgba(217,119,6,.5),inset 0 2px 0 #fff}
+  .wp-lvl.wp-done{background:linear-gradient(180deg,#bbf7d0,#4ade80);border-color:#16a34a;color:#052e16}
+  .game-area .stat{backdrop-filter:blur(8px)}
+  .wp-demobanner{background:linear-gradient(180deg,#38bdf8,#2563eb 60%,#1e40af);border:1px solid rgba(255,255,255,.7);border-radius:18px;padding:13px 20px}
+  @media (max-width:640px){
+    .wp-stage{padding:16px 10px 22px;border-radius:24px}
+    .wp-scene{height:262px}
+    .wp-hint{width:84px;height:84px;font-size:2.9rem}
+    .wp-hintlabel{max-width:190px;font-size:1rem}
+    .wp-tile{width:44px;height:56px;font-size:1.7rem;border-radius:13px}
+    .wp-choice{width:60px;height:60px}
+    .wp-pet{min-width:60px}
+    .wp-map{grid-template-columns:repeat(5,1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .wp-hint,.wp-fallback span.wp-hop,.wp-bit,.wp-tile.wp-filled,.wp-choice.wp-wrong,.wp-choice.wp-hintflash{animation:none!important}
+    .wp-choice,.wp-hint-btn{transition:none!important}
+    .wp-choice:hover:not(:disabled){transform:none}
+  }
 </style>
 <!-- MOBILE GAME-FIRST FIX 2026-11-19: on phones the play area comes first; level map moves below the game. Desktop layout untouched. -->
 <style>
@@ -282,7 +366,7 @@
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-<script src="../js/word-pet.js?v=3"></script>
+<script src="../js/word-pet.js?v=4"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
