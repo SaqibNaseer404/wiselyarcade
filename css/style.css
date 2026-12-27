@@ -670,3 +670,23 @@ footer.site{
   .hero-fantastic::before{animation:none}
   .card,.card-glow{transition:none}
 }
+
+/* ===== v13: readability, phones, parents (Dec 2026) ===== */
+:root{--muted:#625A74}
+a{color:#0f766e}
+.hero .tag{background:linear-gradient(180deg,#8A68D4,#6D4BC0)}
+.btn:not(.ghost):not(.coral){background:linear-gradient(180deg,#0f8a80,#0f6f68);border-bottom-color:#0a4f4a}
+.btn.coral{background:linear-gradient(180deg,#c2456a,#a93558);border-bottom-color:#7d2440}
+a.btn:not(.ghost){color:#fff}
+:focus-visible{outline:3px solid #6D4BC0;outline-offset:2px}
+@media(max-width:640px){
+  .bar{flex-wrap:wrap;gap:4px;padding:8px 10px}
+  nav.main{width:100%;margin:0;flex-wrap:wrap;justify-content:center;overflow:visible}
+  nav.main a{padding:6px 9px;font-size:.85rem}
+}
+@media(max-width:700px){
+  .bf-bar{flex-wrap:wrap}
+  .bf-bar span:not(.sp){display:none}
+}
+@media(prefers-reduced-motion:reduce){body::before,body::after,.hero .tag{animation:none}}
+@media(max-width:700px){#hero3d{opacity:.2}}
