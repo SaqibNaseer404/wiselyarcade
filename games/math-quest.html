@@ -105,6 +105,124 @@
 .mq-choice::before{content:'';position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0));pointer-events:none}
 @keyframes wa2pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 </style>
+
+<style id="wa-wave6">
+/* Wisely Arcade graphics wave 6 (2026-12-27): premium glass jewel look,
+   page-scoped only (shared style.css untouched). Visual only — game logic,
+   levels, saves and difficulty are unchanged; engine byte-identical. */
+.game-area{
+  background:
+    radial-gradient(560px 320px at 8% -4%, rgba(16,185,129,.36), transparent 65%),
+    radial-gradient(520px 340px at 96% 6%, rgba(56,189,248,.30), transparent 65%),
+    radial-gradient(640px 420px at 50% 112%, rgba(245,166,35,.22), transparent 65%),
+    linear-gradient(165deg,#04241c,#0a1f33 55%,#141038);
+  border:1px solid rgba(255,255,255,.16);border-radius:30px;
+  box-shadow:0 30px 64px rgba(2,24,18,.52), inset 0 1px 0 rgba(255,255,255,.22);
+  padding:22px 20px 26px}
+.mq-levelbar{color:#d1fae5;font-size:1.12rem;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.mq-levelbar strong{color:#ffd98a}
+.mq-map{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+  border-radius:20px;padding:12px;backdrop-filter:blur(8px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), inset 0 -10px 22px rgba(0,0,0,.20)}
+.mq-lvl{min-height:44px;padding:4px 1px;overflow:hidden;line-height:1.15;
+  background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(209,250,229,.88));
+  border-color:rgba(255,255,255,.35);color:#064e3b;border-radius:12px;
+  box-shadow:0 3px 8px rgba(0,0,0,.28), inset 0 1px 0 #fff;
+  transition:transform .14s ease,box-shadow .14s ease}
+.mq-lvl:not(.mq-lock):hover{transform:translateY(-2px)}
+.mq-lvl.mq-done{background:linear-gradient(180deg,#6ee7a8,#16a34a);border-color:#86efac;color:#052e16;
+  box-shadow:0 3px 10px rgba(34,197,94,.45), inset 0 1px 0 rgba(255,255,255,.65)}
+.mq-lvl.mq-cur{background:linear-gradient(180deg,#ffe08a,#f59e0b);border-color:#fde68a;color:#3a2200;
+  box-shadow:0 0 0 3px rgba(245,158,11,.42),0 8px 18px rgba(245,158,11,.50)}
+.mq-lvl.mq-lock{background:rgba(255,255,255,.09);color:rgba(209,250,229,.42);border-color:rgba(255,255,255,.11);box-shadow:none}
+.op-btn{min-height:48px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.32);color:#ecfdf5;backdrop-filter:blur(8px);
+  box-shadow:0 12px 24px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.32);
+  transition:transform .14s ease,box-shadow .14s ease}
+.op-btn:hover{transform:translateY(-2px)}
+.op-btn.op-sel{background:linear-gradient(180deg,#ffe08a,#f59e0b);color:#3a2200;border-color:#fde68a;
+  box-shadow:0 0 0 3px rgba(245,158,11,.35),0 12px 26px rgba(245,158,11,.45), inset 0 1px 0 rgba(255,255,255,.8)}
+.game-area .stat{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.22);border-bottom:3px solid rgba(16,185,129,.85);
+  backdrop-filter:blur(8px);box-shadow:0 14px 28px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.28)}
+.game-area .stat span{color:rgba(209,250,229,.85)}
+.game-area .stat>div{color:#ffd98a;text-shadow:0 0 16px rgba(245,166,35,.55)}
+.mq-stage{
+  background:
+    radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,.85), transparent 60%),
+    radial-gradient(2px 2px at 84% 12%, rgba(255,255,255,.75), transparent 60%),
+    radial-gradient(2px 2px at 68% 30%, rgba(255,233,168,.9), transparent 60%),
+    radial-gradient(2px 2px at 26% 42%, rgba(255,255,255,.6), transparent 60%),
+    radial-gradient(420px 260px at 15% 0%, rgba(52,211,153,.42), transparent 65%),
+    radial-gradient(460px 300px at 88% 8%, rgba(56,189,248,.34), transparent 65%),
+    radial-gradient(520px 340px at 50% 115%, rgba(245,166,35,.30), transparent 65%),
+    linear-gradient(180deg,#06392b,#0b2a44 58%,#1b1450);
+  border:1px solid rgba(255,255,255,.22);border-radius:28px;overflow:hidden;
+  box-shadow:0 28px 56px rgba(2,24,18,.55), inset 0 2px 0 rgba(255,255,255,.28), inset 0 -18px 36px rgba(0,0,0,.30)}
+.mq-stage::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 34%,transparent 68%,rgba(255,255,255,.07))}
+.mq-stage>*:not(.overlay){position:relative;z-index:1}
+.mq-stars{color:#ffd94d;text-shadow:0 0 14px rgba(255,201,60,.75);font-size:1.5rem}
+.mq-pics{width:fit-content;max-width:100%;margin:6px auto 2px;padding:10px 18px;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.24);border-radius:20px;
+  backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 28px rgba(0,0,0,.30);
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.mq-pics:empty{display:none}
+.mq-q{color:#ffffff;font-size:clamp(2.6rem,9vw,4rem);text-shadow:0 3px 18px rgba(0,0,0,.5),0 0 34px rgba(52,211,153,.35);margin:10px 0 4px;overflow-wrap:anywhere}
+.mq-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));
+  gap:14px;max-width:600px;margin:20px auto 0}
+.mq-choice{min-width:0;min-height:76px;border-radius:22px;color:#fff;
+  border:1px solid rgba(255,255,255,.45);border-bottom:6px solid rgba(0,0,0,.30);
+  text-shadow:0 2px 8px rgba(0,0,0,.35);
+  box-shadow:0 16px 30px rgba(0,0,0,.42),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -12px 18px rgba(0,0,0,.22);
+  transition:transform .14s ease,box-shadow .14s ease,opacity .2s ease}
+.mq-choice:nth-child(4n+1){background:linear-gradient(180deg,#34d399,#047857)}
+.mq-choice:nth-child(4n+2){background:linear-gradient(180deg,#38bdf8,#0369c9)}
+.mq-choice:nth-child(4n+3){background:linear-gradient(180deg,#c084fc,#7c2fd6)}
+.mq-choice:nth-child(4n+4){background:linear-gradient(180deg,#fbbf24,#d97706);color:#3a2200;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.mq-choice:hover{transform:translateY(-4px) scale(1.015);
+  box-shadow:0 22px 38px rgba(0,0,0,.46),0 0 24px rgba(255,255,255,.22),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -12px 18px rgba(0,0,0,.22)}
+.mq-choice:active{transform:translateY(1px) scale(.98)}
+.mq-choice:focus-visible,.mq-lvl:focus-visible,.op-btn:focus-visible{outline:3px solid #ffd94d;outline-offset:3px}
+.mq-choice.mq-right{background:linear-gradient(180deg,#4ade80,#149a4c);color:#fff;
+  box-shadow:0 0 28px rgba(74,222,128,.70),0 16px 30px rgba(0,0,0,.42),inset 0 2px 0 rgba(255,255,255,.75)}
+.mq-choice.mq-wrong{background:linear-gradient(180deg,#f08a8a,#c81e3a);color:#fff}
+.mq-choice:disabled{opacity:1}
+.mq-msg{display:inline-block;margin:18px auto 0;padding:9px 20px;max-width:100%;
+  background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(209,250,229,.90));
+  border:1px solid rgba(255,255,255,.6);border-radius:999px;color:#064e3b;
+  box-shadow:0 12px 26px rgba(0,0,0,.35), inset 0 1px 0 #fff}
+.game-area .btn-row .btn{min-height:56px;border-radius:18px;font-size:1.02rem;
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07));color:#ecfdf5;
+  border:1px solid rgba(255,255,255,.34);backdrop-filter:blur(8px);
+  box-shadow:0 14px 28px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.35)}
+.game-area .btn-row .btn:hover{transform:translateY(-2px)}
+.game-area .overlay{border:1px solid rgba(255,217,138,.65);z-index:2;
+  box-shadow:inset 0 0 0 2px rgba(245,166,35,.45),inset 0 0 54px rgba(0,0,0,.55),0 30px 60px rgba(0,0,0,.55)}
+.game-area .overlay h2{color:#ffd98a;text-shadow:0 2px 16px rgba(245,166,35,.45)}
+.game-area .overlay .btn{min-height:58px;border-radius:18px;
+  background:linear-gradient(180deg,#ffe08a,#f59e0b);color:#3a2200;border:1px solid #fff3c2;
+  box-shadow:0 16px 32px rgba(0,0,0,.42),inset 0 2px 0 rgba(255,255,255,.8)}
+@media (max-width:768px){
+  .game-area{padding:16px 12px 20px;border-radius:24px}
+  .mq-levelbar{font-size:1rem}
+  .mq-map{padding:9px;gap:4px}
+  .mq-lvl{min-height:44px;font-size:.7rem;border-radius:9px}
+  .op-btn{min-height:48px;padding:8px 13px;font-size:.92rem}
+  .game-area .stat{min-width:0;flex:1 1 0;padding:8px 6px}
+  .mq-stage{padding:20px 12px 24px;border-radius:24px}
+  .mq-stars{font-size:1.15rem;letter-spacing:.16em;white-space:nowrap}
+  .mq-pics{font-size:1.55rem;padding:8px 12px}
+  .mq-choices{grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:10px}
+  .mq-choice{min-height:68px;font-size:1.8rem;padding:12px 8px}
+  .mq-msg{font-size:1.05rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .mq-lvl.mq-cur,.mq-choice.mq-wrong{animation:none!important}
+  .mq-choice,.mq-lvl,.op-btn,.game-area .btn-row .btn{transition:none!important}
+  .mq-choice:hover,.mq-lvl:not(.mq-lock):hover,.op-btn:hover,.game-area .btn-row .btn:hover{transform:none}
+}
+</style>
 </head>
 <body>
 
@@ -240,7 +358,7 @@
 
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
-<script src="../js/math-quest.js?v=4"></script>
+<script src="../js/math-quest.js?v=5"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
