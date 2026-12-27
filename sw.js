@@ -1,4 +1,5 @@
-/* Wisely Arcade service worker v18
+/* Wisely Arcade service worker v19
+   v19: readability, phone layout and parent-safety refresh (Claude part1 safe fixes, share buttons kept visible).
    v18: graphics wave 6 (Chess, Daily Sudoku, Math Quest, GK Quest) cache refresh.
    v17: graphics wave 5 (Creator Quest, Shopkeeper Quest, Chemistry Lab, Reaction Lab) cache refresh.
    v16: graphics wave 4 cache refresh.
@@ -16,7 +17,7 @@
    played offline after a single online visit. When the connection
    returns, pages load fresh from the network and cached assets refresh
    in the background, so players drift back up to date on their own. */
-const CACHE = 'wiselyarcade-v18';
+const CACHE = 'wiselyarcade-v19';
 const CORE = ['/css/style.css?v=10', '/js/main.js', '/js/recommend.js',
   '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 const PAGES = ['/', '/kids', '/teens', '/adults',
