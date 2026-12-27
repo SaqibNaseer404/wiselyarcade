@@ -35,6 +35,8 @@
   if (unlocked > MAX_LEVEL) unlocked = MAX_LEVEL;
   if (level > unlocked) level = unlocked;
 
+  var rnd = Math.random;   // swapped for a date-seeded generator in the daily puzzle
+  var daily = false, run = 0, helpUsed = false, currentQ = null;
   var choicesCount = 3; // 3 on low levels, 4 from level 21 up
   var round = 0, score = 0, locked = false, qMistake = false;
   var usedRiddles = {}, usedAnalogies = {}, usedOdd = {};
@@ -46,9 +48,9 @@
       localStorage.setItem('wa_iq_stars', JSON.stringify(starsMap));
     } catch (e) {}
   }
-  function ri(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
-  function shuffle(a) { return a.slice().sort(function () { return Math.random() - 0.5; }); }
-  function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function ri(min, max) { return min + Math.floor(rnd() * (max - min + 1)); }
+  function shuffle(a) { return a.slice().sort(function () { return rnd() - 0.5; }); }
+  function pickOne(a) { return a[Math.floor(rnd() * a.length)]; }
 
   function tierName(n) {
     if (n <= 10) return 'Warm-up';
@@ -88,7 +90,12 @@
     { items: ['🚗','🚌','🚲'], odd: '🐴', why: 'The others are vehicles — the horse is an animal.' },
     { items: ['⭐','🌙','☀️'], odd: '🍎', why: 'The others shine in the sky — the apple grows on a tree.' },
     { items: ['🐠','🐙','🦀'], odd: '🦁', why: 'The others live in the sea — the lion lives on land.' },
-    { items: ['🎸','🥁','🎺'], odd: '📚', why: 'The others are musical instruments — the books are for reading.' }
+    { items: ['🎸','🥁','🎺'], odd: '📚', why: 'The others are musical instruments — the books are for reading.' },
+    { items: ['🥕','🥦','🌽'], odd: '🍰', why: 'The others are vegetables — cake is a sweet.' },
+    { items: ['✈️','🚁','🎈'], odd: '🚢', why: 'The others travel through the air — a ship travels on water.' },
+    { items: ['👟','🧦','👢'], odd: '🧢', why: 'The others go on your feet — a cap goes on your head.' },
+    { items: ['🐝','🦋','🐞'], odd: '🐘', why: 'The others are insects — an elephant is a mammal.' },
+    { items: ['✏️','🖍️','🖌️'], odd: '🥄', why: 'The others are for writing or painting — a spoon is for eating.' }
   ];
   var ODD_WORDS = [
     { items: ['Apple','Banana','Mango'], odd: 'Carrot', why: 'The others are fruits — a carrot is a vegetable.' },
@@ -98,7 +105,13 @@
     { items: ['Square','Circle','Triangle'], odd: 'Cube', why: 'The others are flat (2D) shapes — a cube is solid (3D).' },
     { items: ['Guitar','Piano','Violin'], odd: 'Paintbrush', why: 'The others are musical instruments.' },
     { items: ['Shirt','Trousers','Jacket'], odd: 'Necklace', why: 'The others are clothes — a necklace is jewellery.' },
-    { items: ['Eagle','Sparrow','Penguin'], odd: 'Bat', why: 'The others are birds — a bat is a mammal.' }
+    { items: ['Eagle','Sparrow','Penguin'], odd: 'Bat', why: 'The others are birds — a bat is a mammal.' },
+    { items: ['Mars','Venus','Jupiter'], odd: 'Moon', why: 'The others are planets — the Moon goes around the Earth.' },
+    { items: ['Hammer','Saw','Drill'], odd: 'Pillow', why: 'The others are tools.' },
+    { items: ['Rose','Tulip','Daisy'], odd: 'Oak', why: 'The others are flowers — an oak is a tree.' },
+    { items: ['Asia','Africa','Europe'], odd: 'Brazil', why: 'The others are continents — Brazil is a country.' },
+    { items: ['Two','Four','Eight'], odd: 'Seven', why: 'The others are even numbers.' },
+    { items: ['Heart','Lungs','Liver'], odd: 'Helmet', why: 'The others are parts of your body.' }
   ];
   function oddOne(words) {
     var bank = words ? ODD_WORDS : ODD_EMOJI;
@@ -164,7 +177,7 @@
     var opts = [ans];
     var near = [1, -1, 2, -2, 5, -5, 10, -10, 3, -3, 4, -4];
     var gi = 0;
-    while (opts.length < choicesCount && gi < 40) { var c = ans + near[Math.floor(Math.random() * near.length)]; if (opts.indexOf(c) === -1) opts.push(c); gi++; }
+    while (opts.length < choicesCount && gi < 40) { var c = ans + near[Math.floor(rnd() * near.length)]; if (opts.indexOf(c) === -1) opts.push(c); gi++; }
     return { kind: 'Number Sequence', visual: terms.join(' , ') + ' , ?', prompt: 'What number comes next?', options: shuffle(opts).map(String), answer: String(ans), why: why, style: 'num' };
   }
 
@@ -191,6 +204,15 @@
     { q: 'Puppy is to Dog as Kitten is to ?', ans: 'Cat', opts: ['Cat','Lion','Cub','Mouse'], why: 'A puppy grows into a dog; a kitten grows into a cat.' },
     { q: 'Fast is to Slow as Brave is to ?', ans: 'Afraid', opts: ['Afraid','Strong','Hero','Quick'], why: 'Fast and Slow are opposites — the opposite of Brave is Afraid.' }
   ];
+  [['Hand','Glove','Foot','Sock',['Shoe tree','Hat','Ring']], ['Bee','Hive','Bird','Nest',['Web','Den','Sky']],
+   ['Cow','Calf','Sheep','Lamb',['Foal','Kid','Wool']], ['Pen','Write','Knife','Cut',['Cook','Fork','Sharp']],
+   ['Eye','See','Ear','Hear',['Smell','Head','Music']], ['Up','Down','Early','Late',['Soon','Morning','Fast']],
+   ['Spider','Web','Rabbit','Burrow',['Nest','Carrot','Stable']], ['Clock','Time','Thermometer','Temperature',['Weight','Doctor','Summer']],
+   ['Author','Book','Painter','Painting',['Brush','Museum','Colour']], ['Seed','Plant','Egg','Chick',['Nest','Shell','Farm']]
+  ].forEach(function (a) {
+    ANALOGIES.push({ q: a[0] + ' is to ' + a[1] + ' as ' + a[2] + ' is to ?', ans: a[3], opts: [a[3]].concat(a[4]),
+      why: a[0] + ' goes with ' + a[1] + ' in the same way that ' + a[2] + ' goes with ' + a[3] + '.' });
+  });
   function analogy() {
     var idx = ri(0, ANALOGIES.length - 1), guard = 0;
     while (usedAnalogies[idx] && guard < 12) { idx = ri(0, ANALOGIES.length - 1); guard++; }
@@ -211,6 +233,15 @@
     { q: 'I am tall when I am young and short when I am old. What am I?', ans: 'A candle', opts: ['A candle','A tree','A shadow','A pencil'], why: 'A candle melts as it burns — tall at first, short at the end. (A pencil also shrinks — the candle is the classic.)' },
     { q: 'What runs but never walks, has a mouth but never talks?', ans: 'A river', opts: ['A river','A car','The wind','Time'], why: 'A river runs, and its opening is called a mouth — but it never talks.' }
   ];
+  [['What has to be broken before you can use it?','An egg',['A window','A pencil','A lock'],'You crack an egg before you cook it.'],
+   ['What goes up but never comes down?','Your age',['A balloon','A kite','The sun'],'Every birthday adds one, and none are taken away.'],
+   ['What has a neck but no head?','A bottle',['A giraffe','A shirt button','A spoon'],'The narrow top of a bottle is called its neck.'],
+   ['What can you catch but not throw?','A cold',['A ball','A fish','A frisbee'],'We say you “catch” a cold.'],
+   ['What has words but never speaks?','A book',['A parrot','A radio','A teacher'],'A book is full of words and stays silent.'],
+   ['What gets bigger the more you take away from it?','A hole',['A cake','A pile','A cloud'],'Dig out more soil and the hole grows.'],
+   ['What has four legs but cannot walk?','A table',['A dog','A horse','A frog'],'A table stands on four legs and stays put.'],
+   ['What can fill a room but takes up no space?','Light',['Water','Sand','Chairs'],'Light fills the room without taking any space.']
+  ].forEach(function (r) { RIDDLES.push({ q: r[0], ans: r[1], opts: [r[1]].concat(r[2]), why: r[3] }); });
   function riddle() {
     var idx = ri(0, RIDDLES.length - 1), guard = 0;
     while (usedRiddles[idx] && guard < 14) { idx = ri(0, RIDDLES.length - 1); guard++; }
@@ -222,12 +253,9 @@
   function gridPuzzle() {
     var triples = [['🔴','🟢','🔵'], ['⭐','🌙','☀️'], ['🍎','🍌','🍇'], ['🐶','🐱','🐰']];
     var t = pickOne(triples);
-    var rows = [
-      [t[0], t[1], t[2]],
-      [t[1], t[2], t[0]],
-      [t[2], t[0], null]
-    ];
-    var ans = t[1];
+    var order = shuffle([0, 1, 2]), cols = shuffle([0, 1, 2]);
+    var rows = order.map(function (r) { return cols.map(function (c) { return t[(r + c) % 3]; }); });
+    var ans = rows[2][2]; rows[2][2] = null;
     var html = '<span class="iq-grid">' + rows.map(function (row) {
       return row.map(function (c) { return c ? '<span>' + c + '</span>' : '<span class="iq-qmark">?</span>'; }).join('');
     }).join('') + '</span>';
@@ -275,7 +303,7 @@
         b.textContent = st > 0 ? n + ' ' + '⭐'.repeat(Math.min(st, 1)) : String(n);
         b.title = 'Level ' + n + ' — ' + tierName(n) + (st > 0 ? ' · best ' + st + '/5 stars' : '');
         if (n > unlocked) { b.disabled = true; b.classList.add('iq-lock'); b.textContent = '🔒'; b.title = 'Level ' + n + ' — finish level ' + (n - 1) + ' to unlock'; }
-        b.addEventListener('click', function () { if (n <= unlocked && n !== level) { level = n; save(); start(); } });
+        b.addEventListener('click', function () { if (n <= unlocked && (daily || n !== level)) { daily = false; level = n; save(); start(); } });
         mapEl.appendChild(b);
       })(n);
     }
@@ -297,8 +325,8 @@
   function nextRound() {
     locked = false; qMistake = false;
     roundEl.textContent = (round + 1) + ' / ' + PUZZLES_PER_LEVEL;
-    var q = makePuzzle(level);
-    kindEl.textContent = q.kind + ' · Level ' + level;
+    var q = makePuzzle(daily ? 40 : level); currentQ = q;
+    kindEl.textContent = q.kind + (daily ? ' · Daily puzzle' : ' · Level ' + level);
     visualEl.innerHTML = q.visual || '';
     visualEl.style.display = q.visual ? '' : 'none';
     promptEl.textContent = q.prompt;
@@ -313,23 +341,28 @@
       choicesEl.appendChild(b);
     });
     msgEl.textContent = 'Think, then tap your answer.';
+    updateHelp();
   }
 
   function choose(btn, value, q) {
     if (locked) return;
     if (value === q.answer) {
       locked = true;
+      WAKit.tone(660, 0.14); WAKit.tone(880, 0.2, 'triangle', 0.1);
       btn.classList.add('iq-right');
       choicesEl.querySelectorAll('.iq-choice').forEach(function (x) { x.disabled = true; });
       if (!qMistake) { score++; scoreEl.textContent = score; drawStars(); }
       msgEl.textContent = 'Solved it!' + (qMistake ? '' : ' ⭐ First try!');
       whyEl.textContent = '💡 ' + q.why;
+      var mine = run;
       setTimeout(function () {
+        if (mine !== run) return;
         round++;
         if (round >= PUZZLES_PER_LEVEL) finish(); else nextRound();
       }, 2100);
     } else {
       qMistake = true;
+      WAKit.tone(200, 0.18, 'sine');
       btn.classList.add('iq-wrong');
       btn.disabled = true;
       msgEl.textContent = 'Not quite — look at the pattern again.';
@@ -338,6 +371,15 @@
   }
 
   function finish() {
+    if (daily) {
+      var n = WAKit.mark('iq');
+      doneTitle.textContent = '🎉 Daily puzzle done!';
+      doneStats.textContent = 'You solved ' + score + ' of 5 on the first try. ' + (n > 1 ? n + ' days in a row! ' : '') + 'New puzzles arrive tomorrow.';
+      againBtn.textContent = 'Play levels →';
+      doneEl.classList.remove('hidden');
+      updateDaily();
+      return;
+    }
     var prev = starsMap[level] || 0;
     if (score > prev) starsMap[level] = score;
     var wasLast = level >= MAX_LEVEL;
@@ -355,8 +397,27 @@
     doneEl.classList.remove('hidden');
   }
 
+  var tools = WAKit.toolbar(document.querySelector('.iq-stage'), [
+    { id: 'iq-daily', label: '', onClick: function () { daily = !daily; start(); } },
+    { id: 'iq-help', label: '✂️ 50/50', onClick: function () {
+      if (helpUsed || locked || !currentQ) return;
+      var wrong = Array.prototype.filter.call(choicesEl.children, function (b) { return b.textContent !== currentQ.answer && !b.disabled; });
+      var drop = Math.ceil(wrong.length / 2);
+      wrong.slice(0, drop).forEach(function (b) { b.disabled = true; b.style.visibility = 'hidden'; });
+      helpUsed = true; updateHelp();
+    } }
+  ]);
+  function updateHelp() { tools[1].disabled = helpUsed; }
+  function updateDaily() {
+    var n = WAKit.count('iq');
+    tools[0].textContent = daily ? '🏆 Back to levels' : (WAKit.doneToday('iq') ? '✅ Daily done' : '📅 Daily puzzle') + (n > 1 ? ' · 🔥' + n : '');
+  }
+
   function start() {
-    choicesCount = level >= 21 ? 4 : 3;
+    run++; helpUsed = false;
+    rnd = daily ? WAKit.seeded(WAKit.day()) : Math.random;
+    choicesCount = daily || level >= 21 ? 4 : 3;
+    updateDaily();
     round = 0; score = 0;
     usedRiddles = {}; usedAnalogies = {}; usedOdd = {};
     scoreEl.textContent = '0';
@@ -369,6 +430,7 @@
 
   document.getElementById('iq-restart').addEventListener('click', start);
   againBtn.addEventListener('click', function () {
+    if (daily) { daily = false; start(); return; }
     if (level < MAX_LEVEL) { level = level + 1; save(); }
     start();
   });

@@ -265,12 +265,14 @@
       slot.textContent = tile.letter;
       slot.classList.add('wp-filled');
       placed++;
+      WAKit.tone(392 + 44 * placed, 0.14);
       petReact('letter');
       if (hintMode(level) === 'after-first' && placed === 1) setHint(true);
       if (placed >= currentItem.word.length) completeWord();
       else msgEl.textContent = 'Yes! ' + placed + ' of ' + currentItem.word.length + ' letters — keep going.';
     } else {
       wordMistake = true;
+      WAKit.tone(200, 0.16, 'sine');
       btn.classList.add('wp-wrong');
       msgEl.textContent = 'Not that letter — Biscuit believes in you. Try another!';
       setTimeout(function () { btn.classList.remove('wp-wrong'); }, 350);
@@ -282,15 +284,19 @@
     updateHintBtn();
     if (!wordMistake) { score++; scoreEl.textContent = score; drawStars(); }
     wordsDone++;
+    WAKit.tone(784, 0.18, 'triangle', 0.12); WAKit.tone(1047, 0.25, 'triangle', 0.22);
+    say(currentItem.word);
     if (hintMode(level) === 'at-end') setHint(true);
     updateGrowth();
     burst();
     petReact('word');
     msgEl.textContent = '🎉 ' + currentItem.word + '! Biscuit loved that!' + (wordMistake ? '' : ' ⭐ First try!') + ' Watch him grow!';
+    var mine = runId;
     setTimeout(function () {
+      if (mine !== runId) return;
       round++;
       tilesEl.innerHTML = ''; tiles = [];
-      if (round >= WORDS_PER_LEVEL) finish(); else nextRound();
+      if (round >= WORDS_PER_LEVEL) finish(); else { keepRun(); nextRound(); }
     }, 1500);
   }
 
@@ -313,7 +319,9 @@
     if (score > prev) starsMap[level] = score;
     var wasLast = level >= MAX_LEVEL;
     if (!wasLast && level + 1 > unlocked) unlocked = level + 1;
-    save();
+    save(); forgetRun();
+    var days = WAKit.mark('wordpet');
+    updateTreat();
     showBest();
     buildMap();
     renderPets();
@@ -322,15 +330,46 @@
       (wasLast ? 'You climbed all 100 levels — Biscuit wears the golden crown. Every pet friend collected!'
         : score === WORDS_PER_LEVEL ? 'Perfect level! Level ' + (level + 1) + ' is unlocked.'
         : 'Level complete — Level ' + (level + 1) + ' is unlocked. Replay any level to earn more stars.');
+    if (days > 1) doneStats.textContent += ' 🦴 ' + days + ' days in a row!';
     againBtn.textContent = wasLast ? 'Play again' : 'Next level →';
     doneEl.classList.remove('hidden');
   }
 
+  var runId = 0;
+  function keepRun() { WAKit.write('wa_wp_run', { level: level, queue: queue, round: round, score: score }); }
+  function forgetRun() { try { localStorage.removeItem('wa_wp_run'); } catch (e) {} }
+  // Reads the word aloud, then spells it — only on devices with a built-in voice.
+  function say(word) {
+    try {
+      if (!window.speechSynthesis || WAKit.read('wa_sound', true) === false) return;
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(word.toLowerCase());
+      u.lang = 'en-GB'; u.rate = 0.85;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  var tools = WAKit.toolbar(document.querySelector('.wp-stage'), [
+    { id: 'wp-say', label: '🗣️ Say the word', onClick: function () { if (currentItem) say(currentItem.word); } },
+    { id: 'wp-treat', label: '' }
+  ]);
+  tools[1].disabled = true;
+  function updateTreat() {
+    var n = WAKit.count('wordpet');
+    tools[1].textContent = WAKit.doneToday('wordpet') ? '🦴 Fed today' + (n > 1 ? ' · 🔥' + n : '') : '🦴 Finish a level to feed Biscuit';
+  }
+
   function start() {
+    runId++;
     if (demoActive) { stopDemoSilent(); markDemoSeen(); }
-    queue = shuffle(bankFor(level)).slice(0, WORDS_PER_LEVEL);
-    round = 0; score = 0; wordsDone = 0;
-    scoreEl.textContent = '0';
+    var held = WAKit.read('wa_wp_run', null);
+    if (held && held.level === level && held.round < WORDS_PER_LEVEL && held.queue) {
+      queue = held.queue; round = held.round; score = held.score; wordsDone = held.round;
+    } else {
+      queue = shuffle(bankFor(level)).slice(0, WORDS_PER_LEVEL);
+      round = 0; score = 0; wordsDone = 0;
+    }
+    updateTreat();
+    scoreEl.textContent = score;
     tilesEl.innerHTML = ''; tiles = [];
     doneEl.classList.add('hidden');
     buildMap();
@@ -698,7 +737,7 @@
 
   /* ---------------- controls + test hook ---------------- */
   if (hintBtn) hintBtn.addEventListener('click', function () { useHint(); });
-  $('wp-restart').addEventListener('click', start);
+  $('wp-restart').addEventListener('click', function () { forgetRun(); start(); });
   againBtn.addEventListener('click', function () {
     if (level < MAX_LEVEL) { level = level + 1; save(); }
     start();

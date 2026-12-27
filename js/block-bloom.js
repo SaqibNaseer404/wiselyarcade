@@ -8,12 +8,14 @@
   // ---------------------------------------------------------------- RNG
   function makeRng(seed) {
     var a = (seed >>> 0) || 1;
-    return function () {
+    function next() {
       a |= 0; a = (a + 0x6D2B79F5) | 0;
       var t = Math.imul(a ^ (a >>> 15), 1 | a);
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
+    }
+    next.state = function (v) { if (v !== undefined) a = v; return a; };
+    return next;
   }
   function hashSeed() {
     var h = 2166136261;
@@ -273,6 +275,7 @@
   var TRAY_Y = 452, TRAY_H = 128, SLOT_W = CW / 3;
 
   var G = null; // game state
+
   function newState() {
     return {
       mode: 'menu', board: emptyBoard(), tray: [null, null, null],
@@ -282,6 +285,24 @@
     };
   }
   G = newState();
+
+  var SAVE = 'wa_bloom_run', history = [], undos = 3, DAILY_GOAL = 150;
+  function snap() {
+    return { mode: G.mode, daily: !!G.daily, day: WAKit.day(), level: G.level, score: G.score, lines: G.lines,
+      setsUsed: G.setsUsed, rng: G.rng.state(), board: cloneBoard(G.board), tray: G.tray.slice(), undos: undos };
+  }
+  function restore(d) {
+    var rng = makeRng(1); rng.state(d.rng);
+    var params = d.mode === 'level' ? genLevel(d.level).params : null;
+    G = newState();
+    G.mode = d.mode; G.daily = d.daily; G.level = d.level; G.params = params; G.over = false;
+    G.score = d.score; G.lines = d.lines; G.setsUsed = d.setsUsed; G.rng = rng;
+    G.board = cloneBoard(d.board); G.tray = d.tray.slice();
+    hideOverlay(); hidePicker(); updateHud();
+  }
+  function keep() { if (!G.over) { var d = snap(); WAKit.write(SAVE, d); } updateTools(); }
+  function forget() { try { localStorage.removeItem(SAVE); } catch (e) {} }
+  function fresh() { history = []; undos = 3; keep(); }
 
   function dealTray() {
     G.tray = dealPlayableSet(G.rng, G.mode === 'level' ? G.level : 0, G.board);
@@ -295,7 +316,7 @@
     G.mode = 'endless'; G.over = false;
     G.rng = makeRng((Date.now() % 2147483647) || 1);
     dealTray();
-    hideOverlay(); updateHud();
+    hideOverlay(); hidePicker(); updateHud(); fresh();
   }
   function startLevel(level) {
     var gen = genLevel(level);
@@ -306,7 +327,14 @@
     G.rng = makeRng(gen.dealSeed);
     progress.current = G.level; saveProgress();
     dealTray();
-    hideOverlay(); hidePicker(); updateHud();
+    hideOverlay(); hidePicker(); updateHud(); fresh();
+  }
+  function startDaily() {
+    G = newState();
+    G.mode = 'endless'; G.daily = true; G.over = false;
+    G.rng = makeRng(WAKit.day());
+    dealTray();
+    hideOverlay(); hidePicker(); updateHud(); fresh();
   }
 
   function targetMet() {
@@ -343,6 +371,9 @@
     }
     var res = place(G.board, piece, br, bc);
     if (!res) return false;
+    history.push(snap()); if (history.length > 3) history.shift();
+    WAKit.tone(res.lines ? 520 : 260, 0.12);
+    for (var n = 0; n < res.lines; n++) WAKit.tone(660 + 160 * n, 0.22, 'triangle', 0.08 * (n + 1));
     var placedCells = piece.shape.cells.map(function (cell) {
       return { r: br + cell[0], c: bc + cell[1], t0: performance.now() };
     });
@@ -361,12 +392,14 @@
     if (G.mode === 'level' && targetMet()) { levelClear(); return true; }
     if (G.tray.every(function (p) { return !p; })) afterTrayEmpty();
     else checkStuck();
-    updateHud();
+    if (G.daily && G.score >= DAILY_GOAL) WAKit.mark('bloom');
+    updateHud(); keep();
     return true;
   }
 
   function levelClear() {
     G.over = true;
+    history = []; forget(); updateTools();
     var stars = starsFor(G.params, G.setsUsed);
     var key = String(G.level);
     if (!progress.stars[key] || progress.stars[key] < stars) progress.stars[key] = stars;
@@ -385,7 +418,7 @@
   }
   function levelFail(reason) {
     if (G.over) return;
-    G.over = true;
+    G.over = true; forget();
     showOverlay({
       title: 'Level ' + G.level + ' — not yet',
       stats: reason + ' Score ' + G.score + ' of ' + G.params.targetScore +
@@ -398,7 +431,7 @@
   }
   function endlessOver() {
     if (G.over) return;
-    G.over = true;
+    G.over = true; forget();
     var isBest = G.score > progress.best;
     if (isBest) { progress.best = G.score; saveProgress(); }
     showOverlay({
@@ -421,7 +454,10 @@
         (G.params.targetLines ? ' · Lines ' + G.lines + '/' + G.params.targetLines : '') +
         ' · Sets left: ' + setsLeft();
     } else if (G.mode === 'endless') {
-      elStatus.textContent = 'Endless — lines cleared: ' + G.lines + ' · Best ' + progress.best;
+      var n = WAKit.count('bloom');
+      elStatus.textContent = !G.daily ? 'Endless — lines cleared: ' + G.lines + ' · Best ' + progress.best
+        : G.score >= DAILY_GOAL ? '✅ Daily goal reached' + (n > 1 ? ' · 🔥 ' + n + ' days in a row' : '') + ' — keep going!'
+        : '📅 Daily board: score ' + G.score + ' / ' + DAILY_GOAL;
     } else {
       elStatus.textContent = 'Pick a mode to start blooming.';
     }
@@ -463,6 +499,7 @@
   document.getElementById('bb-levels').addEventListener('click', openPicker);
   document.getElementById('bb-restart').addEventListener('click', function () {
     if (G.mode === 'level') startLevel(G.level);
+    else if (G.daily) startDaily();
     else if (G.mode === 'endless') startEndless();
   });
 
@@ -890,8 +927,25 @@
   cv.addEventListener('pointercancel', function () { G.drag = null; });
   cv.addEventListener('pointerleave', function () { G.hover = null; });
 
+  var tools = WAKit.toolbar(document.querySelector('.stage'), [
+    { id: 'bb-daily', label: '📅 Daily board', onClick: startDaily },
+    { id: 'bb-undo', label: '', onClick: function () {
+      if (!history.length || undos <= 0) return;
+      var left = undos - 1;
+      restore(history.pop()); undos = left; keep();
+    } }
+  ]);
+  function updateTools() {
+    if (!tools) return;
+    tools[1].textContent = '↶ Undo (' + undos + ')';
+    tools[1].disabled = !history.length || undos <= 0;
+  }
+
   // ---------------------------------------------------------------- go
   updateHud();
-  showMenu();
+  var saved_run = WAKit.read(SAVE, null);
+  if (saved_run && saved_run.board && (!saved_run.daily || saved_run.day === WAKit.day())) { undos = saved_run.undos; restore(saved_run); }
+  else showMenu();
+  updateTools();
   (function frame() { draw(); requestAnimationFrame(frame); })();
 })();

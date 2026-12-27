@@ -240,7 +240,12 @@
     if (f.poseKey === key) return;
     f.poseKey = key;
     f.pose = pose;
-    f.img.src = spriteSet(f.who, pose);
+    // if a picture is missing, try another pose of the same fighter before giving up
+    var names = [pose, 'idle', 'block', 'jump', 'crouch', 'win', 'hurt', 'kick', 'punch'];
+    var list = names.map(function (n) { return spriteSet(f.who, n); }).concat(spriteSet('hero', 'block'));
+    var i = 0;
+    f.img.onerror = function () { if (++i < list.length) f.img.src = list[i]; };
+    f.img.src = list[0];
   }
   function place(f) {
     f.el.style.left = f.x + '%';
@@ -268,7 +273,10 @@
     var fb = $('cfa-t-focus'); if (fb) fb.classList.toggle('cfa-ready', P.calm >= 50);
     $('cfa-level-now').textContent = level;
     var beaten = Object.keys(done).length;
-    $('cfa-progress-note').textContent = beaten + ' of 100 rivals beaten';
+    var belts = [[90, 'Black'], [70, 'Brown'], [50, 'Blue'], [35, 'Green'], [20, 'Orange'], [10, 'Yellow'], [0, 'White']];
+    var belt = belts.filter(function (b) { return beaten >= b[0]; })[0][1];
+    var days = WAKit.count('cfa');
+    $('cfa-progress-note').textContent = beaten + ' of 100 rivals beaten · 🥋 ' + belt + ' belt' + (days > 1 ? ' · 🔥 ' + days + ' days' : '');
     var stars = 0; for (var k in done) stars += done[k];
     $('cfa-wins').textContent = beaten;
     $('cfa-stars').textContent = stars;
@@ -350,8 +358,10 @@
     preload('hero'); preload(E.who);
     setPose(P, 'idle'); setPose(E, 'idle');
     faceEachOther(); place(P); place(E);
-    if (bgEl) bgEl.style.backgroundImage = 'url(' + arenaFor(L).src + ')';
-    else arenaEl.style.backgroundImage = 'url(' + arenaFor(L).src + ')';
+    // second layer shows through if this place has no picture yet
+    var spare = ['school-yard', 'beach', 'blossom-park', 'bamboo-forest', 'festival-street', 'snow-village'];
+    var layers = 'url(' + arenaFor(L).src + '), url(../images/arenas/arena-' + spare[L % spare.length] + '.jpg)';
+    (bgEl || arenaEl).style.backgroundImage = layers;
     setWeather(arenaFor(L).fx);
     pNameEl.textContent = 'Kai — You';
     eNameEl.textContent = (r.champion ? 'Champion ' : '') + r.name + ' ' + r.title +
@@ -372,7 +382,9 @@
     phase = 'fight';
     introEl.classList.add('hidden');
     announce('FIGHT!', 900);
-    msgEl.textContent = 'Move A/D · Jump W · Block S · Punch J · Kick K · Focus Strike L';
+    msgEl.textContent = window.matchMedia('(pointer: coarse)').matches
+      ? 'Use the buttons below. Block to build Calm, then tap Focus!'
+      : 'Move A/D · Jump W · Block S · Punch J · Kick K · Focus Strike L';
     aiTimer = 0.4;
   }
 
@@ -420,6 +432,7 @@
       def.hp -= spec.dmg * mult * 0.12;
       def.calm = Math.min(100, def.calm + 20);
       spark(midX, midY, 'block');
+      WAKit.tone(320, 0.08, 'square');
       msgEl.textContent = def === P ? 'Blocked! Your Calm grows. 🧘' : 'Your strike was blocked!';
     } else {
       def.hp -= spec.dmg * mult;
@@ -429,6 +442,7 @@
       def.x = Math.max(5, Math.min(95, def.x));
       setPose(def, 'hurt');
       flash(def);
+      WAKit.tone(att.state === 'focus' ? 90 : 140, att.state === 'focus' ? 0.3 : 0.12, 'sawtooth');
       spark(midX, midY, att.state === 'focus' ? 'big' : '');
       if (att.state === 'focus') shake();
     }
@@ -459,6 +473,8 @@
       save('cfa_done', done);
       if (level === unlocked && level < 100) { unlocked = level + 1; save('cfa_unlocked', unlocked); }
       result = { won: true, stars: stars };
+      WAKit.mark('cfa');
+      [523, 659, 784].forEach(function (f, i) { WAKit.tone(f, 0.25, 'triangle', i * 0.12); });
     } else {
       result = { won: false, stars: 0 };
     }
@@ -640,6 +656,7 @@
   $('cfa-again').addEventListener('click', function () { setupLevel(level); });
   $('cfa-restart').addEventListener('click', function () { setupLevel(level); });
 
+  WAKit.toolbar(document.querySelector('.cfa-touch'));
   setupLevel(level);
 
   /* QA hooks (used by automated play tests) */
