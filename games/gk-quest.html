@@ -108,6 +108,83 @@
 .gk-visual{filter:drop-shadow(0 8px 14px rgba(30,20,60,.20))}
 @keyframes wa2pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 </style>
+
+<!-- GRAPHICS WAVE 6 (2026-12-27): premium glass-jewel quiz stage. Page-scoped CSS only; engine/logic/saves/questions untouched. -->
+<style>
+  .game-area{position:relative}
+  .gk-levelbar{color:#2e1065;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(237,233,255,.88));
+    border:1px solid rgba(124,58,237,.32);border-radius:999px;padding:10px 20px;max-width:680px;
+    box-shadow:0 10px 24px rgba(76,29,149,.18), inset 0 1px 0 #fff}
+  .gk-levelbar strong{color:#b45309}
+  .game-area .stat{border:1px solid rgba(196,181,253,.45);border-bottom:3px solid rgba(245,166,35,.75);
+    background:linear-gradient(180deg,rgba(46,16,101,.96),rgba(15,10,40,.95));
+    box-shadow:0 14px 28px rgba(30,10,70,.38), inset 0 1px 0 rgba(255,255,255,.28), 0 0 22px rgba(124,58,237,.28)}
+  .gk-stage{position:relative;overflow:hidden;
+    background:
+      radial-gradient(420px 240px at 8% -10%, rgba(167,139,250,.60), transparent 70%),
+      radial-gradient(460px 260px at 95% 0%, rgba(45,212,191,.42), transparent 70%),
+      radial-gradient(520px 320px at 50% 115%, rgba(245,166,35,.38), transparent 72%),
+      linear-gradient(165deg,#2e1065 0%,#1e1b4b 52%,#0a1230 100%);
+    border:1px solid rgba(196,181,253,.55);border-radius:30px;padding:28px 20px 32px;
+    box-shadow:0 30px 60px rgba(30,10,70,.48), inset 0 2px 0 rgba(255,255,255,.35), inset 0 0 60px rgba(124,58,237,.20)}
+  .gk-stage::before{content:'';position:absolute;inset:0;border-radius:30px;pointer-events:none;
+    background:linear-gradient(115deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,0) 38%)}
+  .gk-stage>*{position:relative}
+  .gk-stars{color:#ffc46b;text-shadow:0 0 18px rgba(245,166,35,.85);font-size:1.55rem}
+  .gk-kind{background:linear-gradient(180deg,#fde68a,#f59e0b);color:#3a2103;border:1px solid rgba(255,255,255,.75);
+    padding:6px 18px;box-shadow:0 8px 18px rgba(0,0,0,.32), inset 0 2px 0 rgba(255,255,255,.9), 0 0 22px rgba(245,158,11,.45)}
+  .gk-visual{filter:drop-shadow(0 10px 16px rgba(0,0,0,.45))}
+  .gk-prompt{color:#f5f3ff;font-size:1.5rem;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+  .gk-choices{gap:14px}
+  .gk-choice{position:relative;overflow:hidden;min-height:62px;min-width:132px;max-width:100%;padding:16px 26px;
+    border-radius:22px;font-size:1.45rem;line-height:1.25;overflow-wrap:anywhere;
+    background:linear-gradient(180deg,#a78bfa,#7c3aed 55%,#5b21b6);
+    border:1px solid rgba(237,233,255,.75);border-bottom:5px solid rgba(30,10,70,.6);
+    box-shadow:0 14px 28px rgba(0,0,0,.40), inset 0 2px 0 rgba(255,255,255,.8), inset 0 -12px 20px rgba(30,10,70,.28);
+    transition:transform .15s ease, box-shadow .15s ease, filter .15s ease}
+  .gk-choice:nth-child(2){background:linear-gradient(180deg,#67e8f9,#0891b2 55%,#155e75)}
+  .gk-choice:nth-child(3){background:linear-gradient(180deg,#f9a8d4,#db2777 55%,#9d174d)}
+  .gk-choice::before{content:'';position:absolute;left:0;right:0;top:0;height:48%;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0))}
+  .gk-choice:hover{transform:translateY(-3px);filter:brightness(1.09);
+    box-shadow:0 20px 36px rgba(0,0,0,.44),0 0 28px rgba(167,139,250,.55), inset 0 2px 0 rgba(255,255,255,.85)}
+  .gk-choice:active{transform:translateY(2px)}
+  .gk-choice:focus-visible,.gk-lvl:focus-visible{outline:3px solid #ffc46b;outline-offset:3px}
+  .gk-choice.gk-right{background:linear-gradient(180deg,#86efac,#16a34a 60%,#15803d);
+    box-shadow:0 14px 30px rgba(22,163,74,.55),0 0 36px rgba(74,222,128,.7), inset 0 2px 0 rgba(255,255,255,.85)}
+  .gk-choice.gk-wrong{background:linear-gradient(180deg,#fca5a5,#dc2626 60%,#991b1b)}
+  .gk-msg{display:table;margin:18px auto 0;padding:8px 20px;border-radius:999px;
+    background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(237,233,255,.92));
+    box-shadow:0 8px 20px rgba(0,0,0,.30), inset 0 1px 0 #fff}
+  .gk-why{color:#e9d5ff;text-shadow:0 2px 10px rgba(0,0,0,.45);margin-top:10px}
+  .gk-map{background:linear-gradient(180deg,rgba(46,16,101,.94),rgba(15,23,52,.94));
+    border:1px solid rgba(196,181,253,.40);border-radius:24px;padding:14px;
+    box-shadow:0 20px 40px rgba(30,10,70,.40), inset 0 1px 0 rgba(255,255,255,.28)}
+  .gk-lvl{min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.4);
+    background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(224,231,255,.92));
+    box-shadow:0 4px 10px rgba(0,0,0,.30), inset 0 1px 0 #fff}
+  .gk-lvl.gk-done{background:linear-gradient(180deg,#bbf7d0,#4ade80);border-color:#bbf7d0;color:#14532d;
+    box-shadow:0 4px 14px rgba(74,222,128,.45), inset 0 1px 0 rgba(255,255,255,.85)}
+  .gk-lvl.gk-cur{background:linear-gradient(180deg,#fde68a,#f59e0b);border-color:#fde68a;color:#26160a;
+    box-shadow:0 0 0 3px rgba(245,158,11,.45),0 8px 20px rgba(245,158,11,.55), inset 0 2px 0 rgba(255,255,255,.85)}
+  .gk-lvl.gk-lock{background:rgba(167,139,250,.16);color:rgba(221,214,254,.48);border-color:rgba(196,181,253,.20);box-shadow:none}
+  .game-area .overlay{border:1px solid rgba(245,166,35,.65);border-radius:30px;z-index:3}
+  .game-area .overlay .btn,.game-area>.btn-row .btn{min-height:58px;padding:14px 30px;border-radius:999px}
+  @media (max-width:768px){
+    .gk-stage{padding:22px 12px 26px;border-radius:24px}
+    .gk-prompt{font-size:1.28rem}
+    .gk-choice{min-width:0;flex:1 1 30%;padding:14px 10px;font-size:1.22rem}
+    .gk-map{gap:4px;padding:10px}
+    .gk-lvl{min-height:40px;font-size:.72rem;padding:4px 0}
+    .gk-levelbar{font-size:.95rem;padding:9px 14px}
+    .game-area .stat{min-width:0;flex:1 1 30%;padding:8px 6px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .gk-choice.gk-wrong,.gk-lvl.gk-cur{animation:none!important}
+    .gk-choice,.gk-lvl{transition:none!important}
+    .gk-choice:hover,.gk-lvl:not(.gk-lock):hover{transform:none}
+  }
+</style>
 </head>
 <body>
 
@@ -243,7 +320,7 @@
 
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
-<script src="../js/gk-quest.js?v=2"></script>
+<script src="../js/gk-quest.js?v=3"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
