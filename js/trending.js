@@ -1,7 +1,7 @@
 /* Wisely Arcade — "Trending now": per-browser play counts with a ranked shelf.
    - On game pages (/games/<slug>) each visit counts as a play (localStorage).
    - On the homepage, #trending-shelf renders the top 6 games by plays.
-   - Seeded once from real analytics so the shelf isn't empty on first visit. */
+   - Counts are only this browser's own plays; nothing is pre-filled. */
 (function () {
   'use strict';
 
@@ -27,16 +27,6 @@
     try { localStorage.setItem(KEY + slug, String(v)); } catch (e) {}
   }
 
-  // Seed once from real site analytics (Oct 2026: Forest Dash led clearly).
-  try {
-    if (!localStorage.getItem('wa_trend_seeded')) {
-      set('forest-dash', 45);
-      set('minesweeper', 9);
-      set('daily-sudoku', 7);
-      localStorage.setItem('wa_trend_seeded', '1');
-    }
-  } catch (e) {}
-
   // Track: a visit to a game page counts as a play.
   var m = location.pathname.match(/\/games\/([a-z0-9-]+)/);
   if (m) {
@@ -46,7 +36,7 @@
   }
 
   // Render the ranked shelf on the homepage.
-  var shelf = document.getElementById('trending-shelf');
+  var shelf = null; // homepage shelf is drawn by recommend.js
   if (shelf) {
     var ranked = GAMES.map(function (g) { return { g: g, plays: get(g.slug) }; })
       .sort(function (a, b) { return b.plays - a.plays; })

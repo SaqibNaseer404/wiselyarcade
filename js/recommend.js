@@ -161,7 +161,7 @@
     var ranked = GAMES.slice().sort(function (a, b) { return playsOf(b) - playsOf(a); }).slice(0, 6);
     var html = '';
     ranked.forEach(function (g, i) {
-      html += shelfCard(g, i < 3 ? '🔥 #' + (i + 1) : '#' + (i + 1));
+      html += shelfCard(g, '⭐');
     });
     el.innerHTML = html;
   }
