@@ -127,6 +127,141 @@
   .ch-lvl.ch-cur{background:linear-gradient(180deg,#ffc44d,#f59e0b);border-color:#b45309;color:#26160a}
   .ch-lvl.ch-lock{background:rgba(226,232,240,.6);color:#94a3b8;cursor:not-allowed}
 </style>
+<style>
+  /* ===== Wave 6 (2026-12-27) premium glass-jewel restyle — CSS only.
+     Dark aurora stage, jewel-glass board, pearl/obsidian pieces.
+     Engine (chess.js) byte-identical; logic/levels/saves/AI untouched. ===== */
+  .ch-wrap.game-area{
+    background:
+      radial-gradient(560px 320px at 8% -4%, rgba(45,212,191,.28), transparent 65%),
+      radial-gradient(620px 360px at 96% 6%, rgba(167,139,250,.30), transparent 65%),
+      radial-gradient(520px 420px at 50% 108%, rgba(245,166,35,.16), transparent 65%),
+      linear-gradient(170deg,#0d1526 0%,#0a1020 55%,#0c0a1e 100%);
+    border:1px solid rgba(125,211,252,.28);border-bottom:4px solid rgba(45,212,191,.45);
+    border-radius:28px;color:#dbe7ff;
+    box-shadow:0 34px 80px rgba(5,10,30,.55), inset 0 1px 0 rgba(255,255,255,.14)}
+  .ch-wrap .crumb,.ch-wrap .crumb a{color:#9fb6dd}
+  .ch-wrap .game-head-rich::before{background:radial-gradient(340px 150px at 18% 0%, rgba(167,139,250,.34), transparent 70%),radial-gradient(340px 150px at 82% 0%, rgba(45,212,191,.30), transparent 70%),linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0));border:1px solid rgba(125,211,252,.18)}
+  .ch-wrap .game-head h1{background:linear-gradient(120deg,#7dd3fc 5%,#2dd4bf 42%,#c4b5fd 78%,#ffc46b 105%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 14px rgba(45,212,191,.45))}
+  .ch-wrap .game-head .tagline{color:#b9c9e8}
+  .ch-levelbar{color:#e6efff}
+  .ch-levelbar strong{color:#ffc46b}
+  /* level map: dark glass tray, jewel buttons */
+  .ch-map{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+    border:1px solid rgba(125,211,252,.22);border-radius:20px;padding:12px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), inset 0 -8px 18px rgba(0,0,0,.35)}
+  .ch-lvl{min-height:38px;border:1px solid rgba(148,197,255,.35);color:#cfe2ff;border-radius:12px;
+    background:linear-gradient(180deg,rgba(56,89,150,.55),rgba(23,38,72,.75));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 3px 8px rgba(0,0,0,.35);
+    transition:transform .12s ease, box-shadow .12s ease}
+  .ch-lvl:not(.ch-lock):hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px rgba(0,0,0,.4)}
+  .ch-lvl.ch-done{background:linear-gradient(180deg,#34d399,#059669);border-color:#6ee7b7;color:#ecfdf5;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 12px rgba(16,185,129,.4)}
+  .ch-lvl.ch-cur{background:linear-gradient(180deg,#ffd073,#f59e0b 60%,#d97706);border-color:#fde68a;color:#2a1a04;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 3px rgba(245,158,11,.35),0 8px 18px rgba(245,158,11,.45);
+    animation:chPulse 1.8s ease-in-out infinite}
+  .ch-lvl.ch-lock{background:rgba(30,41,72,.5);border-color:rgba(100,116,160,.25);color:#64748f;box-shadow:none}
+  @keyframes chPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  /* board: aurora-gradient frame, jewel-glass squares */
+  #board{grid-template-rows:repeat(8,minmax(0,1fr));width:min(94vw,545px);border:12px solid transparent;border-radius:22px;
+    background:linear-gradient(150deg,#2dd4bf,#38bdf8 30%,#7c3aed 68%,#f59e0b) border-box;
+    box-shadow:0 36px 80px rgba(2,6,24,.7),0 0 44px rgba(56,189,248,.28),0 0 90px rgba(124,58,237,.22)}
+  .sq::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 46%)}
+  .sq.light{background-color:#dcefe4;background-image:
+    radial-gradient(120% 120% at 22% 12%, #ffffff 0%, #e6f4e4 42%, #bfe3cf 78%, #9fd0b8 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 4px rgba(20,90,70,.22)}
+  .sq.dark{background-color:#14532d;background-image:
+    radial-gradient(130% 130% at 78% 8%, #2f9e77 0%, #14705a 38%, #0c4a4e 72%, #123a5e 100%);
+    box-shadow:inset 0 1px 0 rgba(167,243,208,.35), inset 0 -3px 6px rgba(0,0,0,.45)}
+  @media (hover:hover){.sq:hover{filter:brightness(1.09)}}
+  #board .pc{position:relative;z-index:1;font-size:clamp(1.9rem,7vw,3.1rem)}
+  #board .pc.w{background:linear-gradient(180deg,#ffffff 0%,#fdf3d8 38%,#f3d894 74%,#dfae4e 100%);
+    -webkit-text-stroke:.7px rgba(92,64,10,.55);
+    filter:drop-shadow(0 4px 3px rgba(4,20,16,.55)) drop-shadow(0 0 7px rgba(255,214,120,.35))}
+  #board .pc.b{background:linear-gradient(180deg,#8b7bb8 0%,#463a6e 34%,#211a3d 72%,#0e0a20 100%);
+    -webkit-text-stroke:.7px rgba(196,181,253,.65);
+    filter:drop-shadow(0 4px 3px rgba(2,6,18,.65)) drop-shadow(0 -1px 1px rgba(221,214,254,.5))}
+  .sq.last{box-shadow:inset 0 0 0 3px rgba(255,196,107,.75), inset 0 0 26px rgba(245,166,35,.55)}
+  .sq.sel{box-shadow:inset 0 0 0 3px #22d3ee, inset 0 0 22px rgba(34,211,238,.65)}
+  .sq.sel .pc{transform:translateY(-3px) scale(1.1)}
+  .sq.move::after{z-index:2;width:29%;height:29%;
+    background:radial-gradient(circle at 36% 30%, #a7f3d0, #10b981 58%, #047857);
+    box-shadow:0 2px 7px rgba(2,30,20,.55), inset 0 -3px 5px rgba(2,60,40,.5), 0 0 12px rgba(52,211,153,.55);opacity:.96}
+  .sq.takes::after{z-index:2;inset:4%;border:4px solid rgba(251,113,133,.95);
+    box-shadow:0 0 14px rgba(244,63,94,.6), inset 0 0 14px rgba(244,63,94,.4)}
+  .sq.check{background-color:#be123c !important;
+    background-image:radial-gradient(circle at 50% 42%, rgba(255,205,210,.98), rgba(244,63,94,.8) 55%, rgba(136,19,55,.55) 85%) !important}
+  .sq.light .coord{color:#0f766e}
+  .sq.dark .coord{color:#a7f3d0}
+  /* side panels: aurora glass */
+  .ch-panel{background:linear-gradient(165deg,rgba(30,41,82,.88),rgba(13,18,40,.94));
+    border:1px solid rgba(125,211,252,.30);
+    box-shadow:0 18px 38px rgba(2,6,24,.5), inset 0 1px 0 rgba(255,255,255,.16);color:#e6efff}
+  .ch-panel div[style]{color:#7dd3fc !important}
+  #status{color:#f4f8ff}
+  #matdiff{color:#ffc46b}
+  .cap-row{background:linear-gradient(180deg,rgba(8,20,36,.92),rgba(6,12,26,.95));
+    border:1px solid rgba(125,211,252,.18)}
+  #cap-b{color:#c4b5fd;text-shadow:0 0 4px rgba(0,0,0,.9),0 2px 3px rgba(0,0,0,.8)}
+  #moves{color:#b9c9e8}
+  /* buttons + options: >=44px targets */
+  .ch-wrap .btn,.ch-card .btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+  .btn-row .btn.ghost{background:linear-gradient(165deg,rgba(30,41,82,.92),rgba(13,18,40,.95));
+    color:#7dd3fc;border:2px solid rgba(56,189,248,.45);border-bottom:4px solid rgba(56,189,248,.5);
+    box-shadow:0 12px 26px rgba(2,6,24,.45)}
+  .ch-wrap .btn.ghost{background:linear-gradient(165deg,rgba(30,41,82,.92),rgba(13,18,40,.95));color:#7dd3fc;
+    border:2px solid rgba(56,189,248,.45);border-bottom:4px solid rgba(56,189,248,.5)}
+  /* overlays */
+  .ch-overlay{background:rgba(4,8,24,.62)}
+  .ch-card{background:
+      radial-gradient(380px 240px at 50% -6%, rgba(45,212,191,.30), transparent 65%),
+      radial-gradient(360px 260px at 105% 110%, rgba(167,139,250,.32), transparent 65%),
+      linear-gradient(170deg,rgba(24,32,66,.98),rgba(10,14,34,.98));
+    border:1px solid rgba(125,211,252,.4);color:#e6efff;
+    box-shadow:0 34px 80px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.18)}
+  .ch-card h2{color:#f4f8ff}
+  .ch-card p{color:#b9c9e8}
+  .ch-card div[style]{color:#7dd3fc !important}
+  .opt-row label{min-height:44px;display:inline-flex;align-items:center;justify-content:center;
+    border-color:rgba(125,211,252,.35);color:#b9c9e8;background:rgba(255,255,255,.05)}
+  .opt-row label:hover{border-color:rgba(125,211,252,.75);color:#f4f8ff}
+  .opt-row input:checked+label{border-color:#f5a623;color:#ffd98c}
+  .opt-row input:focus-visible+label{outline:3px solid #22d3ee;outline-offset:2px}
+  #promo .opt-row button{min-width:60px;min-height:60px;color:#ffd98c;
+    background:linear-gradient(165deg,#26336b,#121a3d);border-color:rgba(125,211,252,.4)}
+  #promo .opt-row button:hover{border-color:#f5a623}
+  .ch-lvl:focus-visible,.ch-wrap .btn:focus-visible,.ch-card .btn:focus-visible,
+  #promo .opt-row button:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+  /* reading sections on the dark stage */
+  .ch-wrap .howto,.ch-wrap .lesson-box,.ch-wrap .howto li,.ch-wrap .howto p,.ch-wrap .lesson-box li,.ch-wrap .lesson-box p{color:#c9d8f5}
+  .ch-wrap .howto h2,.ch-wrap .howto h3,.ch-wrap .lesson-box h2,.ch-wrap .lesson-box h3{color:#f4f8ff}
+  .ch-wrap .howto strong,.ch-wrap .lesson-box strong{color:#ffc46b}
+  .ch-wrap .howto{background:linear-gradient(165deg,rgba(30,41,82,.72),rgba(13,18,40,.82));border:1px solid rgba(125,211,252,.25);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  .ch-wrap .lesson-box{background:linear-gradient(165deg,rgba(30,41,82,.72),rgba(13,18,40,.82));
+    border:1px solid rgba(125,211,252,.25);border-radius:20px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  /* mobile: full-bleed board so every square is a >=44px tap target */
+  @media (max-width:640px){
+    .ch-wrap.game-area{padding:16px 0 20px;border-radius:22px}
+    .ch-wrap .crumb,.ch-wrap .game-head,.ch-levelbar{padding-left:14px;padding-right:14px}
+    .ch-wrap .howto,.ch-wrap .lesson-box,.ch-wrap .center{margin-left:14px;margin-right:14px}
+    .ch-map{grid-template-columns:repeat(7,1fr);width:calc(100vw - 20px);max-width:none;
+      max-height:258px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .ch-lvl{min-height:44px;font-size:.85rem}
+    #board{width:100vw;border-width:5px;border-radius:12px}
+    #board .pc{font-size:clamp(2rem,10.5vw,2.9rem)}
+    .ch-side{width:calc(100vw - 24px);max-width:none;min-width:0}
+    .ch-card{padding:24px 18px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .ch-lvl.ch-cur{animation:none}
+    .ch-lvl,#board .pc,.opt-row label,#promo .opt-row button{transition:none}
+    .sq.sel .pc{transform:none}
+    .ch-wrap .btn::after,.ch-card .btn::after{display:none}
+  }
+</style>
+
 </head>
 <body>
 <header class="site">
@@ -304,7 +439,7 @@
 
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
-<script src="../js/chess.js?v=4"></script>
+<script src="../js/chess.js?v=5"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
