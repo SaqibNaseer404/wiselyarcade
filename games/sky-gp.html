@@ -8,7 +8,7 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
-  gtag('config', 'G-SG15MEKNRW');
+  gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});gtag('config','G-SG15MEKNRW',{allow_google_signals:false,allow_ad_personalization_signals:false});
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=12">
+<link rel="stylesheet" href="../css/style.css?v=13">
 <style>
   #ag-wrap{position:relative;max-width:1060px;margin:0 auto}
   #ag{width:100%;height:auto;display:block;border-radius:12px;touch-action:none;background:#87bfe8}
@@ -68,6 +68,22 @@
   .ag-overlay .kbd{background:#232f3d;color:#f2f7fb;border:1px solid rgba(255,255,255,.22)}
   .game-area{max-width:1060px}
   .ag-overlay{overflow-y:auto}
+
+  /* phones: give the race and its menus a tall stage so buttons never cover the page */
+  @media (max-width:700px){
+    #ag-wrap{height:min(74vh,520px);min-height:420px;background:#0b1020;border-radius:12px}
+    #ag{height:100%;object-fit:contain}
+    .ag-overlay{justify-content:safe center;padding:14px 10px}
+    .ag-tbtn{display:flex;align-items:center;justify-content:center}
+    .ag-hud{gap:4px;left:4px;right:4px;top:6px}
+    .ag-chip{min-width:0;padding:4px 7px;font-size:.85rem}
+    #ag-nitrobar{width:52px}
+    #ag-minimap{display:none}
+    .ag-tbtn{width:56px;height:56px}
+    #ag-touch-l{left:6px;gap:6px}#ag-touch-r{right:6px;bottom:12px;max-width:122px;gap:6px}
+    .game-area{padding:8px}
+  }
+  #ag-wrap:has(.ag-overlay:not(.hidden)) .ag-touch{display:none}
 </style>
 </head>
 <body>

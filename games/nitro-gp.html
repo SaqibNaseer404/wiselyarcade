@@ -8,7 +8,7 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
-  gtag('config', 'G-SG15MEKNRW');
+  gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});gtag('config','G-SG15MEKNRW',{allow_google_signals:false,allow_ad_personalization_signals:false});
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -17,11 +17,11 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Nitro GP — Free Online 3D Car Racing Game | Wisely Arcade</title>
 <link rel="canonical" href="https://wiselyarcade.com/games/nitro-gp">
-<meta name="description" content="Play Nitro GP free online — Need-for-Speed-style 3D street racing. Race 3 laps against 5 rivals on neon night circuits, then take on daylight sprint levels with jump ramps and river gaps — 100 career levels in all. Dodge traffic, drift corners, earn points and upgrade your car. No download, no sign-up, family-friendly.">
+<meta name="description" content="Play Nitro GP free online — 3D street racing. Race 3 laps against 5 rivals on neon night circuits, then take on daylight sprint levels with jump ramps and river gaps — 100 career levels in all. Dodge traffic, drift corners, earn points and upgrade your car. No download, no sign-up, family-friendly.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=12">
+<link rel="stylesheet" href="../css/style.css?v=13">
 <style>
   #ag-wrap{position:relative;max-width:1060px;margin:0 auto}
   #ag{width:100%;height:auto;display:block;border-radius:12px;touch-action:none;background:#0b1020}
@@ -62,6 +62,22 @@
   .kbd{background:#232a3d;color:#e6ecf7;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:1px 8px;font-weight:800}
   .game-area{max-width:1060px}
   .ag-overlay{overflow-y:auto}
+
+  /* phones: give the race and its menus a tall stage so buttons never cover the page */
+  @media (max-width:700px){
+    #ag-wrap{height:min(74vh,520px);min-height:420px;background:#0b1020;border-radius:12px}
+    #ag{height:100%;object-fit:contain}
+    .ag-overlay{justify-content:safe center;padding:14px 10px}
+    .ag-tbtn{display:flex;align-items:center;justify-content:center}
+    .ag-hud{gap:4px;left:4px;right:4px;top:6px}
+    .ag-chip{min-width:0;padding:4px 7px;font-size:.85rem}
+    #ag-nitrobar{width:52px}
+    #ag-minimap{display:none}
+    .ag-tbtn{width:56px;height:56px}
+    #ag-touch-l{left:6px;gap:6px}#ag-touch-r{right:6px;bottom:12px;max-width:122px;gap:6px}
+    .game-area{padding:8px}
+  }
+  #ag-wrap:has(.ag-overlay:not(.hidden)) .ag-touch{display:none}
 </style>
 </head>
 <body>
@@ -82,7 +98,7 @@
 <main>
   <div class="game-head game-head-rich">
     <h1>Nitro GP</h1>
-    <p>Need-for-Speed-style 3D street racing — neon city at night, live traffic, drift corners, 3 laps against 5 rivals — plus 5 daylight sprint levels with jump ramps and rivers to clear. Earn points, upgrade your ride.</p>
+    <p>3D street racing — neon city at night, live traffic, drift corners, 3 laps against 5 rivals — plus 5 daylight sprint levels with jump ramps and rivers to clear. Earn points, upgrade your ride.</p>
   </div>
 
   <div class="wrap">
@@ -149,7 +165,7 @@
 
     <div class="howto">
       <h2>How to Play</h2>
-      <p>Nitro GP is Need-for-Speed-style street racing, right in your browser — a neon city at night, live traffic on the road, and corners begging to be drifted. You start at the back of a 6-car grid: fight through traffic and rivals over 3 laps. Tap the handbrake (<span class="kbd">Space</span>) to kick the tail out, drift clean, and fire the nitro on the straights.</p>
+      <p>Nitro GP is street racing, right in your browser — a neon city at night, live traffic on the road, and corners begging to be drifted. You start at the back of a 6-car grid: fight through traffic and rivals over 3 laps. Tap the handbrake (<span class="kbd">Space</span>) to kick the tail out, drift clean, and fire the nitro on the straights.</p>
       <ol>
         <li><strong>100 career levels.</strong> Levels 1–10 are neon night circuits over 3 laps; levels 11–15 are <strong>daylight sprints</strong> — straight point-to-point runs with jump ramps and rivers you must clear at speed (too slow and you splash!). Past 15, every level is a brand-new course — fresh circuit layouts and a generated sprint every third level — with themes returning in harder rounds (Desert Sprint II, III…). Rivals keep getting faster all the way to 100. Beat a level to unlock the next, and use the ‹ › picker to replay any unlocked level (replays pay half points).</li>
         <li><strong>Earn points</strong> for where you finish — 1st place pays 100. Points never expire.</li>
