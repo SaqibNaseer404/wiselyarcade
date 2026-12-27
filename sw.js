@@ -1,5 +1,6 @@
-/* Wisely Arcade service worker v16
-   v16: graphics wave 4 (Tower Stack, Letter Garden, Word Pet, Calm Fist Arena) cache refresh.
+/* Wisely Arcade service worker v17
+   v17: graphics wave 5 (Creator Quest, Shopkeeper Quest, Chemistry Lab, Reaction Lab) cache refresh.
+   v16: graphics wave 4 cache refresh.
    v12: Airport Fever game + big-screen + guide precached.
    v11: Train Fever game + big-screen + guide precached.
    v10: Business Fever game + big-screen + guide + guides hub precached;
@@ -14,7 +15,7 @@
    played offline after a single online visit. When the connection
    returns, pages load fresh from the network and cached assets refresh
    in the background, so players drift back up to date on their own. */
-const CACHE = 'wiselyarcade-v16';
+const CACHE = 'wiselyarcade-v17';
 const CORE = ['/css/style.css?v=10', '/js/main.js', '/js/recommend.js',
   '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 const PAGES = ['/', '/kids', '/teens', '/adults',
