@@ -145,6 +145,149 @@
   .rx-tally tr.rx-ok td{color:#15803d}
   .rx-tally tr.rx-bad td{color:#dc2626}
 </style>
+
+<!-- GRAPHICS WAVE 5 (2026-12-27): premium glass-jewel visuals, page-scoped CSS only. Logic/engine/saves untouched. -->
+<style>
+  /* Aurora glass shell */
+  .game-area{
+    background:
+      radial-gradient(520px 260px at 8% -4%, rgba(45,212,191,.34), transparent 68%),
+      radial-gradient(520px 300px at 96% 6%, rgba(167,139,250,.34), transparent 68%),
+      radial-gradient(460px 260px at 50% 112%, rgba(245,166,35,.26), transparent 70%),
+      linear-gradient(165deg,#0a1128 0%,#0d2136 52%,#102a33 100%);
+    border:1px solid rgba(255,196,107,.38);border-bottom:4px solid rgba(245,166,35,.55);
+    border-radius:32px;padding:22px;
+    box-shadow:0 34px 70px rgba(5,10,30,.42),0 10px 26px rgba(13,80,90,.28),inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.05)}
+  .rx-levelbar{color:#e8f6f3;font-size:1.1rem;text-shadow:0 2px 10px rgba(0,0,0,.45)}
+  .rx-levelbar strong{color:#ffc46b}
+  .game-area .stat{
+    background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.22);border-bottom:3px solid rgba(245,166,35,.75);
+    box-shadow:0 14px 28px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.35)}
+  /* Level map: dark glass tray, jewel tiles */
+  .rx-map{
+    background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -14px 28px rgba(0,0,0,.22),0 16px 32px rgba(0,0,0,.28)}
+  .rx-lvl{
+    min-height:46px;border:1px solid rgba(255,255,255,.22);border-radius:12px;color:#dbeafe;
+    background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
+    box-shadow:0 5px 12px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.35)}
+  .rx-lvl small{color:#ffc46b}
+  .rx-lvl.rx-done{background:linear-gradient(180deg,#34d399,#059669);border-color:rgba(167,243,208,.8);color:#ecfdf5;
+    box-shadow:0 6px 16px rgba(5,150,105,.45),inset 0 1px 0 rgba(255,255,255,.55)}
+  .rx-lvl.rx-done small{color:#fef3c7}
+  .rx-lvl.rx-cur{background:linear-gradient(180deg,#ffe29a,#f5a623 58%,#d97706);border-color:#ffe9b8;color:#2a1602;
+    box-shadow:0 0 0 3px rgba(245,166,35,.38),0 10px 22px rgba(245,166,35,.5),inset 0 1px 0 #fff}
+  .rx-lvl.rx-lock{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);color:rgba(203,213,225,.38)}
+  /* Stage: deep aurora lab bench */
+  .rx-stage{
+    background:
+      radial-gradient(420px 220px at 10% 0%, rgba(45,212,191,.38), transparent 70%),
+      radial-gradient(440px 240px at 92% 8%, rgba(167,139,250,.36), transparent 70%),
+      radial-gradient(480px 260px at 50% 118%, rgba(251,146,60,.34), transparent 72%),
+      linear-gradient(170deg,rgba(255,255,255,.13),rgba(255,255,255,.045) 46%,rgba(0,0,0,.16));
+    border:1px solid rgba(255,196,107,.42);border-radius:30px;padding:28px 20px 32px;overflow:hidden;
+    box-shadow:0 28px 56px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.38),inset 0 0 0 1px rgba(255,255,255,.06),inset 0 -30px 50px rgba(0,0,0,.22)}
+  .rx-stage::before{content:'';position:absolute;left:6%;right:6%;top:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,196,107,.85),transparent);pointer-events:none}
+  .rx-emoji{filter:drop-shadow(0 14px 20px rgba(0,0,0,.5)) drop-shadow(0 0 26px rgba(45,212,191,.35))}
+  .rx-story{color:#fde68a;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+  .rx-q{color:#f1f5ff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+  .rx-big-name{color:#f1f5ff}
+  .rx-formula,.rx-eq{color:#7dd3fc;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+  .rx-norecipe{color:#fbbf24}
+  .rx-unknown{background:linear-gradient(180deg,#ffe29a,#f5a623 60%,#d97706);color:#2a1602;
+    box-shadow:0 8px 20px rgba(245,166,35,.5),inset 0 1px 0 #fff}
+  .rx-msg{color:#a7f3d0;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .rx-hint{color:rgba(226,240,255,.88)}
+  .rx-stars{color:#ffc46b;text-shadow:0 0 18px rgba(245,166,35,.65)}
+  /* Jewel choice buttons, big targets */
+  .rx-choice{
+    min-width:132px;min-height:64px;padding:16px 28px;border-radius:22px;
+    background:linear-gradient(180deg,#ffb35c 0%,#f97316 52%,#c2410c 100%);
+    border:1px solid rgba(255,233,184,.75);border-bottom:5px solid rgba(124,45,18,.85);
+    text-shadow:0 1px 3px rgba(124,45,18,.65);
+    box-shadow:0 16px 30px rgba(194,65,12,.42),0 4px 10px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -10px 18px rgba(124,45,18,.35);
+    transition:transform .14s ease,box-shadow .14s ease,filter .14s ease}
+  .rx-choice:hover{transform:translateY(-3px);filter:brightness(1.07)}
+  .rx-choice:active{transform:translateY(1px)}
+  .rx-choice.rx-right{background:linear-gradient(180deg,#6ee7b7,#10b981 55%,#047857);border-color:rgba(209,250,229,.85)}
+  .rx-choice.rx-wrong{background:linear-gradient(180deg,#fca5a5,#ef4444 55%,#b91c1c);border-color:rgba(254,226,226,.8)}
+  .rx-choice:focus-visible,.rx-step:focus-visible,.rx-atom:focus-visible,.rx-chip:focus-visible,.rx-lvl:focus-visible,.game-area .btn:focus-visible{
+    outline:3px solid #ffc46b;outline-offset:3px}
+  /* Balance cells + steppers (>=58px) */
+  .rx-cell{
+    background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    border:1px solid rgba(255,196,107,.45);border-radius:20px;padding:14px 14px 12px;
+    box-shadow:0 16px 30px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.4)}
+  .rx-cell-f{color:#bae6fd;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .rx-stepper{gap:8px;margin-top:10px}
+  .rx-step{
+    width:58px;height:58px;min-width:58px;min-height:58px;border-radius:50%;font-size:1.5rem;line-height:1;
+    background:radial-gradient(circle at 32% 26%,#ffe29a 0%,#fb923c 42%,#ea580c 72%,#9a3412 100%);
+    border:1px solid rgba(255,233,184,.8);border-bottom:4px solid rgba(124,45,18,.9);
+    text-shadow:0 1px 3px rgba(124,45,18,.7);
+    box-shadow:0 12px 22px rgba(194,65,12,.45),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -8px 14px rgba(124,45,18,.4);
+    transition:transform .12s ease,filter .12s ease}
+  .rx-step:hover{transform:scale(1.07);filter:brightness(1.08)}
+  .rx-step:active{transform:scale(.96)}
+  .rx-cval{color:#fff7e0;font-size:1.7rem;min-width:34px;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+  .rx-arrow,.rx-plus{color:#ffc46b;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+  /* Tally: glass readout */
+  .rx-tally{
+    background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.06));
+    border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:12px 18px;
+    box-shadow:0 14px 28px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35)}
+  .rx-tally table{color:#e2f0ff}
+  .rx-tally tr.rx-ok td{color:#6ee7b7}
+  .rx-tally tr.rx-bad td{color:#fca5a5}
+  /* Flask + atoms + chips */
+  .rx-flask{
+    background:linear-gradient(180deg,rgba(186,240,225,.20),rgba(45,212,191,.14) 60%,rgba(13,148,136,.22));
+    border:3px solid rgba(94,234,212,.55);border-top:0;
+    box-shadow:inset 0 18px 30px rgba(255,255,255,.10),inset 0 -22px 34px rgba(13,148,136,.28),0 20px 38px rgba(0,0,0,.34)}
+  .rx-flask-note{color:#99f6e4}
+  .rx-atom{
+    width:58px;height:58px;min-width:58px;min-height:58px;font-size:1.4rem;
+    border:1px solid rgba(255,255,255,.65);
+    box-shadow:0 12px 22px rgba(0,0,0,.38),inset 0 3px 0 rgba(255,255,255,.85),inset 0 -10px 16px rgba(0,0,0,.18);
+    transition:transform .12s ease}
+  .rx-chip{
+    min-width:76px;min-height:64px;justify-content:center;border-radius:20px;padding:10px 16px;
+    border:1px solid rgba(255,255,255,.6);
+    box-shadow:0 14px 26px rgba(0,0,0,.36),inset 0 2px 0 rgba(255,255,255,.85),inset 0 -10px 16px rgba(0,0,0,.16);
+    transition:transform .13s ease,filter .13s ease}
+  .rx-chip:hover{filter:brightness(1.06)}
+  .rx-el{border:1px solid rgba(255,255,255,.55);
+    box-shadow:0 16px 30px rgba(0,0,0,.36),inset 0 2px 0 rgba(255,255,255,.85)}
+  /* Action buttons inside the game */
+  .game-area .btn{min-height:58px;padding:14px 34px}
+  .game-area .btn.ghost{
+    background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07));color:#f1f5ff;
+    border:1px solid rgba(255,196,107,.55);border-bottom:4px solid rgba(245,166,35,.6);
+    box-shadow:0 12px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.4)}
+  .game-area .overlay{border-radius:30px}
+  @media (max-width:768px){
+    .game-area{padding:12px;border-radius:26px}
+    .rx-stage{padding:22px 12px 26px;border-radius:24px}
+    .rx-choice{min-width:118px;flex:1 1 42%}
+    .rx-eq{font-size:1.55rem}
+    .rx-cell{padding:12px 10px 10px}
+    .rx-step{width:58px;height:58px}
+    .rx-atom{width:58px;height:58px}
+    .rx-map{padding:10px;gap:5px}
+    .rx-lvl{min-height:42px}
+    .game-area .stat{min-width:96px;padding:9px 12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .rx-choice,.rx-step,.rx-atom,.rx-chip,.rx-lvl{transition:none}
+    .rx-choice:hover,.rx-step:hover,.rx-atom:hover,.rx-chip:hover,.rx-lvl:not(.rx-lock):hover{transform:none}
+    .rx-lvl.rx-cur,.rx-unknown,.rx-shake,.rx-boom .rx-flask,.rx-choice.rx-wrong{animation:none}
+  }
+</style>
 </head>
 <body>
 
@@ -282,7 +425,7 @@
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
 <script>window.REACT_LANG = 'en';</script>
-<script src="../js/reaction-lab.js?v=1"></script>
+<script src="../js/reaction-lab.js?v=2"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
