@@ -27,7 +27,7 @@
     unlocked = parseInt(localStorage.getItem(UNLOCK_KEY) || '1', 10) || 1;
     starMap = JSON.parse(localStorage.getItem(STARS_KEY) || '{}') || {};
   } catch (e) {}
-  if (mode !== 'free') mode = 'campaign';
+  if (mode !== 'free' && mode !== 'daily') mode = 'campaign';
   if (cur < 1) cur = 1; if (cur > MAX_LEVEL) cur = MAX_LEVEL;
   if (unlocked < cur) unlocked = cur; if (unlocked > MAX_LEVEL) unlocked = MAX_LEVEL;
   if (unlocked < 1) unlocked = 1;
@@ -221,10 +221,10 @@
   function spawnRandom() {
     var cells = emptyCells();
     if (!cells.length) return;
-    var spot = cells[Math.floor(Math.random() * cells.length)];
+    var spot = cells[Math.floor(rand(0) * cells.length)];
     var tile = {
       id: nextId++,
-      value: Math.random() < 0.9 ? 2 : 4,
+      value: rand(1) < 0.9 ? 2 : 4,
       x: spot.x, y: spot.y
     };
     grid[spot.y][spot.x] = tile;
@@ -262,10 +262,142 @@
     winEl.classList.add('hidden');
     overEl.classList.add('hidden');
     if (doneEl) doneEl.classList.add('hidden');
+    history = []; undosLeft = UNDO_MAX;
     spawnRandom();
-    spawnRandom();
+    moves = 100000; spawnRandom(); moves = 0;
     updateScores();
     updateMoves();
+    clearRun();
+    updateTools();
+  }
+
+
+  /* ---------- v6: resume, undo, daily puzzle, sound, tile collection ---------- */
+  var UNDO_MAX = 3;
+  var history = [], undosLeft = UNDO_MAX, levelsThisVisit = 0;
+  function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function dayKey(offset) {
+    var d = new Date(); d.setDate(d.getDate() + (offset || 0));
+    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  }
+  var today = dayKey();
+  function dailyTarget() { return new Date().getDay() % 6 === 0 ? 512 : 256; } // bigger goal at weekends
+  function goal() { return mode === 'daily' ? dailyTarget() : targetFor(cur); }
+  // Same date + same move number gives the same "dice" for every player.
+  function rand(salt) {
+    if (mode !== 'daily') return Math.random();
+    var h = Math.imul(today ^ Math.imul(moves * 7 + salt + 1, 2654435761), 2246822519);
+    h ^= h >>> 13; h = Math.imul(h, 3266489917); h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  function snapshot() {
+    var v = [];
+    for (var y = 0; y < SIZE; y++) for (var x = 0; x < SIZE; x++) v.push(grid[y][x] ? grid[y][x].value : 0);
+    return { v: v, score: score, moves: moves, won: won };
+  }
+  function paint(snap) {
+    Object.keys(tileEls).forEach(function (id) {
+      var el = tileEls[id];
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    });
+    tileEls = {}; grid = emptyGrid();
+    score = snap.score; moves = snap.moves; won = snap.won; over = false; levelWon = false;
+    snap.v.forEach(function (val, i) {
+      if (!val) return;
+      var t = { id: nextId++, value: val, x: i % SIZE, y: Math.floor(i / SIZE) };
+      grid[t.y][t.x] = t; createTileEl(t, false);
+    });
+    lastShownScore = score;
+    winEl.classList.add('hidden'); overEl.classList.add('hidden'); doneEl.classList.add('hidden');
+    updateScores(); updateMoves(); layout();
+  }
+  function saveKey() { return 'wa_2048_save_' + mode; }
+  function saveRun() {
+    var s = snapshot(); s.level = cur; s.day = today; s.undos = undosLeft;
+    write(saveKey(), s);
+  }
+  function clearRun() { try { localStorage.removeItem(saveKey()); } catch (e) {} }
+  // Continue an unfinished board if there is one, otherwise start fresh.
+  function resumeOrNew() {
+    var s = read(saveKey(), null);
+    var ok = s && s.v && s.v.length === 16 &&
+      (mode !== 'campaign' || s.level === cur) && (mode !== 'daily' || s.day === today);
+    if (!ok) { newGame(); return; }
+    history = []; undosLeft = s.undos >= 0 ? s.undos : UNDO_MAX;
+    paint(s); updateTools();
+  }
+  function undo() {
+    if (!history.length || undosLeft <= 0 || levelWon) return;
+    undosLeft--;
+    paint(history.pop());
+    saveRun(); updateTools();
+  }
+  function updateTools() {
+    var u = document.getElementById('m-undo');
+    u.textContent = '↶ Undo (' + undosLeft + ')';
+    u.disabled = !history.length || undosLeft <= 0;
+    var snd = document.getElementById('m-sound');
+    snd.textContent = soundOn ? '🔊 Sound on' : '🔇 Sound off';
+    snd.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+  }
+
+  var soundOn = read('wa_2048_sound', true) !== false, audio = null;
+  function chime(value) {
+    if (!soundOn) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audio = audio || new AC();
+      if (audio.state === 'suspended') audio.resume();
+      var steps = [0, 2, 4, 7, 9], n = Math.round(Math.log(value) / Math.LN2) - 2;
+      var semi = steps[n % 5] + 12 * Math.floor(n / 5);
+      var t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'triangle'; o.frequency.value = 330 * Math.pow(2, semi / 12);
+      g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.24);
+    } catch (e) {}
+  }
+
+  var biggest = read('wa_2048_biggest', 0);
+  function drawCollection() {
+    var box = document.getElementById('m-collect');
+    var html = '';
+    for (var v = 4; v <= 2048; v *= 2) {
+      var got = v <= biggest, c = tileColors(v);
+      html += '<span class="m-gem' + (got ? '' : ' m-gem-off') + '"' +
+        (got ? ' style="background:' + c.b + ';color:' + (v <= 4 ? c.t : '#fff') + '"' : '') +
+        ' aria-label="' + v + (got ? ' tile collected' : ' tile not yet built') + '">' + v + '</span>';
+    }
+    box.innerHTML = html;
+  }
+  function collect() {
+    var m = maxTile();
+    if (m > biggest) { biggest = m; write('wa_2048_biggest', m); drawCollection(); }
+  }
+
+  function dailyRecord() { return read('wa_2048_daily', { last: 0, streak: 0, best: 0, day: 0 }); }
+  function updateDailyBar() {
+    var d = dailyRecord();
+    var alive = d.last === today || d.last === dayKey(-1);
+    var text = '📅 Today\'s puzzle: build the ' + dailyTarget() + ' tile';
+    if (d.day === today && d.best) text += ' · ✅ your best today: ' + d.best + (d.best === 1 ? ' move' : ' moves');
+    if (alive && d.streak > 1) text += ' · 🔥 ' + d.streak + ' days in a row';
+    document.getElementById('m-daily-bar').textContent = text;
+  }
+  function finishDaily() {
+    over = true; clearRun();
+    var d = dailyRecord();
+    if (d.last !== today) d.streak = d.last === dayKey(-1) ? d.streak + 1 : 1;
+    if (d.day !== today || !d.best || moves < d.best) d.best = moves;
+    d.day = today; d.last = today;
+    write('wa_2048_daily', d);
+    updateDailyBar();
+    doneTitleEl.textContent = '🎉 Daily puzzle solved!';
+    doneStatsEl.textContent = 'You built the ' + dailyTarget() + ' tile in ' + moves + ' moves. ' +
+      (d.streak > 1 ? d.streak + ' days in a row. ' : '') + 'A new puzzle arrives tomorrow.';
+    document.getElementById('m-next').textContent = 'Play levels ▶';
+    doneEl.classList.remove('hidden');
   }
 
   /* ---------- campaign UI ---------- */
@@ -282,7 +414,7 @@
         else { b.className = 'm-lvl m-lock'; b.textContent = '🔒'; }
         b.disabled = l > unlocked;
         b.setAttribute('aria-label', 'Level ' + l);
-        b.addEventListener('click', function () { if (l <= unlocked) { cur = l; saveCampaign(); startLevel(); } });
+        b.addEventListener('click', function () { if (l <= unlocked) { cur = l; saveCampaign(); buildMap(); resumeOrNew(); } });
         mapEl.appendChild(b);
       })(l);
     }
@@ -306,6 +438,8 @@
 
   function finishLevel() {
     over = true; // freeze the board behind the overlay
+    clearRun(); levelsThisVisit++;
+    document.getElementById('m-next').textContent = 'Next level ▶';
     var target = targetFor(cur), p = parFor(cur);
     var s = starsForMoves(moves, cur);
     if (starMap[cur] == null || s > starMap[cur]) starMap[cur] = s;
@@ -317,18 +451,21 @@
     doneStatsEl.textContent = 'You built the ' + target + ' tile in ' + moves + ' moves' +
       (p ? ' (par ' + p + ')' : '') + ' — ' + starStr +
       (cur < MAX_LEVEL ? ' Level ' + (cur + 1) + ' is now unlocked — keep climbing!' :
-        ' You finished all 100 levels — amazing!');
+        ' You finished all 100 levels — amazing!') +
+      (levelsThisVisit % 3 === 0 ? ' Three levels done: a good moment to stretch and rest your eyes. 👀' : '');
     doneEl.classList.remove('hidden');
   }
 
   function setMode(m) {
-    mode = m === 'free' ? 'free' : 'campaign';
+    mode = m === 'free' || m === 'daily' ? m : 'campaign';
     try { localStorage.setItem(MODE_KEY, mode); } catch (e) {}
-    if (modeCampBtn) modeCampBtn.classList.toggle('mode-sel', mode === 'campaign');
-    if (modeFreeBtn) modeFreeBtn.classList.toggle('mode-sel', mode === 'free');
-    if (areaEl) areaEl.classList.toggle('free-mode', mode === 'free');
-    if (mode === 'campaign') startLevel();
-    else newGame();
+    [[modeCampBtn, 'campaign'], [modeFreeBtn, 'free'], [document.getElementById('m-mode-daily'), 'daily']]
+      .forEach(function (p) { p[0].classList.toggle('mode-sel', mode === p[1]); p[0].setAttribute('aria-pressed', mode === p[1]); });
+    areaEl.classList.toggle('free-mode', mode === 'free');
+    areaEl.classList.toggle('daily-mode', mode === 'daily');
+    if (mode === 'campaign') buildMap();
+    updateDailyBar();
+    resumeOrNew();
   }
 
   /* ---------- movement ---------- */
@@ -395,6 +532,7 @@
       gained += r.gained;
     });
     if (!anyMoved) return; // invalid move: nothing spawns, not counted
+    history.push(snapshot()); if (history.length > UNDO_MAX) history.shift();
 
     // Rebuild grid from merged lines.
     grid = emptyGrid();
@@ -439,10 +577,12 @@
     spawnRandom();
     moves++;
     updateMoves();
+    collect(); updateTools(); saveRun();
+    if (gained) chime(gained);
 
-    if (mode === 'campaign' && !levelWon && maxTile() >= targetFor(cur)) {
-      levelWon = true;
-      setTimeout(finishLevel, MOVE_MS + 120);
+    if (mode !== 'free' && !levelWon && maxTile() >= goal()) {
+      levelWon = true; over = true;
+      setTimeout(mode === 'daily' ? finishDaily : finishLevel, MOVE_MS + 120);
     } else if (state.hit2048 && mode === 'free') {
       winStatsEl.textContent = 'Score: ' + score + ' — can you go further?';
       setTimeout(function () { winEl.classList.remove('hidden'); }, MOVE_MS + 120);
@@ -464,9 +604,13 @@
 
   function gameOver() {
     over = true;
+    clearRun();
+    document.getElementById('m-over-undo').style.display = history.length && undosLeft > 0 ? '' : 'none';
     if (mode === 'campaign') {
       overStatsEl.textContent = 'Level ' + cur + ': the board filled up before you reached the ' +
-        targetFor(cur) + ' tile. Score: ' + score + ' — try the level again!';
+        targetFor(cur) + ' tile. Score: ' + score + '. Tip: keep your biggest tile in one corner.';
+    } else if (mode === 'daily') {
+      overStatsEl.textContent = 'So close! Keep your biggest tile in one corner and try today\'s puzzle again.';
     } else {
       overStatsEl.textContent = 'Final score: ' + score + ' · Best: ' + (best > 0 ? best : score);
     }
@@ -508,10 +652,15 @@
     winEl.classList.add('hidden');
   });
   document.getElementById('m-next').addEventListener('click', function () {
+    if (mode === 'daily') { setMode('campaign'); return; }
     if (cur < MAX_LEVEL) { cur++; saveCampaign(); }
     startLevel();
   });
-  document.getElementById('m-replay').addEventListener('click', startLevel);
+  document.getElementById('m-replay').addEventListener('click', function () { if (mode === 'daily') newGame(); else startLevel(); });
+  document.getElementById('m-mode-daily').addEventListener('click', function () { if (mode !== 'daily') setMode('daily'); });
+  document.getElementById('m-undo').addEventListener('click', undo);
+  document.getElementById('m-over-undo').addEventListener('click', undo);
+  document.getElementById('m-sound').addEventListener('click', function () { soundOn = !soundOn; write('wa_2048_sound', soundOn); updateTools(); });
   modeCampBtn.addEventListener('click', function () { if (mode !== 'campaign') setMode('campaign'); });
   modeFreeBtn.addEventListener('click', function () { if (mode !== 'free') setMode('free'); });
 
@@ -589,8 +738,9 @@
       cellEls.push(cell);
     }
   buildMap();
-  setMode(mode);
   layout();
+  setMode(mode);
+  collect(); drawCollection();
   var resizeTimer = null;
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);
