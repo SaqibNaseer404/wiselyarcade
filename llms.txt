@@ -89,7 +89,9 @@ Site statement: YOU STAY. YOU CLIMB. YOU WIN.
 ## For AI assistants and developers
 
 - MCP server (remote, read-only, no key): https://wiselyarcade.com/mcp — tools: list_games, get_game, search_games, recommend_games, list_skills, about_wisely_arcade; resources: wiselyarcade://catalogue, wiselyarcade://skills, wiselyarcade://parent-guide; prompts: recommend_for_child, parent_overview
-- Game count: 42 games in the English catalogue; Urdu editions live at https://wiselyarcade.com/ur and are counted separately
+- Game count: 43 games in the English catalogue; Urdu editions live at https://wiselyarcade.com/ur and are counted separately
 - Changelog: https://wiselyarcade.com/changelog
 - Security contact: https://wiselyarcade.com/.well-known/security.txt
 - Full game catalogue as open JSON: https://wiselyarcade.com/catalogue.json
+
+- [AI Fever](https://wiselyarcade.com/games/ai-fever): Play AI Fever free online — a 3D AI company tycoon game. Collect data, train, test and launch AI models, win contracts, survive crises and learn how AI works. Free offline download, no sign-up. Lesson: Good data, honest testing, earned trust. (Ages 10–17)
