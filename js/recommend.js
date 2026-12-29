@@ -42,6 +42,8 @@
       lesson: 'A network grows value — every new connection makes all routes stronger.' },
     { slug: 'airport-fever', name: 'Airport Fever', ages: ['kids', 'teens'], seed: 65,
       lesson: 'Safety and service earn trust — trust fills planes.' },
+    { slug: 'ai-fever', name: 'AI Fever', ages: ['kids', 'teens'], seed: 66,
+      lesson: 'Good data, honest testing, earned trust.' },
     { slug: 'letter-garden', name: 'Letter Garden', ages: ['kids'], seed: 53,
       lesson: 'Small steps every day make big things grow.' },
     { slug: 'word-pet', name: 'Word Pet', ages: ['kids'], seed: 54,
