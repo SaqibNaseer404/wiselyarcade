@@ -102,6 +102,13 @@
     .btn:hover,.lvl-btn:not(:disabled):hover{transform:none}
   }
 </style>
+<style>
+  /* Graphics wave 3: the canvas is the whole game world */
+  .game-area:fullscreen{max-width:none;border-radius:0;overflow:auto;display:flex;flex-direction:column;align-items:center}
+  .game-area:fullscreen .stats,.game-area:fullscreen #bb-status{display:none}
+  .game-area:fullscreen .stage{position:relative;width:min(96vw,calc((100vh - 170px) * 440 / 680));max-width:none;margin:0 auto;flex:none}
+  .stage{position:relative}
+</style>
 </head>
 <body>
 
@@ -133,7 +140,7 @@
       </div>
       <div id="bb-status">Pick a mode to start blooming.</div>
       <div class="stage">
-        <canvas id="bbloom" width="440" height="600" aria-label="Block Bloom game: drag pieces onto the 8 by 8 board to fill rows and columns"></canvas>
+        <canvas id="bbloom" width="440" height="680" aria-label="Block Bloom game: drag pieces onto the 8 by 8 board to fill rows and columns"></canvas>
         <div class="overlay hidden" id="bb-over">
           <h2 id="bb-over-title">Ready to bloom?</h2>
           <p id="bb-over-stats"></p>
@@ -253,7 +260,7 @@
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
 <script src="../js/kit.js?v=1"></script>
-<script src="../js/block-bloom.js?v=20"></script>
+<script src="../js/block-bloom.js?v=21"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
