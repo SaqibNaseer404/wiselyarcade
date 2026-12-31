@@ -12,6 +12,7 @@
   // Wave 4 visual only: HiDPI backing store (DPR capped at 2) + reduced motion.
   var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var DPR = 1;
+  var COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   function fitCanvas() {
     DPR = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(W * DPR);
@@ -64,6 +65,52 @@
   } catch (e) {}
   if (camp < 1) camp = 1; if (camp > MAX_LEVEL) camp = MAX_LEVEL;
   if (campUnlocked < camp) campUnlocked = camp; if (campUnlocked > MAX_LEVEL) campUnlocked = MAX_LEVEL;
+  // ---- Daily challenge, streak, resume, share (new keys only) ----
+  var daily = false;
+  function dayKey(off) { var d = new Date(); d.setDate(d.getDate() + (off || 0)); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+  function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  // Same date = same difficulty and target for every player.
+  function dailyEff() { return 8 + (dayKey() * 7) % 23; }
+  function diff() { return daily ? dailyEff() : campEff(camp); }
+  function goal() { return daily ? 10 + dayKey() % 9 : targetFor(camp); }
+  function dailyRecord() { return read('wa_ts_daily', { last: 0, streak: 0, day: 0, best: 0 }); }
+  function updateDailyUI() {
+    var d = dailyRecord(), bar = document.getElementById('t-daily-bar'), btn = document.getElementById('t-daily');
+    var alive = d.last === dayKey() || d.last === dayKey(-1);
+    btn.textContent = daily ? '🏆 Back to levels' : '📅 Daily challenge';
+    bar.textContent = (daily ? "Today's challenge: stack " + goal() + ' blocks' : '') +
+      (d.day === dayKey() && d.best ? (daily ? ' · ' : '') + 'Today\'s best: ' + d.best : '') +
+      (alive && d.streak > 1 ? ' · 🔥 ' + d.streak + ' days in a row' : '');
+    document.getElementById('t-target').textContent = goal();
+  }
+  function recordDaily() {
+    var d = dailyRecord();
+    if (d.day !== dayKey()) { d.day = dayKey(); d.best = 0; }
+    if (placed > d.best) d.best = placed;
+    if (placed >= goal() && d.last !== dayKey()) { d.streak = d.last === dayKey(-1) ? d.streak + 1 : 1; d.last = dayKey(); }
+    write('wa_ts_daily', d);
+  }
+  function saveRun() { if (!daily) write('wa_ts_run', { camp: camp, blocks: blocks, placed: placed, level: level, combo: combo, cleared: clearedThisRun }); }
+  function clearRun() { try { localStorage.removeItem('wa_ts_run'); } catch (e) {} }
+  function resumeRun() {
+    var r = read('wa_ts_run', null);
+    if (!r || r.camp !== camp || !r.blocks || r.blocks.length !== r.placed + 1 || !r.placed) return;
+    blocks = r.blocks; placed = r.placed; level = r.level; combo = r.combo; clearedThisRun = !!r.cleared;
+    spawnMover(); updateStats();
+    popups.push({ text: 'Tower restored, tap to continue', y: H * 0.3, life: 2.5, color: '#0EA5A4' });
+    draw(0);
+  }
+  function share() {
+    var btn = document.getElementById('t-share'), label = '📤 Share score';
+    var text = 'I stacked ' + placed + ' blocks in Tower Stack' + (daily ? " (today's challenge)" : ' (level ' + camp + ')') + '. Can you beat it?';
+    var url = 'https://wiselyarcade.com/games/tower-stack';
+    function flash(m) { btn.textContent = m; setTimeout(function () { btn.textContent = label; }, 1800); }
+    if (navigator.share) { navigator.share({ text: text, url: url }).catch(function () {}); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(function () { flash('✅ Copied'); }, function () { flash('Could not copy'); });
+    else flash('Sharing not supported');
+  }
+
   function saveCampaign() {
     try {
       localStorage.setItem('wa_ts_current', String(camp));
@@ -87,7 +134,7 @@
         else { b.className = 'ts-lvl ts-lock'; b.textContent = '🔒'; }
         b.disabled = l > campUnlocked;
         b.setAttribute('aria-label', 'Level ' + l);
-        b.addEventListener('click', function () { if (l <= campUnlocked) { camp = l; saveCampaign(); reset(); } });
+        b.addEventListener('click', function () { if (l <= campUnlocked) { camp = l; daily = false; saveCampaign(); restart(); } });
         map.appendChild(b);
       })(l);
     }
@@ -117,8 +164,8 @@
     ['#fef3c7', '#f59e0b', '#92400e', 'rgba(245,158,11,']    // amber
   ];
 
-  function speed() { return 200 + (level - 1) * 48 + (campEff(camp) - 1) * 2; }
-  function windAmp() { var eff = level + Math.floor((campEff(camp) - 1) / 15); return eff >= 3 ? Math.min(52, (eff - 2) * 9) : 0; }
+  function speed() { return 200 + (level - 1) * 48 + (diff() - 1) * 2; }
+  function windAmp() { var eff = level + Math.floor((diff() - 1) / 15); return eff >= 3 ? Math.min(52, (eff - 2) * 9) : 0; }
 
   function reset() {
     blocks = [{ x: W / 2, w: BASE_W }];
@@ -130,8 +177,11 @@
     spawnMover();
     updateStats();
     buildMap();
+    updateDailyUI();
     draw(0);
   }
+
+  function restart() { clearRun(); reset(); }
 
   function spawnMover() {
     var prev = blocks[blocks.length - 1];
@@ -194,12 +244,13 @@
       best = placed;
       try { localStorage.setItem('towerStackBest', String(best)); } catch (e) {}
     }
-    if (!clearedThisRun && placed >= targetFor(camp)) {
+    if (!clearedThisRun && placed >= goal()) {
       clearedThisRun = true;
-      popups.push({ text: '🎉 Level ' + camp + ' cleared! Keep stacking for stars!', y: H * 0.3, life: 2, color: '#0EA5A4' });
+      popups.push({ text: daily ? '🎉 Daily challenge done!' : '🎉 Level ' + camp + ' cleared! Keep stacking for stars!', y: H * 0.3, life: 2, color: '#0EA5A4' });
     }
     updateStats();
     spawnMover();
+    if (daily) { recordDaily(); updateDailyUI(); } else saveRun();
   }
 
   function moverY() {
@@ -222,7 +273,13 @@
     if (placed >= best && placed > 0) msg += ' That\'s your best tower yet!';
     var h2 = overlay.querySelector('h2');
     var againBtn = document.getElementById('t-again');
-    if (clearedThisRun) {
+    if (daily) {
+      recordDaily(); updateDailyUI(); pendingNext = false;
+      if (h2) h2.textContent = clearedThisRun ? '🎉 Daily challenge done!' : 'Tower toppled!';
+      msg += ' Today\'s goal: ' + goal() + ' blocks.';
+      if (againBtn) againBtn.textContent = 'Try today again';
+    } else if (clearedThisRun) {
+      clearRun();
       var stars = 1 + (placed >= targetFor(camp) + 5 ? 1 : 0) + (placed >= targetFor(camp) + 10 ? 1 : 0);
       if (campStars[camp] == null || stars > campStars[camp]) campStars[camp] = stars;
       if (camp === campUnlocked && campUnlocked < MAX_LEVEL) campUnlocked++;
@@ -232,6 +289,7 @@
       msg += ' Level ' + camp + ' cleared with ' + stars + ' of 3 stars!' + (camp < MAX_LEVEL ? ' Level ' + (camp + 1) + ' is unlocked.' : ' You built through all 100 levels!');
       if (againBtn) againBtn.textContent = camp < MAX_LEVEL ? 'Next Level →' : 'Build again';
     } else {
+      clearRun();
       pendingNext = false;
       if (h2) h2.textContent = 'Tower toppled!';
       msg += ' Level ' + camp + ' needs ' + targetFor(camp) + ' blocks — you reached ' + placed + '. Try again!';
@@ -239,6 +297,7 @@
     }
     overStats.textContent = msg;
     buildMap();
+    updateDailyUI();
     setTimeout(function () { overlay.classList.remove('hidden'); }, 700);
     updateStats();
   }
@@ -356,7 +415,7 @@
     // coloured jewel glow / cast shadow
     ctx.save();
     ctx.shadowColor = jewel[3] + '0.55)';
-    ctx.shadowBlur = 16;
+    ctx.shadowBlur = COARSE ? 0 : 16;
     ctx.shadowOffsetY = 5;
     rr(x, y, w, BH, r);
     ctx.fillStyle = jewel[2];
@@ -912,7 +971,9 @@
     }
   });
 
-  document.getElementById('t-restart').addEventListener('click', reset);
+  document.getElementById('t-restart').addEventListener('click', restart);
+  document.getElementById('t-daily').addEventListener('click', function () { daily = !daily; reset(); if (!daily) resumeRun(); });
+  document.getElementById('t-share').addEventListener('click', share);
   document.getElementById('t-again').addEventListener('click', function () {
     if (pendingNext && camp < MAX_LEVEL) { camp++; pendingNext = false; saveCampaign(); }
     reset();
@@ -920,5 +981,6 @@
 
   updateStats();
   reset();
+  resumeRun();
   requestAnimationFrame(function (t) { lastT = t; requestAnimationFrame(frame); });
 })();

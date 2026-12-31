@@ -631,18 +631,37 @@
     }
   });
 
-  var touchX = 0, touchY = 0;
+  var touchX = 0, touchY = 0, swiped = false;
   boardEl.addEventListener('touchstart', function (e) {
     var t = e.changedTouches[0];
-    touchX = t.clientX; touchY = t.clientY;
+    touchX = t.clientX; touchY = t.clientY; swiped = false;
   }, { passive: true });
-  boardEl.addEventListener('touchend', function (e) {
+  // Move as soon as the finger passes the threshold (one move per swipe).
+  function swipe(e) {
+    if (swiped) return;
     var t = e.changedTouches[0];
     var dx = t.clientX - touchX, dy = t.clientY - touchY;
     if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+    swiped = true;
     if (Math.abs(dx) > Math.abs(dy)) doMove(dx > 0 ? 'right' : 'left');
     else doMove(dy > 0 ? 'down' : 'up');
-  }, { passive: true });
+  }
+  boardEl.addEventListener('touchmove', swipe, { passive: true });
+  boardEl.addEventListener('touchend', swipe, { passive: true });
+
+  /* ---------- share ---------- */
+  function shareScore(e) {
+    var btn = e.currentTarget, label = btn.textContent;
+    var what = mode === 'daily' ? "today's 2048 Merge puzzle" : mode === 'free' ? '2048 Merge free play' : '2048 Merge level ' + cur;
+    var streak = mode === 'daily' ? dailyRecord().streak : 0;
+    var text = 'I scored ' + score + ' in ' + what + ' (biggest tile ' + maxTile() + ', ' + moves + ' moves)' +
+      (streak > 1 ? ', ' + streak + ' days in a row' : '') + '. Can you beat it?';
+    var url = 'https://wiselyarcade.com/games/2048-merge';
+    function flash(m) { btn.textContent = m; setTimeout(function () { btn.textContent = label; }, 1800); }
+    if (navigator.share) { navigator.share({ text: text, url: url }).catch(function () {}); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(function () { flash('✅ Copied'); }, function () { flash('Could not copy'); });
+    else flash('Sharing not supported');
+  }
 
   /* ---------- buttons ---------- */
   document.getElementById('m-restart').addEventListener('click', newGame);
@@ -659,6 +678,8 @@
   document.getElementById('m-replay').addEventListener('click', function () { if (mode === 'daily') newGame(); else startLevel(); });
   document.getElementById('m-mode-daily').addEventListener('click', function () { if (mode !== 'daily') setMode('daily'); });
   document.getElementById('m-undo').addEventListener('click', undo);
+  document.getElementById('m-share').addEventListener('click', shareScore);
+  document.getElementById('m-share-done').addEventListener('click', shareScore);
   document.getElementById('m-over-undo').addEventListener('click', undo);
   document.getElementById('m-sound').addEventListener('click', function () { soundOn = !soundOn; write('wa_2048_sound', soundOn); updateTools(); });
   modeCampBtn.addEventListener('click', function () { if (mode !== 'campaign') setMode('campaign'); });
