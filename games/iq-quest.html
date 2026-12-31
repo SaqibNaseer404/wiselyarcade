@@ -15,17 +15,17 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#241547">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>IQ Quest – Free IQ Test Game &amp; Brain Training | 120 Levels, No Download</title>
+<title>IQ Quest: Free Brain Puzzle Game | 120 Levels</title>
 <link rel="canonical" href="https://wiselyarcade.com/games/iq-quest">
-<meta name="description" content="Play IQ Quest free: patterns, riddles and number puzzles across 120 levels, plus a new daily puzzle. No download and no sign-up.">
+<meta name="description" content="Can you finish the pattern? Play IQ Quest free: number sequences, riddles and logic puzzles, 120 levels and a daily challenge. No sign-up.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="IQ Quest – Free IQ Test Game &amp; Brain Training | 120 Levels">
-<meta property="og:description" content="120 pattern, sequence and logic puzzles that explain why each answer is right. Free in your browser — no download, no sign-up, no fake IQ score.">
+<meta property="og:title" content="IQ Quest: Free Brain Puzzle Game | 120 Levels">
+<meta property="og:description" content="Can you finish the pattern? Play IQ Quest free: number sequences, riddles and logic puzzles, 120 levels and a daily challenge. No sign-up.">
 <meta property="og:url" content="https://wiselyarcade.com/games/iq-quest">
 <meta property="og:image" content="https://wiselyarcade.com/images/thumbs/iq-quest.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="IQ Quest – Free IQ Test Game &amp; Brain Training | 120 Levels">
-<meta name="twitter:description" content="120 pattern, sequence and logic puzzles for kids &amp; teens. Free, no download, no fake IQ score.">
+<meta name="twitter:title" content="IQ Quest: Free Brain Puzzle Game | 120 Levels">
+<meta name="twitter:description" content="Can you finish the pattern? Play IQ Quest free: number sequences, riddles and logic puzzles, 120 levels and a daily challenge. No sign-up.">
 <meta name="twitter:image" content="https://wiselyarcade.com/images/thumbs/iq-quest.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -228,6 +228,12 @@
   .iq-choice,.iq-lvl{transition:none}
 }
 </style>
+<style id="wa-2026-12-31">
+.wa-play{display:none}@media (max-width:768px){.wa-play{display:inline-block;min-height:50px;padding:12px 34px;margin:8px auto 4px;font-size:1.1rem}.game-head{text-align:center}}
+@media (max-width:768px){.game-area>.iq-levelbar{font-size:.95rem}.game-area .stat>div{font-size:1.25rem}.game-area .stats{margin-bottom:10px}.iq-stage{scroll-margin-top:8px;padding-top:16px}.iq-stars{font-size:1.1rem}}
+.iq-choice{background:linear-gradient(180deg,#334155,#1e293b 55%,#0f172a);border-color:rgba(255,255,255,.22)}
+.iq-kind{background:linear-gradient(180deg,#334155,#0f172a)}
+</style>
 </head>
 <body>
 
@@ -247,7 +253,8 @@
 <main>
   <div class="game-head game-head-rich">
     <h1>IQ Quest</h1>
-    <p>Solve the puzzle — spot the pattern, finish the sequence, find the odd one out. <strong>120 levels</strong> of brain training, and the higher you climb, the tougher it gets.</p>
+    <button type="button" class="btn wa-play" onclick="var t=document.querySelector('.iq-stage');t.scrollIntoView({behavior:'smooth',block:'start'})">▶ Play now</button>
+    <p>Can you spot the pattern? Answer 5 quick puzzles per level. <strong>120 levels</strong>, and each answer is explained.</p>
   </div>
 
   <div class="wrap">
@@ -255,7 +262,7 @@
       <div class="iq-levelbar">🧠 You are on <strong>Level <span id="iq-level-now">1</span></strong> · <span id="iq-progress-note"></span></div>
       <div class="iq-map" id="iq-map" role="group" aria-label="Choose your level"></div>
       <div class="stats">
-        <div class="stat"><span>Puzzle</span><div id="iq-round">1 / 10</div></div>
+        <div class="stat"><span>Puzzle</span><div id="iq-round">1 / 5</div></div>
         <div class="stat"><span>Stars</span><div id="iq-score">0</div></div>
         <div class="stat"><span>Best</span><div id="iq-best">—</div></div>
       </div>
@@ -379,7 +386,7 @@
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
 <script src="../js/kit.js?v=1"></script>
-<script src="../js/iq-quest.js?v=20"></script>
+<script src="../js/iq-quest.js?v=21"></script>
 <script src="../js/juice.js?v=1"></script>
 <script>
 if ('serviceWorker' in navigator) {

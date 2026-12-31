@@ -15,9 +15,9 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0EA5A4">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Letter Garden — Free Spelling & Word Game for Kids | 100 Levels | Wisely Arcade</title>
+<title>Letter Garden: Free Word Spelling Puzzle | 100 Levels</title>
 <link rel="canonical" href="https://wiselyarcade.com/games/letter-garden">
-<meta name="description" content="Play Letter Garden free online — tap the letters in order to spell each word and watch your plant grow from seed to full bloom. A gentle spelling game for young readers with 100 levels. No download, no sign-up.">
+<meta name="description" content="Build the word letter by letter and grow a real garden. Free spelling puzzle with 100 levels, from easy words to mystery words. No sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
@@ -251,6 +251,16 @@
   .lg-choice:hover,.lg-lvl:not(.lg-lock):hover,.game-area .btn-row .btn:hover{transform:none}
 }
 </style>
+<style id="wa-2026-12-31">
+.wa-play{display:none}@media (max-width:768px){.wa-play{display:inline-block;min-height:50px;padding:12px 34px;margin:8px auto 4px;font-size:1.1rem}.game-head{text-align:center}}
+.lg-stage{background:radial-gradient(420px 240px at 50% 0%,rgba(254,240,190,.28),transparent 70%),linear-gradient(180deg,#14342b 0%,#1f4a3a 55%,#3b2a1c 100%)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:0 24px 50px rgba(10,30,22,.4),inset 0 1px 0 rgba(255,255,255,.2)!important}
+.lg-stage .lg-plant-name,.lg-stage .lg-stage-label,.lg-stage .lg-msg{color:#f4efe0!important}
+.lg-choice{background:linear-gradient(180deg,#fdf8ea,#e7d9b5)!important;color:#2b2112!important;border:1px solid #c9b684!important;border-bottom:5px solid #8c7643!important;text-shadow:none!important;min-width:52px;min-height:52px;touch-action:manipulation}
+.lg-choice.lg-used{opacity:.3}
+.lg-choice.lg-wrong{background:#f3a6a0!important}
+@media (max-width:768px){.game-area>.lg-levelbar{order:1}.game-area>.stats{order:2;margin-bottom:8px}.game-area>.lg-stage{order:3;scroll-margin-top:8px;padding-top:14px}.game-area>.btn-row{order:4}.game-area>.lg-gardenbar{order:5;margin-top:12px}.game-area>.lg-map{order:9}
+.lg-plantwrap{min-height:92px!important;height:92px}.lg-plant{font-size:clamp(2.4rem,12vw,3.6rem)!important}.lg-hint{font-size:2.6rem!important;margin:4px 0!important}}
+</style>
 </head>
 <body>
 
@@ -270,7 +280,8 @@
 <main>
   <div class="game-head game-head-rich">
     <h1>Letter Garden</h1>
-    <p>Every word you complete waters a seed — and you watch it grow! Tap the letters in order, finish the word, and your plant grows one stage, from a tiny seed to a full flower. <strong>100 levels</strong> — grow 100 plants and fill your whole garden.</p>
+    <button type="button" class="btn wa-play" onclick="var t=document.querySelector('.lg-stage');t.scrollIntoView({behavior:'smooth',block:'start'})">▶ Play now</button>
+    <p>Spell the word, grow the plant. <strong>100 levels</strong>, from easy words to long mystery words.</p>
   </div>
 
   <div class="wrap">

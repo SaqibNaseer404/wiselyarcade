@@ -156,6 +156,10 @@
     .game-area>.m-collect{order:7;margin-bottom:12px}
   }
 </style>
+<style id="wa-2026-12-31">
+.wa-play{display:none}@media (max-width:768px){.wa-play{display:inline-block;min-height:50px;padding:12px 34px;margin:8px auto 4px;font-size:1.1rem}.game-head{text-align:center}}
+#b2048-board{touch-action:none;overscroll-behavior:contain}.stage{scroll-margin-top:8px}
+</style>
 </head>
 <body>
 
@@ -175,6 +179,7 @@
 <main>
   <div class="game-head game-head-rich">
     <h1>2048 Merge</h1>
+    <button type="button" class="btn wa-play" onclick="var t=document.querySelector('.stage');t.scrollIntoView({behavior:'smooth',block:'start'})">▶ Play now</button>
     <p>The classic 2048 sliding-tile puzzle — merge tiles, chase 2048. <strong>100 campaign levels</strong>, or endless free play.</p>
   </div>
 
@@ -215,6 +220,7 @@
           <div class="btn-row" style="justify-content:center">
             <button class="btn" id="m-next">Next level ▶</button>
             <button class="btn ghost" id="m-replay">Replay level</button>
+            <button class="btn ghost" id="m-share-done" type="button">📤 Share</button>
           </div>
         </div>
       </div>
@@ -222,6 +228,7 @@
         <button class="btn ghost" id="m-undo" type="button">↶ Undo (3)</button>
         <button class="btn ghost" id="m-restart" type="button">New game</button>
         <button class="btn ghost" id="m-sound" type="button">🔊 Sound on</button>
+        <button class="btn ghost" id="m-share" type="button">📤 Share score</button>
       </div>
       <p class="m-collect-title">Your tile collection</p>
       <div id="m-collect" class="m-collect"></div>
@@ -331,7 +338,7 @@
 
 <script src="../js/main.js"></script>
 <script src="../js/recommend.js"></script>
-<script src="../js/2048-merge.js?v=6"></script>
+<script src="../js/2048-merge.js?v=7"></script>
 <script src="../js/juice.js?v=1"></script>
 <script>
 if ('serviceWorker' in navigator) {
