@@ -95,3 +95,4 @@ Site statement: YOU STAY. YOU CLIMB. YOU WIN.
 - Full game catalogue as open JSON: https://wiselyarcade.com/catalogue.json
 
 - [AI Fever](https://wiselyarcade.com/games/ai-fever): Play AI Fever free online — a 3D AI company tycoon game. Collect data, train, test and launch AI models, win contracts, survive crises and learn how AI works. Free offline download, no sign-up. Lesson: Good data, honest testing, earned trust. (Ages 10–17)
+- [Quiz Room](https://wiselyarcade.com/quiz-room/): Free timed maths and IQ quiz maker. Share one link or code — same questions for everyone, pass-the-phone and class-screen modes, teacher scoreboard. No accounts. Lesson: Speed comes from practice — accuracy first, then the clock. (Ages 7+)
