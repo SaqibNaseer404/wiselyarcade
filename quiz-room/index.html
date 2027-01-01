@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SG15MEKNRW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  /* page_location without the query: host names in quiz links are not sent to analytics */
+  gtag('config','G-SG15MEKNRW',{allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname});
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Room: Free Maths &amp; IQ Quiz Challenge with Timer | Wisely Arcade</title>
+<meta name="description" content="Make a maths or IQ quiz with a timer in seconds and share one link. Same questions for everyone. Free, no accounts, no download. Great for classrooms and friends.">
+<link rel="canonical" href="https://wiselyarcade.com/quiz-room/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quiz Room: Free Maths &amp; IQ Quiz Challenge with Timer | Wisely Arcade">
+<meta property="og:description" content="Make a maths or IQ quiz with a timer in seconds and share one link. Same questions for everyone. Free, no accounts, no download. Great for classrooms and friends.">
+<meta property="og:url" content="https://wiselyarcade.com/quiz-room/">
+<meta property="og:image" content="https://wiselyarcade.com/images/quiz-room.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0d1426">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css?v=14">
+<style>
+#qr-app{--gold:#f5a623;--ink:#eef2ff;--dim:#9fb0d0;max-width:760px;margin:8px auto 24px;padding:18px;border-radius:28px;color:var(--ink);font-size:16px;position:relative;scroll-margin-top:8px;
+background:radial-gradient(520px 260px at 50% -5%,rgba(245,166,35,.18),transparent 70%),linear-gradient(165deg,#18213a,#070a12);border:1px solid rgba(255,255,255,.14);box-shadow:0 28px 60px rgba(5,10,25,.45),inset 0 1px 0 rgba(255,255,255,.14)}
+#qr-app [hidden]{display:none!important}#qr-app *{box-sizing:border-box}
+#qr-app h2,#qr-app h3{color:var(--ink);font-family:"Barlow Condensed",Nunito,sans-serif;letter-spacing:.02em;margin:6px 0 10px;text-align:center}
+#qr-app h3{font-size:1.25rem;text-align:left;margin-top:18px}
+.top{display:flex;justify-content:flex-end}
+.q{font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:11px 20px;border-radius:16px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:var(--ink)}
+.q.main{background:linear-gradient(180deg,#ffc44d,#e8890c);border-color:#ffd98a;color:#231600;box-shadow:0 14px 28px rgba(232,137,12,.3)}
+.q.small{min-height:40px;padding:6px 14px;font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}.row>.q{flex:1 1 150px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-weight:800;cursor:pointer;min-height:48px;padding:9px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:var(--ink);flex:1 1 auto}
+.chip[aria-pressed=true]{background:linear-gradient(180deg,#ffd98a,#f5a623);color:#231600;border-color:#fff1cf}.chip:disabled{opacity:.35}
+#qr-app input,#qr-app textarea{font:inherit;font-size:1.05rem;width:100%;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.3);color:var(--ink)}
+#qr-app button:focus-visible,#qr-app input:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+.panel{margin-top:16px;padding:14px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);text-align:center}
+.code{font:700 clamp(2.4rem,12vw,4rem)/1.1 "Barlow Condensed",monospace;letter-spacing:.14em;color:#ffd98a}
+.err{color:#fca5a5;font-weight:800;min-height:1.4em;margin:6px 0 0;text-align:center}.note{color:var(--dim);text-align:center;margin:8px 0}
+details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px}
+.big{font:700 clamp(5rem,30vw,9rem)/1.2 "Barlow Condensed",sans-serif;color:#ffd98a;text-align:center}
+.hud{display:flex;justify-content:space-between;gap:10px;font-weight:800;color:var(--dim)}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--gold);transform-origin:left;transition:transform .3s}
+.mid{display:flex;justify-content:center;align-items:center;gap:18px;min-height:96px;margin-top:8px}
+.timer{position:relative;width:88px;height:88px}.timer svg{width:100%;height:100%;transform:rotate(-90deg)}.timer circle{fill:none;stroke-width:9}
+.timer .bg{stroke:rgba(255,255,255,.12)}#q-ring{stroke:currentColor;stroke-dasharray:100;stroke-linecap:round}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font:700 2.2rem "Barlow Condensed",sans-serif;color:#fff}
+.timer.g{color:#34d399}.timer.a{color:#fbbf24}.timer.r{color:#f87171}
+.flame{display:flex;align-items:center;gap:4px;color:#fb923c;font-weight:900}
+.qtext{font:700 clamp(3rem,13vw,5.5rem)/1.15 "Barlow Condensed",Nunito,sans-serif;text-align:center;margin:8px 0 18px;overflow-wrap:anywhere}
+.qtext.long{font-size:clamp(1.6rem,6.5vw,2.6rem)}
+.answers{display:grid;grid-template-columns:1fr;gap:11px}@media(min-width:560px){.answers{grid-template-columns:1fr 1fr}}
+.ans{font:800 1.6rem Nunito,sans-serif;min-height:64px;display:flex;align-items:center;justify-content:center;border-radius:18px;border:1px solid rgba(255,255,255,.22);border-bottom:4px solid rgba(0,0,0,.5);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));color:#fff;cursor:pointer;touch-action:manipulation}
+div.ans{cursor:default}.ans:disabled{cursor:default}
+.ans.ok{background:linear-gradient(180deg,#34d399,#047857)}.ans.no{background:linear-gradient(180deg,#f87171,#b91c1c);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#q-form{display:flex;gap:10px}#q-form input{font-size:1.8rem;text-align:center}
+.msg{min-height:1.7em;text-align:center;font-weight:900;font-size:1.15rem;margin:12px 0 0}.msg.ok{color:#6ee7b7}.msg.no{color:#fca5a5}
+.table{width:100%;border-collapse:collapse;margin-top:10px;font-size:1rem}.table th,.table td{padding:9px 5px;border-bottom:1px solid rgba(255,255,255,.14);text-align:left;color:var(--ink)}.table tr:nth-child(2) td{color:#ffd98a;font-weight:900}
+#r-card{display:block;width:100%;max-width:360px;height:auto;margin:14px auto 0;border-radius:18px}
+.review{list-style:none;padding:0;margin:0}.review li{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);margin-bottom:8px;border-left:5px solid #34d399}.review li.no{border-color:#f87171}.review li.who{border:0;background:none;font-weight:900;color:#ffd98a}.review b{display:block}
+.score{font:700 clamp(4rem,20vw,7rem)/1 "Barlow Condensed",sans-serif;text-align:center;color:#ffd98a}
+#qr-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}#qr-confetti i{position:absolute;top:-12px;width:8px;height:14px;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(900px) rotate(720deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ans.no{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap bar-top bar">
+    <a class="brand" href="/"><span class="brand-dot"></span>Wisely Arcade</a>
+    <nav class="main"><a href="/">Home</a><a href="/kids">Kids</a><a href="/teens">Teens</a><a href="/adults">Adults</a><a href="/about">About</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="game-head">
+    <h1>Quiz Room</h1>
+    <p>Make a timed maths or IQ quiz, share one link, and see who is quickest. No accounts.</p>
+    <p class="note"><strong>Lesson:</strong> Speed comes from practice — accuracy first, then the clock.</p>
+  </div>
+  <div id="qr-app">
+    <div id="qr-confetti" aria-hidden="true"></div>
+    <div class="top"><button type="button" class="q small" id="qr-mute"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8a6 6 0 010 8"/></svg><span id="qr-mute-label">Sound on</span></button></div>
+
+    <section id="v-setup">
+      <form class="panel" id="s-join">
+        <label for="s-input"><b>Got a code? Join a quiz</b></label>
+        <div class="row"><input id="s-input" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="ABCD-123" style="flex:2 1 150px;width:auto"><button class="q main" style="flex:1 1 90px">Join</button></div>
+        <p class="err" id="s-error" role="alert"></p>
+      </form>
+      <h2>Or make a new quiz</h2>
+      <h3 id="s-cat-l">Topic</h3><div class="chips" id="s-cat" role="group" aria-labelledby="s-cat-l"></div><h3 id="s-diff-l">Difficulty</h3><div class="chips" id="s-diff" role="group" aria-labelledby="s-diff-l"></div><h3 id="s-count-l">Questions</h3><div class="chips" id="s-count" role="group" aria-labelledby="s-count-l"></div><h3 id="s-timer-l">Time per question</h3><div class="chips" id="s-timer" role="group" aria-labelledby="s-timer-l"></div><h3 id="s-type-l">Answers</h3><div class="chips" id="s-type" role="group" aria-labelledby="s-type-l"></div>
+      <h3><label for="s-host">Host name (optional)</label></h3>
+      <input id="s-host" maxlength="24" placeholder="e.g. Ms Khan, Class 8B">
+      <div class="row"><button type="button" class="q main" id="s-create">Create quiz</button><button type="button" class="q" id="s-play">Play on this device</button></div>
+      <div class="row"><button type="button" class="q" id="s-copy"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Copy link</button><button type="button" class="q" id="s-wa">Share on WhatsApp</button></div>
+      <div class="panel" id="qr-share-box" hidden aria-live="polite">Quiz code<div class="code" id="s-code"></div>Write it on the board, or share the link.</div>
+      <details class="panel">
+        <summary><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v6a4 4 0 01-8 0V4zM8 6H4c0 3 2 5 4 5M16 6h4c0 3-2 5-4 5M12 14v5M8 20h8"/></svg>Teacher: class scoreboard</summary>
+        <p class="note">Paste the result messages your players sent. One paste can hold the whole group chat.</p>
+        <textarea id="s-results" rows="5" aria-label="Paste result messages here"></textarea>
+        <div class="row"><button type="button" class="q main" id="s-collect">Rank results</button></div>
+        <p class="note" id="s-collect-note" aria-live="polite"></p>
+        <table class="table" id="s-table" hidden></table>
+      </details>
+    </section>
+
+    <section id="v-join" hidden>
+      <h2 id="j-title"></h2>
+      <p class="note" id="j-meta"></p><p class="note" id="j-host"></p>
+      <div class="code" id="j-code" style="text-align:center"></div>
+      <div class="chips" role="group" aria-label="How to play">
+        <button type="button" class="chip" id="m-solo">Just me</button>
+        <button type="button" class="chip" id="m-pass">Pass the phone</button>
+        <button type="button" class="chip" id="m-board">Class screen</button>
+      </div>
+      <div id="j-name-row"><h3><label for="j-name">Your name</label></h3><input id="j-name" maxlength="18" placeholder="Optional"></div>
+      <div id="j-players-row" hidden><h3><label for="j-players">Player names (2 to 8, one per line)</label></h3><textarea id="j-players" rows="4"></textarea></div>
+      <p class="note" id="j-board-note" hidden>For a projector: big questions and timer, then the answer. Nobody is scored on this screen.</p>
+      <p class="err" id="j-error" role="alert"></p>
+      <div class="row"><button type="button" class="q main" id="j-start">Start</button><button type="button" class="q" id="j-back">Make another quiz</button></div>
+    </section>
+
+    <section id="v-count" hidden><div class="big" id="c-num" aria-live="assertive">3</div></section>
+
+    <section id="v-play" hidden>
+      <div class="hud"><span id="q-pos"></span><span id="q-score"></span></div>
+      <div class="bar"><i id="q-bar"></i></div>
+      <div class="mid">
+        <div class="timer" id="q-timer" role="timer" aria-label="Seconds left"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle id="q-ring" cx="50" cy="50" r="44" pathLength="100"/></svg><b id="q-sec"></b></div>
+        <div class="flame" id="q-streak" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 5 6 6 6 11a6 6 0 01-12 0c0-3 2-4 2-7 2 1 3 2 4 4 1-2 1-5 0-8z"/></svg><span id="q-streak-n"></span></div>
+      </div>
+      <div class="qtext" id="q-text"></div>
+      <div class="answers" id="q-choices"></div>
+      <form id="q-form" hidden autocomplete="off"><input id="q-input" type="text" inputmode="numeric" aria-label="Type your answer"><button class="q main">OK</button></form>
+      <p class="msg" id="q-msg" aria-live="polite"></p>
+      <div class="row"><button type="button" class="q main" id="q-next" hidden>Next question</button></div>
+      <div class="row"><button type="button" class="q small" id="q-quit" style="flex:0 0 auto">Quit</button></div>
+    </section>
+
+    <section id="v-pass" hidden>
+      <p class="note">Pass the phone to</p><h2 id="p-name" style="font-size:2.6rem"></h2><p class="note" id="p-sub"></p>
+      <div class="row"><button type="button" class="q main" id="p-go">I am ready</button></div>
+    </section>
+
+    <section id="v-results" hidden>
+      <p class="note" id="r-kicker"></p><h2 id="r-title"></h2>
+      <div class="score" id="r-score"></div><p class="note" id="r-stats"></p>
+      <p class="note" id="r-hidden" hidden>* The screen was switched or hidden during play.</p>
+      <table class="table" id="r-board" hidden></table>
+      <canvas id="r-card" width="1080" height="1080" aria-label="Result card"></canvas>
+      <div id="r-send">
+        <div class="row"><button type="button" class="q main" id="r-wa">Send result</button><button type="button" class="q" id="r-copy">Copy result</button></div>
+      </div>
+      <div class="row"><button type="button" class="q" id="r-image"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Share card image</button><button type="button" class="q" id="r-rematch">Rematch, same quiz</button><button type="button" class="q" id="r-new">New quiz</button></div>
+      <div class="row"><a class="q" href="/games/math-quest" style="text-decoration:none">Play Math Quest</a><a class="q" href="/games/iq-quest" style="text-decoration:none">Play IQ Quest</a></div>
+      <h3>Scoring</h3><p>100 per correct answer, up to 100 for speed (timed quizzes), and a streak bonus of 25 per extra correct answer in a row, up to 100.</p>
+      <h3>Review</h3><ul class="review" id="r-review"></ul>
+    </section>
+    <noscript><p class="note">Quiz Room needs JavaScript.</p></noscript>
+  </div>
+
+  <div class="howto"><h2>Questions</h2><h3>How do I host a quiz?</h3><p>Pick the topic, difficulty, number of questions and timer, then press Create quiz. Share the link or write the code on the board.</p><h3>Is Quiz Room free?</h3><p>Yes. It is free in your browser, with nothing to install and nothing to buy.</p><h3>Do students need accounts?</h3><p>No. Players open the link or type the code, enter a name if they like, and start.</p><h3>Does it work on phones?</h3><p>Yes. It works on phones, tablets, computers and a classroom projector.</p><h3>How does a teacher collect scores?</h3><p>Each player presses Send result and posts it to the class group. The teacher pastes all the messages into the class scoreboard and gets a ranked table.</p><h3>How are points counted?</h3><p>A correct answer gives 100 points, plus up to 100 for speed when a timer is on, plus a streak bonus of 25 for each correct answer in a row after the first, up to 100.</p></div>
+</main>
+<footer class="site">
+  <div class="wrap foot">
+    <div class="fbrand">Wisely Arcade — Play. Learn. Repeat.</div>
+    <nav><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a><a href="/terms">Terms</a></nav>
+  </div>
+</footer>
+<script src="/js/quiz-room.js?v=1"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "How do I host a quiz?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Pick the topic, difficulty, number of questions and timer, then press Create quiz. Share the link or write the code on the board."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is Quiz Room free?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. It is free in your browser, with nothing to install and nothing to buy."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Do students need accounts?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. Players open the link or type the code, enter a name if they like, and start."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does it work on phones?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. It works on phones, tablets, computers and a classroom projector."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How does a teacher collect scores?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Each player presses Send result and posts it to the class group. The teacher pastes all the messages into the class scoreboard and gets a ranked table."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How are points counted?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "A correct answer gives 100 points, plus up to 100 for speed when a timer is on, plus a streak bonus of 25 for each correct answer in a row after the first, up to 100."
+   }
+  }
+ ]
+}
+</script>
+</body>
+</html>
