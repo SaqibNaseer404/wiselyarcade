@@ -1,4 +1,4 @@
-/* Wisely Arcade service worker v24
+/* Wisely Arcade service worker v25
    v24: readability, phone layout and parent-safety refresh (Claude part1 safe fixes, share buttons kept visible).
    v18: graphics wave 6 (Chess, Daily Sudoku, Math Quest, GK Quest) cache refresh.
    v17: graphics wave 5 (Creator Quest, Shopkeeper Quest, Chemistry Lab, Reaction Lab) cache refresh.
@@ -17,7 +17,7 @@
    played offline after a single online visit. When the connection
    returns, pages load fresh from the network and cached assets refresh
    in the background, so players drift back up to date on their own. */
-const CACHE = 'wiselyarcade-v24';
+const CACHE = 'wiselyarcade-v25';
 const CORE = ['/css/style.css?v=10', '/js/main.js', '/js/recommend.js',
   '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 const PAGES = ['/', '/kids', '/teens', '/adults',
@@ -44,7 +44,7 @@ const PAGES = ['/', '/kids', '/teens', '/adults',
   '/games/train-fever', '/games/train-fever-play',
   '/guides/train-fever-guide',
   '/games/airport-fever', '/games/airport-fever-play',
-  '/guides/airport-fever-guide'];
+  '/guides/airport-fever-guide', '/quiz-room/', '/guides/quiz-room-guide'];
 
 async function precache() {
   const cache = await caches.open(CACHE);
@@ -102,7 +102,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE).then((cache) => cache.put(request, copy));
         }
         return res;
-      }).catch(() => caches.match(request).then((hit) => hit || caches.match('/')))
+      }).catch(() => caches.match(request, { ignoreSearch: new URL(request.url).pathname.startsWith('/quiz-room') }).then((hit) => hit || caches.match('/')))
     );
     return;
   }
